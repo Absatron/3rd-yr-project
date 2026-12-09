@@ -4,7 +4,7 @@
 **Slug:** `perception-imagery-latent-ablation`  
 **Model design:** Option 3 (dual-track hybrid)  
 **Started:** 2026-09-10  
-**Overall status:** **IN PROGRESS** — HG-0 signed; M0 complete; **M1 v3 betas 8/8 (T-004b PASS)**; v3 probe **26197737** PASS; **T-015 PASS** job **26202382** (`e635c8a`); **T-014** awaits investigator gate.
+**Overall status:** **IN PROGRESS** — HG-0 signed; M0 complete; **M1 v3 betas 8/8 (T-004b PASS)**; v3 probe **26197737** PASS; **T-015 PASS** job **26202382**; **T-014 pilot** job **26206673** (subj01, array=1) **RUNNING**.
 **Verdict:** N/A (no training yet)
 
 ---
@@ -54,7 +54,7 @@ Kickoff (2026-09-10) created docs and registry. **2026-10-03–05:** CSF home/sc
 | Milestone | Target stages | Status | Notes |
 | --------- | ------------- | ------ | ----- |
 | **M0** — Manifest frozen | S0 | **COMPLETE** | HG-0 signed 2026-10-22; SHA256 in registry |
-| **M1** — Data ready | S1–S4 | **IN PROGRESS** | v3 betas 8/8; probe PASS; **T-015 PASS**; **T-014** gated (B14) |
+| **M1** — Data ready | S1–S4 | **IN PROGRESS** | v3 betas 8/8; probe PASS; **T-015 PASS**; **T-014 pilot** **26206673** RUNNING (full array after pilot PASS) |
 | **M2** — Track A gate pass | TA.1–TA.5 | **BLOCKED** | Needs M0, M1, B8 |
 | M3 — Track B ridges fit | S5–S6 | NOT STARTED | — |
 | M4 — Latent cache complete | S7 | NOT STARTED | — |

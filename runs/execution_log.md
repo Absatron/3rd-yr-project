@@ -457,4 +457,6 @@ Detail: `implementation_plans/2026-10-27-…-s1-s4-ingest-execution-log.md` § A
 
 **T-014 pilot job:** logged below when submitted.
 
+**T-014 pilot submit (2026-12-09, execute-implementation-plan):** Laptop commit **78104e3** pushed; CSF `git pull` fast-forward **e635c8a..78104e3**. Submitted **26206673** (`--array=1` only, `BETA_VERSION=betas_fithrf_GLMdenoise_RR`, `-D` scratch). Slurm **RUNNING** at submit (`26206673_1`). Log: `~/scratch/comp30030-mirage-ablation/runs/slurm-logs/s1-26206673_1.out`. Monitor: `ssh csf3 'sacct -j 26206673 --format=JobID,State,ExitCode,Elapsed,MaxRSS,End'`. **Do not** submit array 2–8 until pilot `COMPLETED 0:0` + `s1_report.json` PASS.
+
 ---

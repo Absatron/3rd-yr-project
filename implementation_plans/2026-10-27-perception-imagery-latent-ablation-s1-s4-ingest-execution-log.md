@@ -1,7 +1,7 @@
 # Execution Log: M1 Shared Ingest Foundation (S1–S4, Track B) — IP-1 Foundation
 
 **Date started:** 2026-10-28
-**Date completed:** In progress — **IP-1 CSF complete**; **T-004b PASS**; v3 probe PASS; **T-015 PASS** (26202382); T-014 gated
+**Date completed:** In progress — **IP-1 CSF complete**; **T-004b PASS**; v3 probe PASS; **T-015 PASS** (26202382); **T-014 pilot** (26206673) RUNNING
 **Implementation Plan:** `implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-implementation-plan.md`
 **Executor:** AI-assisted (execute-implementation-plan)
 **Milestone scope:** IP-1 only (T-001, T-002, T-003, T-004, T-005, T-050; T-004b scripts)
@@ -400,3 +400,21 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 **Approvals:** Investigator approved **T-014 pilot (subj01 only)** 2026-12-09 as equivalent to the smoke-test *idea* under post–T-004b conditions. **Full T-014 array (1–8)** remains gated on pilot `COMPLETED 0:0` + `s1_report.json` PASS.
 
 **Plan prose:** Frozen implementation plan task specs are not edited; deviations recorded here and in `runs/execution_log.md` / `runs/registry.yaml` per `AGENTS.md`.
+
+---
+
+## 2026-12-09 — T-014 pilot submitted (subj01, array=1)
+
+| Item | Value |
+|------|--------|
+| Task | T-014 pilot (not full array) |
+| Git (laptop + CSF) | **78104e3** |
+| Slurm job | **26206673** (`26206673_1`, subject `SLURM_ARRAY_TASK_ID=1` → subj01) |
+| Beta | `betas_fithrf_GLMdenoise_RR` (D1) |
+| Submit | `sbatch -D ~/scratch/comp30030-mirage-ablation --export=ALL,BETA_VERSION=betas_fithrf_GLMdenoise_RR --array=1 scripts/csf/s1_ingest.sbatch` |
+| State at handoff | **RUNNING** (long job; no poll to completion) |
+| Monitor | `sacct -j 26206673 --format=JobID,State,ExitCode,Elapsed,MaxRSS,End` |
+| Log | `~/scratch/comp30030-mirage-ablation/runs/slurm-logs/s1-26206673_1.out` |
+| Gate | Array tasks 2–8 **not** submitted |
+
+**Verification (pending):** Pilot **COMPLETED** `0:0`; `s1_report.json` PASS for subj01 under scratch `data/processed/`.

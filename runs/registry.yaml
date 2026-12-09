@@ -155,6 +155,20 @@ study:
       beta_version: betas_fithrf_GLMdenoise_RR
       validation_pass: true
       note: "format_probe.json runs/20261209-s1-shared-subj01"
+    s1_ingest_pilot_subj01:
+      job_id: 26206673
+      array_task: 1
+      subject: subj01
+      state: RUNNING
+      submitted_at: "2026-12-09"
+      git_commit: "78104e3"
+      beta_version: betas_fithrf_GLMdenoise_RR
+      partition: serial
+      walltime: "1-0"
+      submit_command: "sbatch -D ~/scratch/comp30030-mirage-ablation --export=ALL,BETA_VERSION=betas_fithrf_GLMdenoise_RR --array=1 scripts/csf/s1_ingest.sbatch"
+      log: "~/scratch/comp30030-mirage-ablation/runs/slurm-logs/s1-26206673_1.out"
+      monitor: "sacct -j 26206673 --format=JobID,State,ExitCode,Elapsed,MaxRSS,End"
+      note: "T-014 pilot only; array 2–8 not submitted until pilot PASS"
   implementation_decisions:
     recorded_at: "2026-10-27"
     D1_beta_version: betas_fithrf_GLMdenoise_RR
@@ -168,7 +182,7 @@ study:
   manifest_version: "1.0.0"
 
 provenance:
-  git_commit: ec39711a9d16c90ed385b38c0c70ab8533d7c252
+  git_commit: 78104e3
   mirage_fork_commit: null
   mirage_notebook_commit: null
   manifest_sha256: 4c6f3f8ea8db94aaa636248117a7ca41545e9be46bb3bc5acd4e1c790a69cfa8
@@ -268,7 +282,7 @@ data_access:
     slurm_state: COMPLETE
     submit_command: "sbatch --export=SUBJ=NN scripts/csf/sync_m1_perception_subj.sbatch"
     cancelled_multicore_jobs: [23816141, 23824709, 23826369]
-  notes: "M1 v3 betas 8/8 (T-004b PASS); behav 8/8 (sync 26201734); v3 probe PASS; T-015 PASS 26202382 (e635c8a); T-014 gated (B14)"
+  notes: "M1 v3 betas 8/8 (T-004b PASS); behav 8/8 (sync 26201734); v3 probe PASS; T-015 PASS 26202382; T-014 pilot subj01 job 26206673 RUNNING"
 
 tracks:
   A:
