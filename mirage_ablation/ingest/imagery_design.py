@@ -93,10 +93,22 @@ def _normalize_condit_list(raw: object, n_cols: int, path: Path) -> list[str]:
     if raw is None:
         raise KeyError(f"condit_list missing in {path}")
     arr = np.asarray(raw, dtype=object)
-    if arr.ndim == 0:
+    items: list[object]
+    if arr.ndim == 2 and arr.shape[0] == n_cols:
+        items = [arr[i, 0] for i in range(n_cols)]
+    elif arr.ndim == 2 and arr.shape[1] == n_cols:
+        items = [arr[0, i] for i in range(n_cols)]
+    elif arr.ndim == 1 and arr.size == n_cols:
+        items = list(arr)
+    elif arr.ndim == 0:
         items = [arr.item()]
     else:
-        items = list(arr.reshape(-1))
+        flat = arr.reshape(-1)
+        if flat.size != n_cols:
+            raise ValueError(
+                f"condit_list shape {arr.shape} does not match dm columns {n_cols} in {path}"
+            )
+        items = list(flat)
     if len(items) != n_cols:
         raise ValueError(
             f"condit_list length {len(items)} != dm columns {n_cols} in {path}"
@@ -107,14 +119,20 @@ def _normalize_condit_list(raw: object, n_cols: int, path: Path) -> list[str]:
 def _condit_entry_to_cue(entry: object) -> str:
     if entry is None:
         raise ValueError("empty condit_list entry")
+    if isinstance(entry, np.ndarray):
+        flat = entry.reshape(-1)
+        if flat.size == 0:
+            raise ValueError("empty condit_list entry")
+        entry = flat[0]
     if isinstance(entry, bytes):
         text = entry.decode("utf-8", errors="replace")
     elif isinstance(entry, str):
         text = entry
+    elif isinstance(entry, float) and np.isnan(entry):
+        raise ValueError("condit_list cue is NaN")
     else:
-        text = str(np.asarray(entry).squeeze())
+        text = str(entry).strip()
     text = text.strip()
-    if not text:
+    if not text or text.lower() == "nan":
         raise ValueError("empty condit_list string")
-    # NSD-Imagery cues are single letters; attention pairs may be two letters.
-    return text[0].upper() if len(text) == 1 else text[0].upper()
+    return text[0].upper()

@@ -128,11 +128,13 @@ Smoke-tested 2026-10-21: `scripts/csf/slurm_smoke.sbatch` job `23495544` (serial
 
 | Topic | Detail |
 |-------|--------|
-| **Production beta (D1)** | `betas_fithrf_GLMdenoise_RR/` — script update pending **T-004b**; currently still points at legacy **`betas_fithrf/`** |
-| **Legacy on scratch** | v2 sync **complete** subj01–08 (~42–62 GB/subj); see `runs/registry.yaml` |
+| **Production beta (D1)** | `betas_fithrf_GLMdenoise_RR/` — set via `BETA_VERSION` (default in script). Legacy **v2** `betas_fithrf/` remains on scratch until investigator approves deletion |
+| **Legacy on scratch** | v2 sync **complete** subj01–08 (~42–62 GB/subj); v3 smoke subj01 only (job `23913251`) — see `runs/registry.yaml` |
 | **Workload** | `aws s3 sync --delete` of one subject’s perception betas (~45–65 GB) — **I/O-bound** |
-| **Partition** | **`serial`** (`#SBATCH -p serial`, 1 CPU). Do **not** use `multicore` for this script |
-| **Submit** | One subject at a time: `sbatch --export=SUBJ=02 scripts/csf/sync_m1_perception_subj.sbatch` (repeat `03`…`08`; v3 re-sync repeats `01`…`08` after T-004b) |
+| **Partition** | **`serial`** (`#SBATCH -p serial`, 1 CPU). Do **not** use GPU partitions; avoid **`multicore`** unless queue diagnosis shows fast starts |
+| **Submit (one subject)** | `sbatch -D ~/scratch/comp30030-mirage-ablation --export=SUBJ=02,BETA_VERSION=betas_fithrf_GLMdenoise_RR ~/comp30030-mirage-ablation/scripts/csf/sync_m1_perception_subj.sbatch` |
+| **Submit (8 parallel, T-004b)** | `sbatch -D ~/scratch/comp30030-mirage-ablation ~/comp30030-mirage-ablation/scripts/csf/sync_m1_perception_array.sbatch` (`#SBATCH -a 1-8%8` → subj01…08) — investigator-approved deviation from sequential policy (2026-12-09) |
+| **Imagery v3 (T-004b)** | `sync_m1_imagery_array.sbatch` or per-subject `sync_m1_imagery_subj.sbatch` + `sync_m1_imagery_betas.sh` |
 | **Why not multicore** | On CSF3 (2026-10-26), `multicore` jobs sat **PENDING (Priority)** for days; **`serial`** started within ~1 minute |
 | **Runtime** | ~7–45 min active sync per subject once **RUNNING** (depends on subject size and retries) |
 | **Monitor** | `squeue -u $USER`; `sacct -j JOBID -X`; `tail slurm-m1-subj-JOBID.out`; `du -sh ~/scratch/.../data/raw/nsd/betas/subjNN` |

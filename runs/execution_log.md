@@ -305,3 +305,57 @@ CSF scratch: `betas/subj01`–`subj08` present (~42–62G each). Local file coun
 **Uncommitted:** IP-2 code on laptop — commit/push before CSF integration.
 
 ---
+
+## 2026-12-09 — T-004b v3 re-sync (execute-implementation-plan; investigator parallel request)
+
+**Event:** Resume T-004b — v3 perception betas all 8 subjects + imagery v3 (`betas_fithrf_GLMdenoise_RR` / `nsdimagerybetas_fithrf_GLMdenoise_RR`). Prior smoke: job **23913251** COMPLETED subj01 perception (~24 min, serial).
+
+**SSH:** `ssh -o BatchMode=yes csf3` → **Permission denied (keyboard-interactive)**; `ssh -O check csf3` → **no ControlMaster**. **No Slurm submits this session.**
+
+**Repo prep (laptop):** `scripts/csf/sync_m1_perception_sync.sh`; `sync_m1_perception_array.sbatch` (`-a 1-8%8`); `sync_m1_imagery_subj.sbatch`; `sync_m1_imagery_array.sbatch`; `sync_m1_perception_subj.sbatch` delegates to shared sync script.
+
+**Planned deviation (approved Abdullah 2026-12-09):** parallel 8-way on **`serial`** via job arrays (not GPU; not `multicore` until queue checked). Implementation plan T-004b still says one subject at a time — logged in implementation execution log deviations register.
+
+**Investigator — after `ssh -Y csf3` (Duo):**
+
+```bash
+cd ~/comp30030-mirage-ablation && git pull
+cd ~/scratch/comp30030-mirage-ablation
+squeue -u z29707aj
+# optional: scontrol show partition multicore | head -20   # if multicore Reason=Priority for days, stay on serial
+
+PERC_JOB=$(sbatch ~/comp30030-mirage-ablation/scripts/csf/sync_m1_perception_array.sbatch | awk '{print $NF}')
+IMAG_JOB=$(sbatch ~/comp30030-mirage-ablation/scripts/csf/sync_m1_imagery_array.sbatch | awk '{print $NF}')
+echo "perception array=${PERC_JOB} imagery array=${IMAG_JOB}"
+```
+
+**Monitor (multi-hour — poll or next turn):**
+
+```bash
+squeue -u z29707aj
+sacct -j ${PERC_JOB} -X --format=JobID,JobName,State,ExitCode,Elapsed
+sacct -j ${IMAG_JOB} -X --format=JobID,JobName,State,ExitCode,Elapsed
+```
+
+On **FAILED:** `tail slurm-m1-perc-array-${PERC_JOB}_*.out` (or imagery log); re-run idempotent sync for failed `SUBJ` (up to 2 retries).
+
+**After all COMPLETED — T-004b acceptance (login node, module/aws only):**
+
+```bash
+export SCRATCH=~/scratch/comp30030-mirage-ablation BETA=betas_fithrf_GLMdenoise_RR
+declare -A SESS=([01]=40 [02]=40 [03]=32 [04]=30 [05]=40 [06]=32 [07]=40 [08]=30)
+for s in 01 02 03 04 05 06 07 08; do
+  d="${SCRATCH}/data/raw/nsd/betas/subj${s}/func1pt8mm/${BETA}"
+  n=$(ls "${d}"/betas_session*.hdf5 2>/dev/null | wc -l | tr -d ' ')
+  echo "subj${s} hdf5_count=${n} expected=${SESS[$s]}"
+  aws s3 sync --dryrun --no-sign-request \
+    "s3://natural-scenes-dataset/nsddata_betas/ppdata/subj${s}/func1pt8mm/${BETA}/" "${d}/" \
+    --exclude '*func1mm*' --exclude '*MNI*' --exclude '*betas_assumehrf*' --exclude '*nsdimagery*' --exclude '*nsdsynthetic*' --exclude '*resting*'
+done
+```
+
+**Next after T-004b PASS:** `sbatch --export=ALL,BETA_VERSION=betas_fithrf_GLMdenoise_RR scripts/csf/s1_probe.sbatch` (v3 format probe) — **not** T-014 production S1 until probe PASS.
+
+**Registry:** `v3_resync_status` → update job IDs when submitted; set `beta_version_on_scratch` only after acceptance checks pass.
+
+---

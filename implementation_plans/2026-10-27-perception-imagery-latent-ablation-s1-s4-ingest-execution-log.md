@@ -62,11 +62,11 @@
   - [x] Sync logged in `runs/execution_log.md`
 
 ### T-004b: v3 beta re-sync (optional parallel)
-- **Status:** PARTIAL (smoke submitted)
-- **Verification result:** Slurm **`23913251`** — `SUBJ=01`, `BETA_VERSION=betas_fithrf_GLMdenoise_RR`. Session counts / dryrun parity pending job completion.
+- **Status:** INCOMPLETE (blocked CSF SSH 2026-12-09)
+- **Verification result:** Slurm **`23913251`** — `SUBJ=01`, `BETA_VERSION=betas_fithrf_GLMdenoise_RR` — **COMPLETED** `0:0` (~24:09). Full fleet + imagery **not submitted** (BatchMode denied; no ControlMaster).
 - **Acceptance criteria met:**
-  - [ ] Session HDF5 counts / dryrun parity
-  - [ ] Job IDs in registry + execution log
+  - [ ] Session HDF5 counts / dryrun parity (all 8 perception + imagery)
+  - [ ] Job IDs in registry + execution log (full v3 batch)
 
 ### T-005: Data-format probe on CSF
 - **Status:** PARTIAL
@@ -277,11 +277,42 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 
 | Blocker | Resolution |
 |---------|------------|
-| v3 betas all 8 subjects | Continue T-004b per-subject sync |
+| v3 betas all 8 subjects | T-004b array submit after CSF SSH (see amendment 2026-12-09) |
 | v3 format probe | Re-run `s1_probe.sbatch` with `BETA_VERSION=betas_fithrf_GLMdenoise_RR` after v3 on scratch |
 | CSF integration T-015 | Push IP-2 commit; run csf_data pytest |
 
 **Recommendation:** `post-implementation-review` for IP-2 code scope after CSF T-015 PASS; do **not** start IP-3 (S2).
+
+---
+
+## Amendment 2026-12-09 — T-004b parallel submit prep (investigator Abdullah)
+
+**Request:** Complete v3 perception (8 subjects) + imagery v3; prefer parallel/batch on fast queue if feasible (not GPU — S3 I/O).
+
+**SSH verification:** FAIL — `ssh -o BatchMode=yes csf3` → Permission denied (keyboard-interactive); ControlMaster absent. **Stopped before Slurm** per AGENTS.md.
+
+**Artifacts added (laptop, push before CSF `git pull`):**
+
+| File | Role |
+|------|------|
+| `scripts/csf/sync_m1_perception_sync.sh` | Shared one-subject perception sync |
+| `scripts/csf/sync_m1_perception_array.sbatch` | `-p serial -a 1-8%8` → subj01…08 parallel |
+| `scripts/csf/sync_m1_imagery_subj.sbatch` | One imagery subject |
+| `scripts/csf/sync_m1_imagery_array.sbatch` | 8 parallel imagery v3 syncs |
+
+**Deviations register:**
+
+| ID | Plan text | Actual | Approval |
+|----|-----------|--------|----------|
+| D-T004b-parallel | Submit one perception subject at a time | Job array 8-way on `serial` | Investigator 2026-12-09 |
+
+**Queue policy:** Do **not** use GPU partitions. **`multicore`** trial only if `squeue`/`scontrol` show no multi-day `Priority` wait (2026-10-26 history); default **serial** arrays.
+
+**Slurm jobs submitted:** none (SSH blocker).
+
+**Handoff commands:** `runs/execution_log.md` § 2026-12-09.
+
+**Verdict:** T-004b **INCOMPLETE** — awaiting Duo login, `git pull`, array submit, post-hoc dryrun acceptance.
 
 ---
 

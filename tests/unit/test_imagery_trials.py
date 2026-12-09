@@ -9,7 +9,7 @@ import pytest
 from scipy.io import savemat
 
 from mirage_ablation.config.schema import NsdImageryTestManifest
-from mirage_ablation.ingest.imagery_design import RUN_BLOCK_SPECS, design_trial_count
+from mirage_ablation.ingest.imagery_design import RUN_BLOCK_SPECS, design_trial_count, load_run_dm
 from mirage_ablation.ingest.imagery_trials import UnknownLetterCueError, build_imagery_trials
 
 
@@ -73,6 +73,21 @@ def test_twelve_run_blocks_and_sixteen_imagery_reps(design_dir):
     vision = df[df["run_type"] == "vision"]
     for sid, grp in vision.groupby("stimulus_id"):
         assert len(grp) == 8, sid
+
+
+def test_condit_list_matrix_rows_match_columns(tmp_path):
+    manifest = _valid_manifest()
+    cues = _cues_for_block(manifest, "A")
+    savemat(
+        tmp_path / "visA_dm.mat",
+        {
+            "dm": np.ones((240, 12), dtype=np.float64),
+            "condit_list": np.array([[c, "1"] for c in cues] + [[c, "0"] for c in cues], dtype=object),
+        },
+    )
+    block = load_run_dm(tmp_path, "visA")
+    assert len(block.condit_list) == 12
+    assert block.condit_list[0] == cues[0].upper()
 
 
 def test_unknown_cue_raises(design_dir):

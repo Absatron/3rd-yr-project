@@ -10,7 +10,8 @@ study:
   s1_s4_implementation_plan: implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-implementation-plan.md
   s1_s4_implementation_plan_status: ip2_s1_code_complete_pending_csf
   ip1_git_commit: "3a09787"
-  ip1_csf_blockers: []
+  ip1_csf_blockers:
+    - ssh_batchmode_denied_2026-12-09_controlmaster_inactive
   ip1_format_probe:
     path: runs/format_probe_subj01_betas_fithrf.json
     scratch_path: "~/scratch/comp30030-mirage-ablation/runs/20261028-s1-shared-subj01/format_probe.json"
@@ -158,8 +159,14 @@ data_access:
     s3_file_count_parity: "8/8 subjects; subj03 re-synced with --delete (dryrun 0 deltas)"
     beta_version_on_scratch: betas_fithrf
     beta_version_production_d1: betas_fithrf_GLMdenoise_RR
-    v3_resync_status: subj01_smoke_completed_23913251
-    v3_resync_scripts_at: "2026-10-28"
+    v3_resync_status: subj01_smoke_completed_23913251_parallel_scripts_ready_awaiting_csf_ssh
+    v3_resync_scripts_at: "2026-12-09"
+    v3_imagery_resync_status: not_started
+    t004b_parallel_deviation:
+      approved_by: investigator
+      approved_at: "2026-12-09"
+      note: "8-way parallel on serial via job arrays; plan text says one subject at a time"
+    v3_resync_submit_commands_doc: implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-execution-log.md
     partition_policy: serial
     current_subject: null
     slurm_job_id: null
