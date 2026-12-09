@@ -4,7 +4,7 @@
 **Slug:** `perception-imagery-latent-ablation`  
 **Model design:** Option 3 (dual-track hybrid)  
 **Started:** 2026-09-10  
-**Overall status:** **IN PROGRESS** — HG-0 signed; M0 complete; **M1 v3 perception + imagery betas on scratch (8/8, T-004b PASS 2026-12-09)**; **IP-1** CSF complete; **IP-2** S1 ingest code on laptop; v3 format probe **26197737** + T-015 CSF integration pending  
+**Overall status:** **IN PROGRESS** — HG-0 signed; M0 complete; **M1 v3 betas 8/8 (T-004b PASS)**; v3 probe **26197737** PASS; **T-015 PASS** job **26202382** (`e635c8a`); **T-014** awaits investigator gate.
 **Verdict:** N/A (no training yet)
 
 ---
@@ -43,7 +43,9 @@ Kickoff (2026-09-10) created docs and registry. **2026-10-03–05:** CSF home/sc
 | ~~B9~~ | ~~Slurm smoke not recorded~~ | — | **Resolved 2026-10-21** — job `23495544` |
 | ~~B10~~ | ~~M0 scratch sync in progress~~ | — | **Resolved 2026-10-21** — log `2026-10-21T16:15:38+01:00`; ~12G `data/raw` |
 | **B11** | CLIP semantic audit `pending_weights` | S0.2 incomplete | HF selective job delivered captions only; no `*clip*` paths on `reesekneeland/MIRAGE` dataset — need CLIP source per plan |
-| **B12** | ~~S1–S4 ingest CLIs not implemented~~ | — | **Resolved (code)** 2026-10-28 IP-2 — S1 CLI + tests on laptop; **T-014 production S1** blocked on v3 probe + T-015 |
+| **B12** | ~~S1–S4 ingest CLIs not implemented~~ | — | **Resolved (code)** 2026-10-28 IP-2 — S1 CLI + tests on laptop |
+| ~~**B13**~~ | ~~T-011 imagery beta row mapper~~ | — | **Resolved 2026-12-09** — `e635c8a`; T-015 **26202382** PASS (8/8 behav after sync **26201734**) |
+| **B14** | T-014 production S1 ingest (`s1_ingest.sbatch`) | M1 completion | Investigator gate — **do not submit** until approved post-T-015 |
 
 ---
 
@@ -52,7 +54,7 @@ Kickoff (2026-09-10) created docs and registry. **2026-10-03–05:** CSF home/sc
 | Milestone | Target stages | Status | Notes |
 | --------- | ------------- | ------ | ----- |
 | **M0** — Manifest frozen | S0 | **COMPLETE** | HG-0 signed 2026-10-22; SHA256 in registry |
-| **M1** — Data ready | S1–S4 | **IN PROGRESS** | v3 perception + imagery on scratch 8/8 (**T-004b PASS** 2026-12-09); v2 trees still on disk; S1 **code** built (IP-2); production ingest **T-014** not run |
+| **M1** — Data ready | S1–S4 | **IN PROGRESS** | v3 betas 8/8; probe PASS; **T-015 PASS**; **T-014** gated (B14) |
 | **M2** — Track A gate pass | TA.1–TA.5 | **BLOCKED** | Needs M0, M1, B8 |
 | M3 — Track B ridges fit | S5–S6 | NOT STARTED | — |
 | M4 — Latent cache complete | S7 | NOT STARTED | — |

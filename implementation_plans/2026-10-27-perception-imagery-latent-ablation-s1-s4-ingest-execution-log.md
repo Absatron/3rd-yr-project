@@ -1,7 +1,7 @@
 # Execution Log: M1 Shared Ingest Foundation (S1–S4, Track B) — IP-1 Foundation
 
 **Date started:** 2026-10-28
-**Date completed:** In progress — **IP-1 CSF complete**; **T-004b PASS** 2026-12-09; v3 probe + T-015 pending
+**Date completed:** In progress — **IP-1 CSF complete**; **T-004b PASS**; v3 probe PASS; **T-015 PASS** (26202382); T-014 gated
 **Implementation Plan:** `implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-implementation-plan.md`
 **Executor:** AI-assisted (execute-implementation-plan)
 **Milestone scope:** IP-1 only (T-001, T-002, T-003, T-004, T-005, T-050; T-004b scripts)
@@ -254,8 +254,10 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 ### T-010 NSD perception trials — PASS (laptop)
 - **Verification:** `tests/unit/test_nsd_trials.py` (3 tests)
 
-### T-011 Imagery trials (720 rows) — PASS (laptop)
-- **Verification:** `tests/unit/test_imagery_trials.py`; `design_trial_count` = 720 on production-shaped fixtures
+### T-011 Imagery trials (720 rows) — **REGRESSED** (2026-12-09 reproducibility review)
+- **Laptop unit tests:** PASS on synthetic fixtures only (mask shape-based counting bug).
+- **Repro** ([reproducibility-investigator](0987c5e5-ef2f-430d-acac-ec7b103bfc41)): official GLMsingle → **48/48/96** events per run type; **16** imagery trials/stimulus required; current `betas_per_*` + `RUN_BLOCK_SPECS` iteration **mislabels beta indices** while summing to 720.
+- **Required:** Re-implement per plan § T-011 (`designmatrixGLMsingle.mat` authority + per-run `*_dm.mat` onset order); align unit fixtures with release-shaped dense dms; **execute-implementation-plan** in progress.
 
 ### T-012 Mask/beta reader — PASS (laptop)
 - **Verification:** `tests/unit/test_betas_reader.py`
@@ -267,12 +269,10 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 - **Deliverable:** `scripts/csf/s1_ingest.sbatch` (array 1–8, `BETA_VERSION` from env)
 - **Not run:** production sbatch per investigator gate (T-004b all subjects + v3 format probe)
 
-### T-015 CSF integration — FAIL (2026-12-09, partial fix)
+### T-015 CSF integration — **PASS** (2026-12-09 PM, job **26202382**)
 - **Deliverable:** `tests/integration/test_s1_real_data.py` (`@pytest.mark.csf_data`)
-- **Jobs:** **26198020** FAILED reconciliation; **26198095** OOM on serial during `test_s1_smoke`
-- **Fix applied (laptop, unpushed):** `nsd_trials.py` — `global_trial_index` via `SESSION,RUN,TRIAL` sort + per-session `cumcount` (plan Source 3 includes `RUN`)
-- **Manual CSF:** `test_trial_tables_all_subjects` — perception PASS all 8; imagery FAIL `complex_nsd*` groups 8 rows not 16
-- **Pending:** `git push` + CSF `git pull`; imagery trial mapper investigation; consider `multicore_small` or memory for S1 smoke test
+- **Jobs (history):** **26198020**, **26198095**, **26198335**, **26200258** (behav); **26201734** behav resync; **26202382** **PASS**
+- **Gate:** T-015 **PASS** → investigator approval required for **T-014**
 
 ### T-004b note
 - Job **23913251** COMPLETED (subj01 v3 smoke); full v3 re-sync + v3 probe still open.
@@ -354,6 +354,30 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 - **IP-1:** COMPLETE on CSF
 - **T-004b:** PASS 2026-12-09
 - **IP-2 code tasks T-010–T-013, T-015 (file):** PASS laptop; T-014 scaffold only; production ingest **BLOCKED** until v3 probe + T-015
-- **Next:** `git push` + CSF `git pull` → T-015 rerun (imagery 8 vs 16) → investigator gate for T-014 sbatch
+- **Next:** T-011 mapper fix (`execute-implementation-plan`) → `git push` → CSF T-015 → T-014 gate
 
-**Chain verdict (2026-12-09):** T-004b **PASS**; v3 probe **PASS**; T-015 **FAIL** (partial fix committed **59ead55**, not pushed); living-doc gate **DONE**. **Recommendation:** INCOMPLETE — `post-implementation-review` after T-015 PASS.
+**Chain verdict (2026-12-09 AM):** T-004b **PASS**; v3 probe **PASS**; T-015 **FAIL** (T-011 root cause); **B13** active.
+
+**Chain verdict (2026-12-09 PM):** T-015 **PASS** (job **26202382**); behav resync **26201734**; **B13 resolved**. **Recommendation:** IP-2 CSF integration criteria met for T-015; `post-implementation-review`; T-014 awaits investigator gate.
+
+### 2026-12-09 — T-011 / B13 remediation
+
+- **Pre-execution:** Investigator authorized T-011 remediation only, including the targeted T-015 all-subject trial-table test. The prior 576 estimate in the plan is superseded for beta rows by the verified 720-row release and investigator instruction. T-003/T-005 prerequisites and D1 v3 data availability are recorded above; no D1–D8, frozen manifest, or T-014 changes.
+- **Implementation:** Count only nonzero beta onsets in the official GLMsingle `stimulus` cells, in release run order; recover cues from the per-run dm at those TRs and cross-check cue/target pairs against the official workbook and MATLAB pair lists. Probe and mapper use the same event extraction. Synthetic matrices have the release dimensions and include non-onset TRs. The scoped CSF test also checks the v3 HDF5 trial-axis length without reading beta values.
+- **Verification in progress:** A laptop metadata-only replay against the CSF copy of the official GLMsingle, run matrices and cue files returned all 12 blocks (48 vision, 48 imagery, or 96 attention events per block), beta indices 0–719, and 18 imagery groups of 16. The first focused synthetic run passed all 5 mapper tests, but its 3 S1 CLI tests were blocked by the laptop's PyArrow import (`pyarrow requires NumPy 2.0 or newer, found 1.26.4`); restoring the existing `requirements-track-b.txt` pin, not changing dependencies in git.
+- **Laptop PASS:** Restored project pin `pyarrow==17.0.0` with NumPy 1.26.4; `python -m pytest tests/unit -q` returned **23 passed, 1 skipped**. No lint diagnostics on changed Python files. Remediation committed as `e635c8a`; CSF confirmation pending.
+- **CSF submission:** Pulled `e635c8a` and submitted **26199912** (`multicore_small -n 4`, `test_trial_tables_all_subjects` only). `sacct -j 26199912 --format=JobID,State,ExitCode,Elapsed`; scratch log `runs/slurm-logs/pytest-26199912.out`.
+
+### 2026-12-09 — T-015 gate (behav + trial tables)
+
+| Step | Job / artifact | Result |
+| ---- | -------------- | ------ |
+| Scratch behav inventory | `ppdata/subjNN/behav/responses.tsv` | **2/8** present (subj01,05) before sync |
+| `sync_m1_behav.sh` | **26201734** | **COMPLETED** `0:0` (~3:07); **8/8** verified |
+| Post-`e635c8a` fail (pre-sync) | **26200258** | **FAILED** — missing subj02 behav |
+| T-015 pytest (scoped) | **26202382** (serial; multicore **26202133** cancelled — StartTime ~2026-12-10) | **COMPLETED** `0:0`; **1 passed** in 176s |
+| T-014 production S1 | — | **Not submitted** (investigator gate) |
+
+- **T-015 verification:** **PASS** (acceptance: `test_trial_tables_all_subjects` all 8 subjects on CSF with v3 HDF5).
+- **Deviation:** Partition `serial` for **26202382** (scoped test only; prior OOM **26198095** ran broader pytest path). Multicore queue deferred to next day.
+- **Chain verdict (2026-12-09 PM):** T-015 **PASS**; **B13 resolved**; T-014 **blocked on investigator gate**. Recommend `post-implementation-review` for IP-2 scope.

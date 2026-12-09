@@ -49,11 +49,11 @@ This directory collects **operational execution documentation** (data prerequisi
 | IP-1 CSF (env, probe v2, pytest) | **Complete** |
 | IP-2 S1 ingest code | **Laptop verified**; T-014 production **not run** |
 | v3 format probe | **PASS** (job 26197737) |
-| T-015 CSF integration | **FAIL** — perception fix unpushed; imagery 8 vs 16 rows |
+| T-015 CSF integration | **PASS** (job **26202382**, 2026-12-09; behav resync **26201734**) |
 | GPU training | **Not started** |
 | `track_a/` MIRAGE gate | Not vendored (B8) |
 
-**Immediate next step:** `git push` → CSF `git pull` → rerun T-015 (`nsd_trials` fix + imagery trial mapper) → investigator gate for **T-014** `s1_ingest.sbatch`.
+**Immediate next step:** Investigator gate for **T-014** `s1_ingest.sbatch` (T-015 PASS on `e635c8a`; no production S1 submitted).
 
 ---
 

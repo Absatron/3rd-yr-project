@@ -8,7 +8,7 @@ study:
   execution_plan: docs/workflow_stages/execution_plans/2026-09-10-perception-imagery-latent-ablation-execution-plan.md
   plan_approved_at: "2026-09-10"
   s1_s4_implementation_plan: implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-implementation-plan.md
-  s1_s4_implementation_plan_status: ip2_s1_code_complete_pending_csf
+  s1_s4_implementation_plan_status: ip2_t015_pass_pending_t014_gate
   ip1_git_commit: "3a09787"
   ip1_csf_blockers: []
   ip1_format_probe:
@@ -105,6 +105,47 @@ study:
       exit_code: "0:125"
       elapsed: "00:01:04"
       note: "git pull in sbatch reverted scp fix; OOM on s1_smoke after trial test F"
+    pytest_t015_trial_tables_prior:
+      job_id: 26198335
+      state: FAILED
+      elapsed: "00:00:39"
+      note: "Perception PASS; imagery trial counts 8 instead of 16 due to T-011 mapper"
+    pytest_t015_trial_tables_b13:
+      job_id: 26199912
+      state: CANCELLED
+      git_commit: "e635c8a"
+      submitted_at: "2026-12-09"
+      note: "Duplicate; superseded by 26202382"
+    pytest_t015_trial_tables_b13_dup:
+      job_id: 26199917
+      state: CANCELLED
+      note: "Duplicate submit; cancelled same session"
+    pytest_t015_trial_tables_post_e635c8a_failed:
+      job_id: 26200258
+      state: FAILED
+      exit_code: "1:0"
+      git_commit: "e635c8a"
+      note: "FileNotFoundError subj02 behav/responses.tsv; 6/8 subjects missing behav on scratch"
+    m1_behav_resync:
+      job_id: 26201734
+      state: COMPLETED
+      exit_code: "0:0"
+      elapsed: "00:03:07"
+      submitted_at: "2026-12-09"
+      note: "sync_m1_behav.sh DRYRUN=0; restored responses.tsv subj02-04,06-08 (subj01,05 already present)"
+    pytest_t015_trial_tables_pass:
+      job_id: 26202382
+      state: COMPLETED
+      exit_code: "0:0"
+      elapsed: "00:04:16"
+      git_commit: "e635c8a"
+      submitted_at: "2026-12-09"
+      partition: serial
+      note: "test_trial_tables_all_subjects only; 1 passed in 176s; multicore submit 26202133 cancelled (StartTime ~2026-12-10 12:16 Priority)"
+    pytest_t015_trial_tables_multicore_cancelled:
+      job_id: 26202133
+      state: CANCELLED
+      note: "multicore_small -n 4; Slurm StartTime next day; replaced by 26202382 serial scoped test"
     s1_probe_v3:
       job_id: 26197737
       state: COMPLETED
@@ -236,7 +277,7 @@ tracks:
     status: not_started
     authoritative_for: [S8_decoder_metrics, S10_reconstruction, S11_statistics]
     artifact_root: artifacts/
-    package_status: ip2_s1_ingest_code_laptop_verified  # T-014 production S1 ingest not run on CSF yet
+    package_status: ip2_s1_t015_pass_pending_t014_gate  # T-015 PASS 26202382 (2026-12-09); T-014 requires investigator gate
 
 milestones:
   M0_manifest_frozen:
@@ -244,7 +285,7 @@ milestones:
     blocker: [clip_audit_pending_weights]
   M1_data_ready:
     status: in_progress
-    blocker: [S1_production_ingest_pending_T014, T015_csf_integration_imagery_trials, mirage_hf_weights_incomplete]
+    blocker: [S1_production_ingest_pending_T014_gate, mirage_hf_weights_incomplete]
   M2_track_a_gate_pass:
     status: blocked
     blocker: [M0_manifest_frozen, M1_data_ready, track_a_not_vendored]
