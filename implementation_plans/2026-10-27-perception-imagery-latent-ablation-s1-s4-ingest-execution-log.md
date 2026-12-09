@@ -354,4 +354,6 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 - **IP-1:** COMPLETE on CSF
 - **T-004b:** PASS 2026-12-09
 - **IP-2 code tasks T-010–T-013, T-015 (file):** PASS laptop; T-014 scaffold only; production ingest **BLOCKED** until v3 probe + T-015
-- **Next:** v3 probe **26197737** → T-015 pytest → investigator gate for T-014 sbatch
+- **Next:** `git push` + CSF `git pull` → T-015 rerun (imagery 8 vs 16) → investigator gate for T-014 sbatch
+
+**Chain verdict (2026-12-09):** T-004b **PASS**; v3 probe **PASS**; T-015 **FAIL** (partial fix committed **59ead55**, not pushed); living-doc gate **DONE**. **Recommendation:** INCOMPLETE — `post-implementation-review` after T-015 PASS.
