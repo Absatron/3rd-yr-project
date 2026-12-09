@@ -448,3 +448,13 @@ squeue -u z29707aj
 **T-015 gate cleanup (2026-12-09 PM, execute-implementation-plan):** Scratch behav inventory — only **subj01/subj05** had `responses.tsv`; **subj02–04,06–08 missing** (explains **26200258** `FileNotFoundError`). Behav resync job **26201734** (`sync_m1_behav.sh`, serial, ~3:07) **COMPLETED** `0:0` — 8/8 `responses.tsv` verified. T-015 pytest: **26202133** (`multicore_small -n 4`) **CANCELLED** (Slurm `StartTime` ~2026-12-10 12:16, Priority). **26202382** (serial, `test_trial_tables_all_subjects` only) **COMPLETED** `0:0` (~4:16) — **1 passed in 176s**; log `runs/slurm-logs/pytest-26202382.out`. **T-015 PASS** on `e635c8a`. **T-014** `s1_ingest.sbatch` **not submitted** (investigator gate).
 
 ---
+
+## 2026-12-09 — Amendment D-T015-smoke / T-014 pilot (investigator)
+
+**Decision:** Post–**T-004b** v3 on scratch, T-015 acceptance = **trial tables PASS** (**26202382**); `test_s1_smoke_subj01_sessions_1_2` (v2 in test code) **not** required on CSF. **T-014 pilot** — `s1_ingest.sbatch` **array task 1 only**, `BETA_VERSION=betas_fithrf_GLMdenoise_RR` — approved as smoke-equivalent writer gate (full subj01 sessions, production paths).
+
+Detail: `implementation_plans/2026-10-27-…-s1-s4-ingest-execution-log.md` § Amendment 2026-12-09.
+
+**T-014 pilot job:** logged below when submitted.
+
+---

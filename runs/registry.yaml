@@ -8,7 +8,7 @@ study:
   execution_plan: docs/workflow_stages/execution_plans/2026-09-10-perception-imagery-latent-ablation-execution-plan.md
   plan_approved_at: "2026-09-10"
   s1_s4_implementation_plan: implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-implementation-plan.md
-  s1_s4_implementation_plan_status: ip2_t015_pass_pending_t014_gate
+  s1_s4_implementation_plan_status: ip2_t014_pilot_subj01_in_progress
   ip1_git_commit: "3a09787"
   ip1_csf_blockers: []
   ip1_format_probe:
@@ -161,6 +161,10 @@ study:
     D1_action: resync_all_subjects
     D3_storage: hdf5_per_subject_plus_parquet_index
     D4_s3_targets: audited_imagery_exceptions
+    D_T015_smoke_superseded_by_t014_pilot:
+      approved_at: "2026-12-09"
+      approved_by: investigator
+      note: "Trial tables PASS 26202382; T-014 array=1 v3 replaces test_s1_smoke (v2); see implementation execution log amendment"
   manifest_version: "1.0.0"
 
 provenance:
@@ -264,7 +268,7 @@ data_access:
     slurm_state: COMPLETE
     submit_command: "sbatch --export=SUBJ=NN scripts/csf/sync_m1_perception_subj.sbatch"
     cancelled_multicore_jobs: [23816141, 23824709, 23826369]
-  notes: "M1 v3 perception + imagery betas on scratch 8/8 (T-004b PASS 2026-12-09); v2 trees retained; S1 production ingest T-014 pending probe+T-015"
+  notes: "M1 v3 betas 8/8 (T-004b PASS); behav 8/8 (sync 26201734); v3 probe PASS; T-015 PASS 26202382 (e635c8a); T-014 gated (B14)"
 
 tracks:
   A:
@@ -277,7 +281,7 @@ tracks:
     status: not_started
     authoritative_for: [S8_decoder_metrics, S10_reconstruction, S11_statistics]
     artifact_root: artifacts/
-    package_status: ip2_s1_t015_pass_pending_t014_gate  # T-015 PASS 26202382 (2026-12-09); T-014 requires investigator gate
+    package_status: ip2_s1_t014_pilot_subj01  # D-T014-pilot approved 2026-12-09; full array after pilot PASS
 
 milestones:
   M0_manifest_frozen:

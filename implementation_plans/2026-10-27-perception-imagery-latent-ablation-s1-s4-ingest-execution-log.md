@@ -381,3 +381,22 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 - **T-015 verification:** **PASS** (acceptance: `test_trial_tables_all_subjects` all 8 subjects on CSF with v3 HDF5).
 - **Deviation:** Partition `serial` for **26202382** (scoped test only; prior OOM **26198095** ran broader pytest path). Multicore queue deferred to next day.
 - **Chain verdict (2026-12-09 PM):** T-015 **PASS**; **B13 resolved**; T-014 **blocked on investigator gate**. Recommend `post-implementation-review` for IP-2 scope.
+
+---
+
+## Amendment 2026-12-09 — T-015 smoke superseded by T-014 pilot (investigator Abdullah)
+
+**Context (plan vs scratch):** Implementation plan **C1 / D1** (2026-10-27) always required **v3** (`betas_fithrf_GLMdenoise_RR`) for production S1; it allowed T-015 smoke on **v2** while only v2 was on scratch. **T-004b** completed 2026-12-09; v3 is production data on scratch. `test_s1_smoke_subj01_sessions_1_2` still passes `--beta-version betas_fithrf` (v2) and was not run on CSF after v3 sync.
+
+**Trial-table gate (unchanged):** `test_trial_tables_all_subjects` on CSF job **26202382** — **PASS** (all 8 subjects, v3 imagery HDF5 axis, post-`e635c8a` mapper).
+
+**Investigator decision:**
+
+| ID | Plan text | Decision | Rationale |
+|----|-----------|----------|-----------|
+| **D-T015-smoke** | T-015 acceptance: full `test_s1_real_data.py` via pytest on CSF | **Trial tables = T-015 PASS**; **v2 smoke test not run** | Post–T-004b, v2 smoke does not validate production v3 ingest |
+| **D-T014-pilot** | T-015 `test_s1_smoke` (subj01, limited sessions, `_smoke/`) | **T-014 pilot array task 1** on **v3**, **full sessions** for subj01, writes production layout under `data/processed/` (not `_smoke/`) | Same *intent* as smoke: prove S1 CLI + betas reader on real CSF data before array 2–8; stronger because D1 beta version and full trial count per subject |
+
+**Approvals:** Investigator approved **T-014 pilot (subj01 only)** 2026-12-09 as equivalent to the smoke-test *idea* under post–T-004b conditions. **Full T-014 array (1–8)** remains gated on pilot `COMPLETED 0:0` + `s1_report.json` PASS.
+
+**Plan prose:** Frozen implementation plan task specs are not edited; deviations recorded here and in `runs/execution_log.md` / `runs/registry.yaml` per `AGENTS.md`.

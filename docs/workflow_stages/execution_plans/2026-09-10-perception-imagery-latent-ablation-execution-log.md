@@ -45,7 +45,7 @@ Kickoff (2026-09-10) created docs and registry. **2026-10-03–05:** CSF home/sc
 | **B11** | CLIP semantic audit `pending_weights` | S0.2 incomplete | HF selective job delivered captions only; no `*clip*` paths on `reesekneeland/MIRAGE` dataset — need CLIP source per plan |
 | **B12** | ~~S1–S4 ingest CLIs not implemented~~ | — | **Resolved (code)** 2026-10-28 IP-2 — S1 CLI + tests on laptop |
 | ~~**B13**~~ | ~~T-011 imagery beta row mapper~~ | — | **Resolved 2026-12-09** — `e635c8a`; T-015 **26202382** PASS (8/8 behav after sync **26201734**) |
-| **B14** | T-014 production S1 ingest (`s1_ingest.sbatch`) | M1 completion | Investigator gate — **do not submit** until approved post-T-015 |
+| **B14** | T-014 production S1 ingest (`s1_ingest.sbatch`) | M1 completion | **Pilot subj01 approved** 2026-12-09 (replaces T-015 v2 smoke post–T-004b); full 1–8 after pilot PASS |
 
 ---
 
