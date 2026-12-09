@@ -3,12 +3,84 @@
 from __future__ import annotations
 
 from pathlib import Path
+from xml.etree import ElementTree as ET
+from zipfile import ZipFile
 
 import h5py
 import nibabel as nib
 import numpy as np
 import pytest
 from scipy.io import savemat
+
+from mirage_ablation.config.schema import NsdImageryTestManifest
+
+
+@pytest.fixture
+def release_imagery_design():
+    """Write release-shaped matrices and cue metadata into the supplied directory."""
+    manifest_path = Path(__file__).resolve().parents[1] / "manifests/nsd_imagery_test_manifest_v1.json"
+    manifest = NsdImageryTestManifest.model_validate_json(manifest_path.read_text())
+    by_set = {
+        stim_set: sorted((s.letter_cue, s.target_label) for s in manifest.imagery_stimuli if s.type == kind)
+        for stim_set, kind in zip("ABC", ("simple", "complex", "conceptual"))
+    }
+
+    def write(directory: Path) -> None:
+        cells = np.empty((1, 12), dtype=object)
+        # The release repeats the A/B/C vision, attention, imagery first-pass
+        # blocks before the three second-pass imagery blocks.
+        specs = (
+            ("visA", "A", 0), ("attA", "A", 6), ("imgA_1", "A", 18),
+            ("visB", "B", 0), ("attB", "B", 6), ("imgB_1", "B", 24),
+            ("visC", "C", 0), ("attC", "C", 6), ("imgC_1", "C", 30),
+            ("imgA_2", "A", 18), ("imgB_2", "B", 24), ("imgC_2", "C", 30),
+        )
+        for i, (label, stim_set, glm_start) in enumerate(specs):
+            cues = [cue for cue, _ in by_set[stim_set]]
+            if label.startswith("att"):
+                dm = np.zeros((480, 18), dtype=np.uint8)
+                conditions = [(cue, response) for response in ("1", "0", "NaN") for cue in cues]
+            elif label.startswith("vis"):
+                dm = np.zeros((240, 12), dtype=np.uint8)
+                conditions = [(cue, response) for response in ("1", "0") for cue in cues]
+            else:
+                dm = np.zeros((240, 6), dtype=np.uint8)
+                conditions = cues
+            glm = np.zeros((dm.shape[0], 36), dtype=np.uint8)
+            for trial, col in enumerate([2, 5, 1, 4, 0, 3] * 8):
+                if label.startswith("att"):
+                    tr = 16 + 8 * trial
+                    dm[tr : tr + 3, 12 + col] = dm[tr + 3 : tr + 6, col] = 1
+                    glm[tr, glm_start + col] = glm[tr + 3, glm_start + 6 + col] = 1
+                else:
+                    tr = 12 + 4 * trial
+                    response_offset = 6 * (trial % 2) if label.startswith("vis") else 0
+                    dm[tr : tr + 3, col + response_offset] = 1
+                    glm[tr, glm_start + col] = 1
+            savemat(directory / f"{label}_dm.mat", {"dm": dm, "condit_list": np.array(conditions, dtype=object)})
+            cells[0, i] = glm
+        savemat(directory / "designmatrixGLMsingle.mat", {"stimulus": cells})
+
+        cue_rows = [("stim_set", "target", "cue")]
+        for stim_set, pairs in by_set.items():
+            contents = [(i, target, cue) for i, (cue, target) in enumerate(pairs, start=1)]
+            savemat(directory / f"{stim_set}_pair_list.mat", {"pair_list": np.array(contents, dtype=object)})
+            cue_rows.extend((stim_set, target, cue) for _, target, cue in contents)
+        # Minimal released workbook layout: the reader expects shared strings.
+        ns = {"xmlns": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+        strings = ET.Element("sst", ns)
+        sheet = ET.Element("worksheet", ns)
+        data = ET.SubElement(sheet, "sheetData")
+        for offset, values in enumerate(cue_rows):
+            row = ET.SubElement(data, "row")
+            for col, value in enumerate(values):
+                ET.SubElement(ET.SubElement(strings, "si"), "t").text = value
+                ET.SubElement(ET.SubElement(row, "c", {"t": "s"}), "v").text = str(3 * offset + col)
+        with ZipFile(directory / "cue_pair_list.xlsx", "w") as archive:
+            archive.writestr("xl/sharedStrings.xml", ET.tostring(strings))
+            archive.writestr("xl/worksheets/sheet1.xml", ET.tostring(sheet))
+
+    return write
 
 
 @pytest.fixture

@@ -20,6 +20,7 @@ from mirage_ablation.config.paths import (
     raw_nsd_dir,
     raw_nsd_imagery_dir,
 )
+from mirage_ablation.ingest.imagery_design import GLMSINGLE_DESIGN, RUN_BLOCK_SPECS, design_trial_count
 
 
 def _h5_dataset_info(path: Path) -> dict[str, Any]:
@@ -144,12 +145,6 @@ def _read_mat_structure(path: Path) -> dict[str, Any]:
     return out
 
 
-def _design_trial_count(design_dir: Path) -> int | None:
-    from mirage_ablation.ingest.imagery_design import design_trial_count
-
-    return design_trial_count(design_dir)
-
-
 def run_format_probe(subject: int, beta_version: str) -> dict[str, Any]:
     """Collect format metadata for one subject (read-only)."""
     design_dir = raw_nsd_imagery_dir() / "experiments" / "nsdimagery"
@@ -178,13 +173,12 @@ def run_format_probe(subject: int, beta_version: str) -> dict[str, Any]:
 
     mat_names = [
         raw_nsd_dir() / "experiments" / "nsd" / "nsd_expdesign.mat",
-        design_dir / "designmatrixGLMsingle.mat",
+        design_dir / GLMSINGLE_DESIGN,
         design_dir / "A_pair_list.mat",
         design_dir / "B_pair_list.mat",
         design_dir / "C_pair_list.mat",
     ]
-    for label in ("visA_dm", "visB_dm", "visC_dm", "imgA_1_dm", "attA_dm"):
-        mat_names.append(design_dir / f"{label}.mat")
+    mat_names.extend(design_dir / f"{label}_dm.mat" for label, _, _ in RUN_BLOCK_SPECS)
 
     report["mat_files"] = [
         _read_mat_structure(p) if p.is_file() else {"path": str(p), "missing": True}
@@ -205,7 +199,7 @@ def run_format_probe(subject: int, beta_version: str) -> dict[str, Any]:
     else:
         report["imagery_beta_trials"] = None
 
-    design_trials = _design_trial_count(design_dir)
+    design_trials = design_trial_count(design_dir)
     report["design_matrix_trials"] = design_trials
     report["imagery_trial_count_match"] = (
         report.get("imagery_beta_trials") == design_trials

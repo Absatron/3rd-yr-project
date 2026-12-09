@@ -6,10 +6,10 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from scipy.io import savemat
+from scipy.io import loadmat, savemat
 
 from mirage_ablation.config.schema import NsdImageryTestManifest
-from mirage_ablation.ingest.imagery_design import RUN_BLOCK_SPECS, design_trial_count, load_run_dm
+from mirage_ablation.ingest.imagery_design import design_trial_count, load_run_dm
 from mirage_ablation.ingest.imagery_trials import UnknownLetterCueError, build_imagery_trials
 
 
@@ -22,16 +22,6 @@ def _valid_manifest() -> NsdImageryTestManifest:
     return NsdImageryTestManifest.model_validate_json(path.read_text())
 
 
-def _write_dm(path: Path, rows: int, cues: list[str]) -> None:
-    savemat(
-        path,
-        {
-            "dm": np.ones((rows, len(cues)), dtype=np.float64),
-            "condit_list": np.array(cues, dtype=object),
-        },
-    )
-
-
 def _cues_for_block(manifest: NsdImageryTestManifest, stim_set: str) -> list[str]:
     type_map = {"A": "simple", "B": "complex", "C": "conceptual"}
     stype = type_map[stim_set]
@@ -39,40 +29,42 @@ def _cues_for_block(manifest: NsdImageryTestManifest, stim_set: str) -> list[str
 
 
 @pytest.fixture
-def design_dir(tmp_path):
-    manifest = _valid_manifest()
-    for run_label, run_type, stim_set in RUN_BLOCK_SPECS:
-        if run_type == "vision":
-            rows = 480
-        elif run_type == "imagery":
-            rows = 960
-        else:
-            rows = 0
-        cues = _cues_for_block(manifest, stim_set)
-        if rows == 0:
-            savemat(
-                tmp_path / f"{run_label}_dm.mat",
-                {
-                    "dm": np.zeros((0, len(cues)), dtype=np.float64),
-                    "condit_list": np.array(cues, dtype=object),
-                },
-            )
-        else:
-            _write_dm(tmp_path / f"{run_label}_dm.mat", rows, cues)
+def design_dir(tmp_path, release_imagery_design):
+    release_imagery_design(tmp_path)
     return tmp_path
 
 
+def _build(design_dir: Path):
+    return build_imagery_trials(1, design_dir, design_dir / "cue_pair_list.xlsx", _valid_manifest())
+
+
 def test_twelve_run_blocks_and_sixteen_imagery_reps(design_dir):
-    manifest = _valid_manifest()
-    df = build_imagery_trials(1, design_dir, design_dir / "missing.xlsx", manifest)
-    assert df["run_label"].nunique() == 9
+    df = _build(design_dir)
     assert len(df) == design_trial_count(design_dir) == 720
+    assert df["beta_index"].tolist() == list(range(720))
+    runs = list(df.groupby("run_label", sort=False))
+    assert [(label, len(grp)) for label, grp in runs] == [
+        ("visA", 48), ("attA", 96), ("imgA_1", 48),
+        ("visB", 48), ("attB", 96), ("imgB_1", 48),
+        ("visC", 48), ("attC", 96), ("imgC_1", 48),
+        ("imgA_2", 48), ("imgB_2", 48), ("imgC_2", 48),
+    ]
+    for _, grp in runs:
+        assert grp["trial_in_run"].tolist() == list(range(1, len(grp) + 1))
+    assert df.loc[:5, "letter_cue"].tolist() == ["L", "V", "H", "R", "E", "P"]
+    assert df.loc[48:51, "letter_cue"].tolist() == ["L", "L", "V", "V"]
+    assert df.loc[144:149, "letter_cue"].tolist() == ["L", "V", "H", "R", "E", "P"]
+    assert df[df["run_type"] == "attention"]["stimulus_id"].isna().all()
+
     imagery = df[df["run_type"] == "imagery"]
-    for (_, _run), grp in imagery.groupby(["stimulus_id", "run_label"]):
-        assert len(grp) == 16
+    assert imagery.groupby("stimulus_id").size().to_dict() == {
+        s.stimulus_id: 16 for s in _valid_manifest().imagery_stimuli
+    }
+    assert (imagery.groupby(["stimulus_id", "run_label"]).size() == 8).all()
     vision = df[df["run_type"] == "vision"]
-    for sid, grp in vision.groupby("stimulus_id"):
-        assert len(grp) == 8, sid
+    assert vision.groupby("stimulus_id").size().to_dict() == {
+        s.stimulus_id: 8 for s in _valid_manifest().imagery_stimuli
+    }
 
 
 def test_condit_list_matrix_rows_match_columns(tmp_path):
@@ -92,13 +84,28 @@ def test_condit_list_matrix_rows_match_columns(tmp_path):
 
 def test_unknown_cue_raises(design_dir):
     bad = design_dir / "visA_dm.mat"
-    savemat(
-        bad,
-        {
-            "dm": np.ones((480, 6)),
-            "condit_list": np.array(["T", "W", "K", "B", "C", "Q"], dtype=object),
-        },
-    )
-    manifest = _valid_manifest()
-    with pytest.raises(UnknownLetterCueError):
-        build_imagery_trials(1, design_dir, design_dir / "missing.xlsx", manifest)
+    data = loadmat(bad, simplify_cells=True)
+    data["condit_list"][2, 0] = "Q"
+    savemat(bad, {"dm": data["dm"], "condit_list": data["condit_list"]})
+    with pytest.raises(UnknownLetterCueError, match="Q.*visA"):
+        _build(design_dir)
+
+
+def test_rejects_glmsingle_cue_mismatch_without_count_change(design_dir):
+    path = design_dir / "designmatrixGLMsingle.mat"
+    data = loadmat(path)
+    first_run = data["stimulus"][0, 0]
+    first_run[12, 2] = 0
+    first_run[12, 3] = 1
+    savemat(path, {"stimulus": data["stimulus"]})
+    with pytest.raises(ValueError, match="visA: GLMsingle conditions do not match"):
+        design_trial_count(design_dir)
+
+
+def test_rejects_pair_list_target_mismatch(design_dir):
+    path = design_dir / "A_pair_list.mat"
+    data = loadmat(path, simplify_cells=True)
+    data["pair_list"][0, 1] = "wrong-target.png"
+    savemat(path, {"pair_list": data["pair_list"]})
+    with pytest.raises(ValueError, match="A_pair_list.mat: .*target mismatch"):
+        _build(design_dir)

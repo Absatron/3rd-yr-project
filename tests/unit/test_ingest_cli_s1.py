@@ -16,7 +16,6 @@ from scipy.io import savemat
 from mirage_ablation.config.paths import manifests_dir, smoke_root
 from mirage_ablation.config.schema import NsdImageryTestManifest
 from mirage_ablation.ingest.cli import main
-from mirage_ablation.ingest.imagery_design import RUN_BLOCK_SPECS, design_trial_count
 from mirage_ablation.ingest.s1_run import resolve_s1_paths
 
 
@@ -27,24 +26,8 @@ def _valid_manifest() -> NsdImageryTestManifest:
     return NsdImageryTestManifest.model_validate_json(path.read_text())
 
 
-def _cues_for_block(manifest: NsdImageryTestManifest, stim_set: str) -> list[str]:
-    type_map = {"A": "simple", "B": "complex", "C": "conceptual"}
-    stype = type_map[stim_set]
-    return [s.letter_cue for s in manifest.imagery_stimuli if s.type == stype]
-
-
-def _write_dm(path: Path, rows: int, cues: list[str]) -> None:
-    savemat(
-        path,
-        {
-            "dm": np.ones((rows, len(cues)), dtype=np.float64),
-            "condit_list": np.array(cues, dtype=object),
-        },
-    )
-
-
 @pytest.fixture
-def s1_layout(repo_layout, tmp_path, synthetic_nsdgeneral_nii, synthetic_volume):
+def s1_layout(repo_layout, synthetic_nsdgeneral_nii, synthetic_volume, release_imagery_design):
     root = repo_layout
     data = root / "data"
     nsd = data / "raw" / "nsd"
@@ -92,31 +75,14 @@ def s1_layout(repo_layout, tmp_path, synthetic_nsdgeneral_nii, synthetic_volume)
         "SUBJECT\tSESSION\tRUN\tTRIAL\t73KID\t10KID\n" "1\t1\t1\t1\t11\t1\n"
     )
 
-    manifest = _valid_manifest()
-
-    for run_label, run_type, stim_set in RUN_BLOCK_SPECS:
-        rows = 60 if run_type != "imagery" else 120
-        cues = _cues_for_block(manifest, stim_set)
-        if run_type == "attention":
-            savemat(
-                design_dir / f"{run_label}_dm.mat",
-                {
-                    "dm": np.zeros((0, len(cues)), dtype=np.float64),
-                    "condit_list": np.array(cues, dtype=object),
-                },
-            )
-        else:
-            _write_dm(design_dir / f"{run_label}_dm.mat", rows, cues)
-
-    n_img = design_trial_count(design_dir)
-    assert n_img is not None
+    release_imagery_design(design_dir)
     beta_dir = imagery / "betas" / "subj01" / "func1pt8mm" / "nsdimagerybetas_fithrf"
     beta_dir.mkdir(parents=True)
     vol = synthetic_volume.astype(np.float32)
     with h5py.File(beta_dir / "betas_nsdimagery.hdf5", "w") as f:
         f.create_dataset(
             "betas",
-            data=np.tile(vol[np.newaxis, ...], (n_img, 1, 1, 1)),
+            data=np.tile(vol[np.newaxis, ...], (720, 1, 1, 1)),
         )
 
     sess_dir = nsd / "betas" / "subj01" / "func1pt8mm" / "betas_fithrf"

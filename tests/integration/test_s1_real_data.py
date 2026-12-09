@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
+import h5py
 import pytest
 
-from mirage_ablation.config.paths import manifests_dir, raw_nsd_dir, raw_nsd_imagery_dir
+from mirage_ablation.config.paths import imagery_beta_h5, manifests_dir, raw_nsd_dir, raw_nsd_imagery_dir
 from mirage_ablation.config.schema import NsdImageryTestManifest
 from mirage_ablation.config.subjects import SESSIONS, TRIALS_PER_SESSION
 from mirage_ablation.ingest.imagery_design import design_trial_count
@@ -45,6 +44,9 @@ def test_trial_tables_all_subjects(require_scratch_data):
         assert len(perc) == n_sess * TRIALS_PER_SESSION
         img = build_imagery_trials(subject, design_dir, cue_xlsx, manifest)
         assert len(img) == expected_img
+        assert img["beta_index"].tolist() == list(range(720))
+        with h5py.File(imagery_beta_h5(subject, "betas_fithrf_GLMdenoise_RR"), "r") as betas:
+            assert betas["betas"].shape[0] == len(img)
         imagery_only = img[img["run_type"] == "imagery"]
         assert imagery_only["stimulus_id"].nunique() == 18
         for _, grp in imagery_only.groupby("stimulus_id"):

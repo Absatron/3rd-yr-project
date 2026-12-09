@@ -9,22 +9,23 @@ import numpy as np
 
 from mirage_ablation.ingest.mat_io import load_mat
 
-TRs_PER_BETA: int = 60
-
+# Session order of the 12 cells in the released designmatrixGLMsingle.mat.
 RUN_BLOCK_SPECS: tuple[tuple[str, str, str], ...] = (
     ("visA", "vision", "A"),
-    ("visB", "vision", "B"),
-    ("visC", "vision", "C"),
-    ("imgA_1", "imagery", "A"),
-    ("imgA_2", "imagery", "A"),
-    ("imgB_1", "imagery", "B"),
-    ("imgB_2", "imagery", "B"),
-    ("imgC_1", "imagery", "C"),
-    ("imgC_2", "imagery", "C"),
     ("attA", "attention", "A"),
+    ("imgA_1", "imagery", "A"),
+    ("visB", "vision", "B"),
     ("attB", "attention", "B"),
+    ("imgB_1", "imagery", "B"),
+    ("visC", "vision", "C"),
     ("attC", "attention", "C"),
+    ("imgC_1", "imagery", "C"),
+    ("imgA_2", "imagery", "A"),
+    ("imgB_2", "imagery", "B"),
+    ("imgC_2", "imagery", "C"),
 )
+
+GLMSINGLE_DESIGN = "designmatrixGLMsingle.mat"
 
 
 @dataclass(frozen=True)
@@ -64,29 +65,46 @@ def _condit_cols(raw_list: object, dm: np.ndarray) -> int:
     return int(arr.reshape(-1).size)
 
 
-def betas_per_run(dm: np.ndarray) -> int:
-    return int((dm.shape[0] * dm.shape[1]) // TRs_PER_BETA)
+def load_run_event_cues(design_dir: Path) -> list[list[str]]:
+    """Return each run's cues in GLMsingle beta-row order."""
+    path = design_dir / GLMSINGLE_DESIGN
+    cells = np.asarray(load_mat(path)["stimulus"], dtype=object)
+    if cells.shape != (len(RUN_BLOCK_SPECS),):
+        raise ValueError(f"expected {len(RUN_BLOCK_SPECS)} stimulus cells in {path}, got {cells.shape}")
 
+    runs = []
+    for (run_label, run_type, stim_set), cell in zip(RUN_BLOCK_SPECS, cells, strict=True):
+        block = load_run_dm(design_dir, run_label)
+        glm = np.asarray(cell)
+        if glm.shape != (block.dm.shape[0], 36):
+            raise ValueError(f"{run_label}: incompatible GLMsingle and run dm shapes: {glm.shape}, {block.dm.shape}")
 
-def betas_per_column(dm: np.ndarray) -> int:
-    if dm.shape[0] == 0:
-        return 0
-    if dm.shape[0] % TRs_PER_BETA != 0:
-        raise ValueError(f"dm rows {dm.shape[0]} not divisible by {TRs_PER_BETA}")
-    return dm.shape[0] // TRs_PER_BETA
+        # Per-run dms also mark within-trial TRs. Only GLMsingle marks beta onsets.
+        onsets, glm_cols = np.nonzero(glm)
+        expected = 96 if run_type == "attention" else 48
+        if onsets.size != expected or np.unique(onsets).size != expected:
+            raise ValueError(f"{run_label}: expected {expected} single-event GLMsingle onsets")
+        hit_rows, run_cols = np.nonzero(block.dm[onsets, :])
+        if not np.array_equal(hit_rows, np.arange(expected)):
+            raise ValueError(f"{run_label}: expected one run dm condition at each GLMsingle onset")
+
+        # GLMsingle merges the behavioral response columns that encode the same cue.
+        if run_type == "vision":
+            expected_cols = run_cols % 6
+        elif run_type == "attention":
+            expected_cols = np.where(run_cols < 12, 12, 6) + run_cols % 6
+        else:
+            expected_cols = 18 + 6 * "ABC".index(stim_set) + run_cols
+        if not np.array_equal(glm_cols, expected_cols):
+            raise ValueError(f"{run_label}: GLMsingle conditions do not match run dm at beta onsets")
+        runs.append([block.condit_list[col] for col in run_cols])
+    return runs
 
 
 def design_trial_count(design_dir: Path) -> int | None:
-    total = 0
-    found = False
-    for run_label, _, _ in RUN_BLOCK_SPECS:
-        path = design_dir / f"{run_label}_dm.mat"
-        if not path.is_file():
-            continue
-        dm = load_run_dm(design_dir, run_label).dm
-        total += betas_per_run(dm)
-        found = True
-    return total if found else None
+    if not (design_dir / GLMSINGLE_DESIGN).is_file():
+        return None
+    return sum(len(cues) for cues in load_run_event_cues(design_dir))
 
 
 def _normalize_condit_list(raw: object, n_cols: int, path: Path) -> list[str]:
