@@ -29,7 +29,9 @@ def build_perception_trials(
 
     resp = pd.read_csv(responses_tsv, sep="\t")
     resp = resp[resp["SUBJECT"] == subject].copy()
-    resp = resp.sort_values(["SESSION", "TRIAL"])
+    # TRIAL is within RUN; masterordering is session-linear (RUN order, then TRIAL).
+    resp = resp.sort_values(["SESSION", "RUN", "TRIAL"]).reset_index(drop=True)
+    resp["_trial_in_session"] = resp.groupby("SESSION", sort=False).cumcount()
 
     max_trials = n_sessions * TRIALS_PER_SESSION
     rows: list[dict[str, object]] = []
@@ -46,8 +48,8 @@ def build_perception_trials(
             raise TrialReconciliationError(
                 f"subject {subject} session {session_id} trial {trial_in_session} out of range"
             )
-        global_trial_index = (session_id - 1) * TRIALS_PER_SESSION + (
-            trial_in_session - 1
+        global_trial_index = (session_id - 1) * TRIALS_PER_SESSION + int(
+            r["_trial_in_session"]
         )
         if global_trial_index >= max_trials:
             continue

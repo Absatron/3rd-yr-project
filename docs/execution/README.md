@@ -32,7 +32,7 @@ This directory collects **operational execution documentation** (data prerequisi
 | `data/frozen_weights/` | Selective MIRAGE HF checkpoints |
 | `artifacts/` | Model outputs (ridge, latents, reconstructions, metrics) |
 | `track_a/` | MIRAGE notebooks for S12 gate (not yet vendored) |
-| `mirage_ablation/` | Track B package (deferred — blocked on data access) |
+| `mirage_ablation/` | Track B package — IP-1 CSF + IP-2 S1 ingest code (T-014 production pending) |
 
 ---
 
@@ -44,12 +44,16 @@ This directory collects **operational execution documentation** (data prerequisi
 | CSF3 bootstrap (miniforge, aws, hf) | **Ready** (2026-10-05) — `docs/CSF/csf-environment.md` |
 | Agent SSH (ControlMaster) | `AGENTS.md` + `.cursor/rules/csf-remote-execution.mdc` |
 | NSD DUA | **Confirmed** (investigator, 2026-10-21) |
-| Scratch sync / M1 data on disk | **Not started** |
-| M0 manifest freeze (HG-0) | **Not started** — no manifest JSON in repo yet |
+| HG-0 manifest freeze | **Signed** 2026-10-22 (`manifest 1.0.0` in registry) |
+| M1 v3 betas (T-004b) | **PASS** 2026-12-09 — arrays 26187311 / 26187312 |
+| IP-1 CSF (env, probe v2, pytest) | **Complete** |
+| IP-2 S1 ingest code | **Laptop verified**; T-014 production **not run** |
+| v3 format probe | **PASS** (job 26197737) |
+| T-015 CSF integration | **FAIL** — perception fix unpushed; imagery 8 vs 16 rows |
 | GPU training | **Not started** |
-| `mirage_ablation/` / `track_a/` | Not vendored |
+| `track_a/` MIRAGE gate | Not vendored (B8) |
 
-**Immediate next step:** Route **execute-experiment** — Slurm smoke, M0 metadata sync, scaffold + S0, then M1/HF selective download.
+**Immediate next step:** `git push` → CSF `git pull` → rerun T-015 (`nsd_trials` fix + imagery trial mapper) → investigator gate for **T-014** `s1_ingest.sbatch`.
 
 ---
 

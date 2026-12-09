@@ -384,4 +384,59 @@ squeue -u z29707aj
 
 **Acceptance:** pending **COMPLETED** — then session-count + `aws s3 sync --dryrun` loop per § 2026-12-09 above; set `beta_version_on_scratch` only after PASS.
 
+**Laptop REPO fix:** pushed **`7cb95b8`** (replaces “unpushed” note above).
+
+---
+
+## 2026-12-09 — Living-doc reconciliation (investigator: after T-004b acceptance)
+
+**Gate:** Run only after T-004b acceptance **PASS** (arrays **26187311**, **26187312** COMPLETED + session counts + dryrun 0 deltas + registry `beta_version_on_scratch` updated if applicable).
+
+**Scope (operational living docs — `AGENTS.md` priority table, not frozen science):**
+
+| Priority | File | Reconcile |
+|----------|------|-----------|
+| 1 | `runs/registry.yaml` | `v3_resync_*` final states; `tracks.B.package_status`; `M1_data_ready` blockers (drop stale `S1_S4_ingest_not_implemented` if IP-2 CSF path clear); `data_access.notes`; array job `state` COMPLETED |
+| 2 | `runs/execution_log.md` | T-004b acceptance outcome; this gate marked **DONE** |
+| 3 | `docs/workflow_stages/execution_plans/2026-09-10-perception-imagery-latent-ablation-execution-log.md` | Header **overall status**; **B12** resolved; **M1** row; **active blockers** |
+| 4 | `docs/execution/data-and-compute-prerequisites.md` | Opening **Status** (v3 in progress/complete; S1 code exists) |
+| 5 | `docs/CSF/csf-environment.md` | Align with post-acceptance registry |
+| 6 | `implementation_plans/2026-10-27-…-s1-s4-ingest-execution-log.md` | Header (**IP-1 complete**); T-004b task status |
+| 7 | `docs/execution/README.md` | **Current status** table (HG-0, M1, IP-1/2, T-004b) |
+
+**Out of scope:** `hypothesis_formulation/`, execution plan **approved prose**, implementation plan **task specs** (unless investigator opens a separate plan amendment).
+
+**Trigger:** Investigator confirmation or next `execute-implementation-plan` turn after acceptance PASS.
+
+**Gate status:** **DONE** (2026-12-09, execute-implementation-plan).
+
+---
+
+## 2026-12-09 (cont.) — T-004b acceptance PASS (execute-implementation-plan)
+
+**Slurm:** Arrays **26187311**, **26187312** — all 8 tasks each **COMPLETED** `0:0` (parent-verified + sacct).
+
+**Perception v3** (`betas_fithrf_GLMdenoise_RR`) — session HDF5 counts + `aws s3 sync --dryrun` (0 transfer lines) all subjects:
+
+| Subj | HDF5 count | Expected |
+|------|------------|----------|
+| 01 | 40 | 40 |
+| 02 | 40 | 40 |
+| 03 | 32 | 32 |
+| 04 | 30 | 30 |
+| 05 | 40 | 40 |
+| 06 | 32 | 32 |
+| 07 | 40 | 40 |
+| 08 | 30 | 30 |
+
+**Imagery v3** — `betas_nsdimagery.hdf5` under `nsdimagerybetas_fithrf_GLMdenoise_RR` — **8/8 PASS**.
+
+**Verdict:** T-004b **PASS**. Registry: `beta_version_on_scratch` → v3 (dual note: v2 trees retained on scratch). **v3 format probe** submitted job **26197737** (`BETA_VERSION=betas_fithrf_GLMdenoise_RR`).
+
+**Living-doc reconciliation:** executed same session (see gate § above).
+
+**v3 format probe:** job **26197737** **COMPLETED** `0:0` (~4:25); `validation_pass: true`; artifact `runs/20261209-s1-shared-subj01/format_probe.json` (`betas_fithrf_GLMdenoise_RR`).
+
+**T-015 CSF integration:** job **26198020** **FAILED** — `TrialReconciliationError` (responses `TRIAL` is per-`RUN`, not per-session). Fix: `nsd_trials.py` sort `SESSION, RUN, TRIAL` + session `cumcount` for `masterordering` index (T-010). Laptop unit tests pass; **not on origin** until push. Retry **26198095** **OOM** on `serial` (and `git pull` in sbatch overwrote scp). Manual pytest: perception reconciliation **PASS** all subjects; **FAIL** imagery group size (8 vs 16 for some stimuli) — route `reproducibility-investigator` / IP-2 before T-014.
+
 ---

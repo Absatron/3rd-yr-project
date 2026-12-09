@@ -19,6 +19,14 @@ study:
     voxel_order: [2, 1, 0]
     imagery_beta_trials: 720
     design_matrix_trials: 720
+  ip1_format_probe_v3:
+    job_id: 26197737
+    scratch_path: "~/scratch/comp30030-mirage-ablation/runs/20261209-s1-shared-subj01/format_probe.json"
+    validation_pass: true
+    beta_version: betas_fithrf_GLMdenoise_RR
+    completed_at: "2026-12-09"
+    exit_code: "0:0"
+    elapsed: "00:04:25"
   ip1_csf_jobs:
     track_b_env:
       job_id: 23914135
@@ -71,16 +79,41 @@ study:
       note: "subj01 smoke sync; v3 format probe still required before production S1"
     v3_resync_perception_array:
       job_id: 26187311
-      state: RUNNING
+      state: COMPLETED
+      exit_code: "0:0"
       submitted_at: "2026-12-09"
+      accepted_at: "2026-12-09"
       prior_failed_job_id: 26187272
-      note: "retry from home repo sbatch -D scratch; perception betas_fithrf_GLMdenoise_RR 8 subjects"
+      note: "8/8 COMPLETED; acceptance session counts + S3 dryrun 0 deltas all subjects"
     v3_resync_imagery_array:
       job_id: 26187312
-      state: RUNNING
+      state: COMPLETED
+      exit_code: "0:0"
       submitted_at: "2026-12-09"
+      accepted_at: "2026-12-09"
       prior_failed_job_id: 26187273
-      note: "nsdimagery betas_fithrf_GLMdenoise_RR 8 subjects"
+      note: "8/8 COMPLETED; betas_nsdimagery.hdf5 present all subjects under nsdimagerybetas_fithrf_GLMdenoise_RR"
+    pytest_t015_csf:
+      job_id: 26198020
+      state: FAILED
+      exit_code: "1:0"
+      elapsed: "00:00:31"
+      note: "TrialReconciliationError RUN/TRIAL indexing; fixed nsd_trials.py locally+scp pending git push"
+    pytest_t015_csf_retry:
+      job_id: 26198095
+      state: OUT_OF_MEMORY
+      exit_code: "0:125"
+      elapsed: "00:01:04"
+      note: "git pull in sbatch reverted scp fix; OOM on s1_smoke after trial test F"
+    s1_probe_v3:
+      job_id: 26197737
+      state: COMPLETED
+      exit_code: "0:0"
+      elapsed: "00:04:25"
+      submitted_at: "2026-12-09"
+      beta_version: betas_fithrf_GLMdenoise_RR
+      validation_pass: true
+      note: "format_probe.json runs/20261209-s1-shared-subj01"
   implementation_decisions:
     recorded_at: "2026-10-27"
     D1_beta_version: betas_fithrf_GLMdenoise_RR
@@ -168,15 +201,16 @@ data_access:
     subj03_resync_job_id: 23855894
     subj03_resync_at: "2026-10-27"
     s3_file_count_parity: "8/8 subjects; subj03 re-synced with --delete (dryrun 0 deltas)"
-    beta_version_on_scratch: betas_fithrf
+    beta_version_on_scratch: betas_fithrf_GLMdenoise_RR
+    beta_version_on_scratch_note: "v3 production (D1) verified 2026-12-09; legacy v2 betas_fithrf / nsdimagerybetas_fithrf trees still on scratch until investigator approves deletion"
     beta_version_production_d1: betas_fithrf_GLMdenoise_RR
-    v3_resync_status: running_array_26187311_submitted_2026-12-09
+    v3_resync_status: accepted_pass_2026-12-09_array_26187311
     v3_resync_scripts_at: "2026-12-09"
     v3_resync_array_job_id: 26187311
     v3_resync_array_submitted_at: "2026-12-09T13:07:00+00:00"
     v3_resync_array_prior_failed_job_id: 26187272
     v3_resync_array_prior_failed_note: "SLURM_SUBMIT_DIR=scratch; exit 127; resubmit from home repo with -D scratch"
-    v3_imagery_resync_status: running_array_26187312
+    v3_imagery_resync_status: accepted_pass_2026-12-09_array_26187312
     v3_imagery_resync_array_job_id: 26187312
     t004b_parallel_deviation:
       approved_by: investigator
@@ -189,7 +223,7 @@ data_access:
     slurm_state: COMPLETE
     submit_command: "sbatch --export=SUBJ=NN scripts/csf/sync_m1_perception_subj.sbatch"
     cancelled_multicore_jobs: [23816141, 23824709, 23826369]
-  notes: "M1 raw perception betas on scratch — all 8 subjects; next S1-S4 ingest (B12)"
+  notes: "M1 v3 perception + imagery betas on scratch 8/8 (T-004b PASS 2026-12-09); v2 trees retained; S1 production ingest T-014 pending probe+T-015"
 
 tracks:
   A:
@@ -202,7 +236,7 @@ tracks:
     status: not_started
     authoritative_for: [S8_decoder_metrics, S10_reconstruction, S11_statistics]
     artifact_root: artifacts/
-    package_status: s0_scaffold  # S1–S7 CLIs still deferred
+    package_status: ip2_s1_ingest_code_laptop_verified  # T-014 production S1 ingest not run on CSF yet
 
 milestones:
   M0_manifest_frozen:
@@ -210,7 +244,7 @@ milestones:
     blocker: [clip_audit_pending_weights]
   M1_data_ready:
     status: in_progress
-    blocker: [S1_S4_ingest_not_implemented, mirage_hf_weights_incomplete]
+    blocker: [S1_production_ingest_pending_T014, T015_csf_integration_imagery_trials, mirage_hf_weights_incomplete]
   M2_track_a_gate_pass:
     status: blocked
     blocker: [M0_manifest_frozen, M1_data_ready, track_a_not_vendored]

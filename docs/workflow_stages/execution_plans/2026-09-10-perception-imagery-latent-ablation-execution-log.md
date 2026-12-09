@@ -4,7 +4,7 @@
 **Slug:** `perception-imagery-latent-ablation`  
 **Model design:** Option 3 (dual-track hybrid)  
 **Started:** 2026-09-10  
-**Overall status:** **IN PROGRESS** — HG-0 signed; M0 complete; M1 v2 perception betas on scratch (all 8 subjects); **IP-1** env retry **`23914135`** (`9295b81` after **23914089** FAILED force-reinstall/numpy 2.x); pytest/probe pending; **D1:** v3 subj01 smoke job 23913251  
+**Overall status:** **IN PROGRESS** — HG-0 signed; M0 complete; **M1 v3 perception + imagery betas on scratch (8/8, T-004b PASS 2026-12-09)**; **IP-1** CSF complete; **IP-2** S1 ingest code on laptop; v3 format probe **26197737** + T-015 CSF integration pending  
 **Verdict:** N/A (no training yet)
 
 ---
@@ -43,7 +43,7 @@ Kickoff (2026-09-10) created docs and registry. **2026-10-03–05:** CSF home/sc
 | ~~B9~~ | ~~Slurm smoke not recorded~~ | — | **Resolved 2026-10-21** — job `23495544` |
 | ~~B10~~ | ~~M0 scratch sync in progress~~ | — | **Resolved 2026-10-21** — log `2026-10-21T16:15:38+01:00`; ~12G `data/raw` |
 | **B11** | CLIP semantic audit `pending_weights` | S0.2 incomplete | HF selective job delivered captions only; no `*clip*` paths on `reesekneeland/MIRAGE` dataset — need CLIP source per plan |
-| **B12** | S1–S4 ingest CLIs not implemented | M1 ingest code blocked | **IP-1 executing** — laptop scaffold + CSF env/probe jobs (`f995320`); await `format_probe.json` PASS before IP-2 |
+| **B12** | ~~S1–S4 ingest CLIs not implemented~~ | — | **Resolved (code)** 2026-10-28 IP-2 — S1 CLI + tests on laptop; **T-014 production S1** blocked on v3 probe + T-015 |
 
 ---
 
@@ -52,7 +52,7 @@ Kickoff (2026-09-10) created docs and registry. **2026-10-03–05:** CSF home/sc
 | Milestone | Target stages | Status | Notes |
 | --------- | ------------- | ------ | ----- |
 | **M0** — Manifest frozen | S0 | **COMPLETE** | HG-0 signed 2026-10-22; SHA256 in registry |
-| **M1** — Data ready | S1–S4 | **IN PROGRESS** | Perception betas subj01–08 on scratch (v2 `betas_fithrf`; D1 may require v3 re-sync); S1–S4 **implementation plan drafted**, code not built |
+| **M1** — Data ready | S1–S4 | **IN PROGRESS** | v3 perception + imagery on scratch 8/8 (**T-004b PASS** 2026-12-09); v2 trees still on disk; S1 **code** built (IP-2); production ingest **T-014** not run |
 | **M2** — Track A gate pass | TA.1–TA.5 | **BLOCKED** | Needs M0, M1, B8 |
 | M3 — Track B ridges fit | S5–S6 | NOT STARTED | — |
 | M4 — Latent cache complete | S7 | NOT STARTED | — |
@@ -238,7 +238,7 @@ No experiment runs logged yet.
 
 ## 2026-12-09 — T-004b v3 beta arrays (M1 gate)
 
-**CSF:** BatchMode SSH; repo **fd873f3**. Perception + imagery v3 job arrays **26187311**, **26187312** RUNNING on `serial` (8-way parallel; retry after submit-from-scratch exit 127). **Monitor:** `sacct -j 26187311,26187312 -X`. **Acceptance** (session counts + S3 dryrun) pending COMPLETED — see `runs/execution_log.md` § 2026-12-09.
+**CSF:** BatchMode SSH; repo **7cb95b8**. Perception + imagery v3 arrays **26187311**, **26187312** — **COMPLETED** `0:0` all tasks. **Acceptance PASS** (session counts + S3 dryrun 0 deltas; imagery `betas_nsdimagery.hdf5` 8/8). **v3 format probe** job **26197737** submitted. Detail: `runs/execution_log.md` § 2026-12-09 acceptance.
 
 ---
 

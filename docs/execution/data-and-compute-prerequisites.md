@@ -2,7 +2,7 @@
 
 **Study:** Perception-to-Imagery Latent-Target Ablation (Option 3 — Dual-Track Hybrid)  
 **Date:** 2026-09-10  
-**Status:** CSF bootstrap complete; HG-0 signed (2026-10-22); M0 on scratch (~12G); M1 **v2 perception betas** on scratch for all 8 subjects (2026-10-27). **Investigator D1 (2026-10-27):** production uses **v3** `betas_fithrf_GLMdenoise_RR` — v3 re-sync pending (**T-004b** in S1–S4 implementation plan). S1–S4 code not built (B12).
+**Status:** CSF bootstrap complete; HG-0 signed (2026-10-22); M0 on scratch (~12G); M1 **v3 perception + imagery betas** on scratch for all 8 subjects (**T-004b PASS**, 2026-12-09). Legacy v2 trees still on scratch until deletion approved. **IP-2:** S1 ingest code + laptop tests complete; **T-014** production S1 ingest and **T-015** CSF integration pending v3 format probe.
 **Execution plan:** `docs/workflow_stages/execution_plans/2026-09-10-perception-imagery-latent-ablation-execution-plan.md`
 
 This document clarifies what must be downloaded, from where, and what compute is required **before** GPU training or large Hugging Face syncs. It addresses the common confusion between the MIRAGE README's ~300 GB Hugging Face bundle and the actual NSD/NSD-Imagery neuroimaging requirements for this study.

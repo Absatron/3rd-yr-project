@@ -1,7 +1,7 @@
 # Execution Log: M1 Shared Ingest Foundation (S1–S4, Track B) — IP-1 Foundation
 
 **Date started:** 2026-10-28
-**Date completed:** In progress (CSF verification pending)
+**Date completed:** In progress — **IP-1 CSF complete**; **T-004b PASS** 2026-12-09; v3 probe + T-015 pending
 **Implementation Plan:** `implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-implementation-plan.md`
 **Executor:** AI-assisted (execute-implementation-plan)
 **Milestone scope:** IP-1 only (T-001, T-002, T-003, T-004, T-005, T-050; T-004b scripts)
@@ -62,11 +62,11 @@
   - [x] Sync logged in `runs/execution_log.md`
 
 ### T-004b: v3 beta re-sync (optional parallel)
-- **Status:** INCOMPLETE — arrays **26187311** / **26187312** RUNNING on CSF (2026-12-09); acceptance pending
-- **Verification result:** Slurm **`23913251`** — `SUBJ=01`, `BETA_VERSION=betas_fithrf_GLMdenoise_RR` — **COMPLETED** `0:0` (~24:09). Full fleet + imagery **not submitted** (BatchMode denied; no ControlMaster).
+- **Status:** PASS (2026-12-09)
+- **Verification result:** Arrays **26187311** (perception), **26187312** (imagery) — 8/8 tasks **COMPLETED** `0:0`. Acceptance on login node: perception session counts match expected; S3 dryrun 0 transfer lines all subjects; imagery `betas_nsdimagery.hdf5` 8/8 under `nsdimagerybetas_fithrf_GLMdenoise_RR`. Prior smoke **23913251** subj01.
 - **Acceptance criteria met:**
-  - [ ] Session HDF5 counts / dryrun parity (all 8 perception + imagery)
-  - [ ] Job IDs in registry + execution log (full v3 batch)
+  - [x] Session HDF5 counts / dryrun parity (all 8 perception + imagery)
+  - [x] Job IDs in registry + execution log (full v3 batch)
 
 ### T-005: Data-format probe on CSF
 - **Status:** PARTIAL
@@ -184,6 +184,7 @@
 | # | Task | What Changed | Reason | Approved By |
 |---|---|---|---|---|
 | 1 | T-001 | Replaced `module load miniforge` with `scripts/csf/csf_conda_bootstrap.sh` + user `~/miniforge3` install on CSF | CSF removed shared miniforge module 2026-10-26 (README on module path); job 23912772 failed | User handoff 2026-10-28 (fix env bootstrap) |
+| 2 | T-010 / T-015 | `build_perception_trials` uses `SESSION,RUN,TRIAL` sort + per-session `cumcount` for `masterordering` index | NSD `responses.tsv` `TRIAL` is within `RUN`; duplicate `(SESSION,TRIAL)` without `RUN` broke reconciliation | Plan Source 3 cites `RUN`; fix 2026-12-09 execute-implementation-plan |
 
 ---
 
@@ -266,9 +267,12 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 - **Deliverable:** `scripts/csf/s1_ingest.sbatch` (array 1–8, `BETA_VERSION` from env)
 - **Not run:** production sbatch per investigator gate (T-004b all subjects + v3 format probe)
 
-### T-015 CSF integration — PARTIAL
+### T-015 CSF integration — FAIL (2026-12-09, partial fix)
 - **Deliverable:** `tests/integration/test_s1_real_data.py` (`@pytest.mark.csf_data`)
-- **Pending:** git push + CSF `git pull`; `pytest_track_b.sbatch` with `PYTEST_ARGS="-m csf_data tests/integration/test_s1_real_data.py"`
+- **Jobs:** **26198020** FAILED reconciliation; **26198095** OOM on serial during `test_s1_smoke`
+- **Fix applied (laptop, unpushed):** `nsd_trials.py` — `global_trial_index` via `SESSION,RUN,TRIAL` sort + per-session `cumcount` (plan Source 3 includes `RUN`)
+- **Manual CSF:** `test_trial_tables_all_subjects` — perception PASS all 8; imagery FAIL `complex_nsd*` groups 8 rows not 16
+- **Pending:** `git push` + CSF `git pull`; imagery trial mapper investigation; consider `multicore_small` or memory for S1 smoke test
 
 ### T-004b note
 - Job **23913251** COMPLETED (subj01 v3 smoke); full v3 re-sync + v3 probe still open.
@@ -335,8 +339,19 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 
 ---
 
+## Amendment 2026-12-09 (cont.) — T-004b acceptance PASS
+
+**Acceptance (execute-implementation-plan):** All perception subjects PASS (counts + dryrun); imagery 8/8 `betas_nsdimagery.hdf5`. Registry `beta_version_on_scratch` → v3 with note that v2 trees remain.
+
+**Follow-on:** v3 `s1_probe.sbatch` job **26197737** submitted (`BETA_VERSION=betas_fithrf_GLMdenoise_RR`).
+
+**Verdict:** T-004b **PASS**.
+
+---
+
 ## Summary (IP-1 + IP-2)
 
 - **IP-1:** COMPLETE on CSF
-- **IP-2 code tasks T-010–T-013, T-015 (file):** PASS laptop; T-014 scaffold only; production ingest **BLOCKED**
-- **Next:** commit/push → CSF integration → v3 data gate → T-014 sbatch
+- **T-004b:** PASS 2026-12-09
+- **IP-2 code tasks T-010–T-013, T-015 (file):** PASS laptop; T-014 scaffold only; production ingest **BLOCKED** until v3 probe + T-015
+- **Next:** v3 probe **26197737** → T-015 pytest → investigator gate for T-014 sbatch

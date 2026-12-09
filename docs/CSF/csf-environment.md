@@ -129,7 +129,7 @@ Smoke-tested 2026-10-21: `scripts/csf/slurm_smoke.sbatch` job `23495544` (serial
 | Topic | Detail |
 |-------|--------|
 | **Production beta (D1)** | `betas_fithrf_GLMdenoise_RR/` — set via `BETA_VERSION` (default in script). Legacy **v2** `betas_fithrf/` remains on scratch until investigator approves deletion |
-| **Legacy on scratch** | v2 sync **complete** subj01–08 (~42–62 GB/subj); v3 smoke subj01 only (job `23913251`) — see `runs/registry.yaml` |
+| **On scratch (2026-12-09)** | v3 perception + imagery **8/8** (arrays `26187311`, `26187312`, T-004b PASS); legacy v2 `betas_fithrf` / `nsdimagerybetas_fithrf` trees retained until deletion approved — see `runs/registry.yaml` |
 | **Workload** | `aws s3 sync --delete` of one subject’s perception betas (~45–65 GB) — **I/O-bound** |
 | **Partition** | **`serial`** (`#SBATCH -p serial`, 1 CPU). Do **not** use GPU partitions; avoid **`multicore`** unless queue diagnosis shows fast starts |
 | **Submit (one subject)** | `sbatch -D ~/scratch/comp30030-mirage-ablation --export=SUBJ=02,BETA_VERSION=betas_fithrf_GLMdenoise_RR ~/comp30030-mirage-ablation/scripts/csf/sync_m1_perception_subj.sbatch` |
