@@ -1,7 +1,7 @@
 # Execution Log: M1 Shared Ingest Foundation (S1–S4, Track B) — IP-1 Foundation
 
 **Date started:** 2026-10-28
-**Date completed:** In progress — **IP-1 CSF complete**; **T-004b PASS**; v3 probe PASS; **T-015 PASS** (26202382); **T-014 pilot** (26206673) RUNNING
+**Date completed:** In progress — **IP-1 CSF complete**; **T-004b PASS**; v3 probe PASS; **T-015 PASS** (26202382); **T-014 pilot** retry **26207001** (26206673 OOM)
 **Implementation Plan:** `implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-implementation-plan.md`
 **Executor:** AI-assisted (execute-implementation-plan)
 **Milestone scope:** IP-1 only (T-001, T-002, T-003, T-004, T-005, T-050; T-004b scripts)
@@ -418,3 +418,20 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 | Gate | Array tasks 2–8 **not** submitted |
 
 **Verification (pending):** Pilot **COMPLETED** `0:0`; `s1_report.json` PASS for subj01 under scratch `data/processed/`.
+
+---
+
+## 2026-12-09 — T-014 pilot serial OOM; multicore retry
+
+| Item | Value |
+|------|--------|
+| Failed job | **26206673_1** — **OUT_OF_MEMORY** `0:125`, elapsed **00:01:50**, partition **serial** |
+| Evidence | Log `s1-26206673_1.out`: `python -m mirage_ablation.ingest.cli` **Killed**; Slurm `oom_kill` on batch step; MaxRSS batch step **186184K** |
+| Action | **Do not** submit array 2–8; retry pilot only with more memory |
+| Retry job | **26207001** (`26207001_1`, **multicore_small**, **-n 4**, req **mem=16G**) |
+| Submit | `sbatch -p multicore_small -n 4 -D ~/scratch/comp30030-mirage-ablation --export=ALL,BETA_VERSION=betas_fithrf_GLMdenoise_RR --array=1 scripts/csf/s1_ingest.sbatch` |
+| State at handoff | **PENDING** (`StartTime=Unknown`, `Reason=None` at submit) |
+| Monitor | `sacct -j 26207001 --format=JobID,State,ExitCode,Elapsed,MaxRSS,End` |
+| Log | `~/scratch/comp30030-mirage-ablation/runs/slurm-logs/s1-26207001_1.out` |
+
+**Verification (still pending):** Retry **COMPLETED** `0:0`; `s1_report.json` PASS for subj01.

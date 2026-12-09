@@ -459,4 +459,6 @@ Detail: `implementation_plans/2026-10-27-…-s1-s4-ingest-execution-log.md` § A
 
 **T-014 pilot submit (2026-12-09, execute-implementation-plan):** Laptop commit **78104e3** pushed; CSF `git pull` fast-forward **e635c8a..78104e3**. Submitted **26206673** (`--array=1` only, `BETA_VERSION=betas_fithrf_GLMdenoise_RR`, `-D` scratch). Slurm **RUNNING** at submit (`26206673_1`). Log: `~/scratch/comp30030-mirage-ablation/runs/slurm-logs/s1-26206673_1.out`. Monitor: `ssh csf3 'sacct -j 26206673 --format=JobID,State,ExitCode,Elapsed,MaxRSS,End'`. **Do not** submit array 2–8 until pilot `COMPLETED 0:0` + `s1_report.json` PASS.
 
+**T-014 pilot OOM + retry (2026-12-09, execute-implementation-plan):** Job **26206673_1** **OUT_OF_MEMORY** exit `0:125`, elapsed **~1:50** on **`serial`**. Log tail: `python -m mirage_ablation.ingest.cli` **Killed**; Slurm `Detected 1 oom_kill event`. **Full array 1–8 not submitted.** Resubmitted pilot only on **`multicore_small -n 4`** (req **16G** mem) — job **26207001** (`26207001_1`). At submit: **PENDING** (`Reason=None`, `StartTime=Unknown`). Monitor: `ssh -o BatchMode=yes csf3 'sacct -j 26207001 --format=JobID,State,ExitCode,Elapsed,MaxRSS,End'`. Log: `~/scratch/comp30030-mirage-ablation/runs/slurm-logs/s1-26207001_1.out`.
+
 ---

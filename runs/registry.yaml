@@ -156,19 +156,30 @@ study:
       validation_pass: true
       note: "format_probe.json runs/20261209-s1-shared-subj01"
     s1_ingest_pilot_subj01:
-      job_id: 26206673
+      job_id: 26207001
       array_task: 1
       subject: subj01
-      state: RUNNING
+      state: PENDING
       submitted_at: "2026-12-09"
       git_commit: "78104e3"
       beta_version: betas_fithrf_GLMdenoise_RR
-      partition: serial
+      partition: multicore_small
+      cpus: 4
+      memory_request: "16G"
       walltime: "1-0"
-      submit_command: "sbatch -D ~/scratch/comp30030-mirage-ablation --export=ALL,BETA_VERSION=betas_fithrf_GLMdenoise_RR --array=1 scripts/csf/s1_ingest.sbatch"
-      log: "~/scratch/comp30030-mirage-ablation/runs/slurm-logs/s1-26206673_1.out"
-      monitor: "sacct -j 26206673 --format=JobID,State,ExitCode,Elapsed,MaxRSS,End"
-      note: "T-014 pilot only; array 2–8 not submitted until pilot PASS"
+      submit_command: "sbatch -p multicore_small -n 4 -D ~/scratch/comp30030-mirage-ablation --export=ALL,BETA_VERSION=betas_fithrf_GLMdenoise_RR --array=1 scripts/csf/s1_ingest.sbatch"
+      log: "~/scratch/comp30030-mirage-ablation/runs/slurm-logs/s1-26207001_1.out"
+      monitor: "sacct -j 26207001 --format=JobID,State,ExitCode,Elapsed,MaxRSS,End"
+      note: "Retry after serial OOM 26206673; T-014 pilot only; array 2–8 not submitted until pilot PASS"
+      prior_attempt:
+        job_id: 26206673
+        state: OUT_OF_MEMORY
+        exit_code: "0:125"
+        elapsed: "00:01:50"
+        partition: serial
+        max_rss_batch_step: "186184K"
+        ended_at: "2026-12-09T17:29"
+        failure: "python S1 CLI oom_kill on serial (~6G); slurm log confirms Killed + oom_kill event"
   implementation_decisions:
     recorded_at: "2026-10-27"
     D1_beta_version: betas_fithrf_GLMdenoise_RR
@@ -282,7 +293,7 @@ data_access:
     slurm_state: COMPLETE
     submit_command: "sbatch --export=SUBJ=NN scripts/csf/sync_m1_perception_subj.sbatch"
     cancelled_multicore_jobs: [23816141, 23824709, 23826369]
-  notes: "M1 v3 betas 8/8 (T-004b PASS); behav 8/8 (sync 26201734); v3 probe PASS; T-015 PASS 26202382; T-014 pilot subj01 job 26206673 RUNNING"
+  notes: "M1 v3 betas 8/8 (T-004b PASS); behav 8/8 (sync 26201734); v3 probe PASS; T-015 PASS 26202382; T-014 pilot subj01 26207001 PENDING (retry after serial OOM 26206673)"
 
 tracks:
   A:
