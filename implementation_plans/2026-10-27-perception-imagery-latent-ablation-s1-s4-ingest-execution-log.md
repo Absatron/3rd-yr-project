@@ -62,7 +62,7 @@
   - [x] Sync logged in `runs/execution_log.md`
 
 ### T-004b: v3 beta re-sync (optional parallel)
-- **Status:** INCOMPLETE (blocked CSF SSH 2026-12-09)
+- **Status:** INCOMPLETE — arrays **26187311** / **26187312** RUNNING on CSF (2026-12-09); acceptance pending
 - **Verification result:** Slurm **`23913251`** — `SUBJ=01`, `BETA_VERSION=betas_fithrf_GLMdenoise_RR` — **COMPLETED** `0:0` (~24:09). Full fleet + imagery **not submitted** (BatchMode denied; no ControlMaster).
 - **Acceptance criteria met:**
   - [ ] Session HDF5 counts / dryrun parity (all 8 perception + imagery)
@@ -313,6 +313,25 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 **Handoff commands:** `runs/execution_log.md` § 2026-12-09.
 
 **Verdict:** T-004b **INCOMPLETE** — awaiting Duo login, `git pull`, array submit, post-hoc dryrun acceptance.
+
+---
+
+## Amendment 2026-12-09 (execute-implementation-plan) — T-004b arrays live
+
+**SSH:** BatchMode PASS; `git stash` + pull **fd873f3**.
+
+| Job | ID | Outcome |
+|-----|-----|---------|
+| Perception array | 26187272 | FAILED 127 (submit cwd=scratch) |
+| Imagery array | 26187273 | FAILED 127 |
+| Perception array (retry) | **26187311** | RUNNING |
+| Imagery array (retry) | **26187312** | RUNNING |
+
+**Retry root cause:** `REPO=${SLURM_SUBMIT_DIR}` resolved to scratch; scripts live in home repo only. Resubmit: `cd ~/comp30030-mirage-ablation && sbatch -D ~/scratch/... scripts/csf/sync_m1_*_array.sbatch`. Laptop patch: fixed `REPO` in array sbatches (unpushed).
+
+**T-004b acceptance:** pending sacct **COMPLETED** all 16 array tasks → session counts + dryrun loop.
+
+**Verdict:** T-004b **INCOMPLETE** — multi-hour sync RUNNING; acceptance not run.
 
 ---
 

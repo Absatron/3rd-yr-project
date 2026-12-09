@@ -12,7 +12,7 @@
 #SBATCH -J mirage_m1_v3arr
 
 set -euo pipefail
-REPO="${SLURM_SUBMIT_DIR:-${HOME}/comp30030-mirage-ablation}"
+REPO="${HOME}/comp30030-mirage-ablation"
 export SUBJ
 SUBJ=$(printf "%02d" "${SLURM_ARRAY_TASK_ID}")
 export BETA_VERSION="${BETA_VERSION:-betas_fithrf_GLMdenoise_RR}"

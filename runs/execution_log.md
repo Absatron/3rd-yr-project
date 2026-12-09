@@ -359,3 +359,29 @@ done
 **Registry:** `v3_resync_status` → update job IDs when submitted; set `beta_version_on_scratch` only after acceptance checks pass.
 
 ---
+
+## 2026-12-09 (cont.) — T-004b arrays submitted (execute-implementation-plan)
+
+**Host:** CSF3 BatchMode OK; `git stash` + `git pull` → **fd873f3** (local CSF edits stashed).
+
+**Submit attempt 1 (FAILED):** from `~/scratch/...` cwd → jobs **26187272** (perception), **26187273** (imagery); array tasks **exit 127** (`sync_*` not under scratch). **scancel** both.
+
+**Submit attempt 2 (RUNNING):** from `~/comp30030-mirage-ablation` with `sbatch -D ~/scratch/comp30030-mirage-ablation`:
+
+| Array | Job ID | State |
+|-------|--------|-------|
+| Perception v3 | **26187311** | 8× RUNNING on `serial` (retry cycle 1/2 for prior batch) |
+| Imagery v3 | **26187312** | RUNNING on `serial` |
+
+**Monitor:**
+
+```bash
+sacct -j 26187311,26187312 -X --format=JobID,JobName,State,ExitCode,Elapsed
+squeue -u z29707aj
+```
+
+**Laptop fix (unpushed):** `sync_m1_*_array.sbatch` → `REPO=${HOME}/comp30030-mirage-ablation` so scratch-only handoff cwd cannot break scripts again.
+
+**Acceptance:** pending **COMPLETED** — then session-count + `aws s3 sync --dryrun` loop per § 2026-12-09 above; set `beta_version_on_scratch` only after PASS.
+
+---

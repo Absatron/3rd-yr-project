@@ -10,8 +10,7 @@ study:
   s1_s4_implementation_plan: implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-implementation-plan.md
   s1_s4_implementation_plan_status: ip2_s1_code_complete_pending_csf
   ip1_git_commit: "3a09787"
-  ip1_csf_blockers:
-    - ssh_batchmode_denied_2026-12-09_controlmaster_inactive
+  ip1_csf_blockers: []
   ip1_format_probe:
     path: runs/format_probe_subj01_betas_fithrf.json
     scratch_path: "~/scratch/comp30030-mirage-ablation/runs/20261028-s1-shared-subj01/format_probe.json"
@@ -70,6 +69,18 @@ study:
       beta_version: betas_fithrf_GLMdenoise_RR
       submitted_at: "2026-10-28"
       note: "subj01 smoke sync; v3 format probe still required before production S1"
+    v3_resync_perception_array:
+      job_id: 26187311
+      state: RUNNING
+      submitted_at: "2026-12-09"
+      prior_failed_job_id: 26187272
+      note: "retry from home repo sbatch -D scratch; perception betas_fithrf_GLMdenoise_RR 8 subjects"
+    v3_resync_imagery_array:
+      job_id: 26187312
+      state: RUNNING
+      submitted_at: "2026-12-09"
+      prior_failed_job_id: 26187273
+      note: "nsdimagery betas_fithrf_GLMdenoise_RR 8 subjects"
   implementation_decisions:
     recorded_at: "2026-10-27"
     D1_beta_version: betas_fithrf_GLMdenoise_RR
@@ -159,9 +170,14 @@ data_access:
     s3_file_count_parity: "8/8 subjects; subj03 re-synced with --delete (dryrun 0 deltas)"
     beta_version_on_scratch: betas_fithrf
     beta_version_production_d1: betas_fithrf_GLMdenoise_RR
-    v3_resync_status: subj01_smoke_completed_23913251_parallel_scripts_ready_awaiting_csf_ssh
+    v3_resync_status: running_array_26187311_submitted_2026-12-09
     v3_resync_scripts_at: "2026-12-09"
-    v3_imagery_resync_status: not_started
+    v3_resync_array_job_id: 26187311
+    v3_resync_array_submitted_at: "2026-12-09T13:07:00+00:00"
+    v3_resync_array_prior_failed_job_id: 26187272
+    v3_resync_array_prior_failed_note: "SLURM_SUBMIT_DIR=scratch; exit 127; resubmit from home repo with -D scratch"
+    v3_imagery_resync_status: running_array_26187312
+    v3_imagery_resync_array_job_id: 26187312
     t004b_parallel_deviation:
       approved_by: investigator
       approved_at: "2026-12-09"

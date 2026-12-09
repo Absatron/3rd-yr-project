@@ -236,6 +236,12 @@ No experiment runs logged yet.
 
 ---
 
+## 2026-12-09 — T-004b v3 beta arrays (M1 gate)
+
+**CSF:** BatchMode SSH; repo **fd873f3**. Perception + imagery v3 job arrays **26187311**, **26187312** RUNNING on `serial` (8-way parallel; retry after submit-from-scratch exit 127). **Monitor:** `sacct -j 26187311,26187312 -X`. **Acceptance** (session counts + S3 dryrun) pending COMPLETED — see `runs/execution_log.md` § 2026-12-09.
+
+---
+
 ## Recommendations
 
 - Keep `ssh -Y csf3` master open when agents run remote commands.
