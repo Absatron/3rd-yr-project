@@ -382,13 +382,15 @@ def run_checklist(setting: str = "A") -> list[ChecklistItem]:
     l9_ev: dict[str, Any] = {}
     if text_h5.is_file() and manifest_path.is_file():
         with h5py.File(text_h5, "r") as f:
-            cap_sha = f["targets"].attrs.get("caption_sha256")
+            cap_sha = f.attrs.get("caption_sha256")
+            if cap_sha is None:
+                cap_sha = f["targets"].attrs.get("caption_sha256")
         mdata = json.loads(manifest_path.read_text())
         cap_entry = next(
             (
                 a["sha256"]
                 for a in mdata.get("artifacts", [])
-                if a.get("path", "").endswith("mid_length_captions_73K.npy")
+                if "mid_length_captions_73K.npy" in str(a.get("path", ""))
             ),
             None,
         )
