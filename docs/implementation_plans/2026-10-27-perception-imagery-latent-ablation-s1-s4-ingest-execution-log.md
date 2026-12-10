@@ -553,7 +553,7 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 | **Sequence** | IP-2 S1 ✅ → **(IP-3 S2 ∥ T-031-M1)** → IP-4 S3 (blocked until T-031-M1 + T-030 + trial tables from IP-2) |
 | **Scope** | Profiles `s3_mirage` (stage C, effnet, previewer, VDVAE), `s3_mindeye`, Hub `s3_clip` (ViT-L/14 + bigG — **B11** audit path); partial job **23495715** superseded |
 | **Clears** | `mirage_hf_weights_incomplete`; enables B11 weights re-run and S3 offline CLIP probes |
-| **Status** | **in_progress** — Slurm **26271861** submitted 2026-12-10 |
+| **Status** | **complete** — Slurm **26272242** COMPLETED 2026-12-10 |
 
 ---
 
@@ -562,18 +562,26 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 | Field | Value |
 |-------|--------|
 | `baseline_sha` | `8ddc4b5545994ecd3a98b9882bd63f27568d96a8` |
-| `end_sha` | `c2722a8` (code pushed; CSF home pull blocked — scripts scp'd) |
-| `checkpoint_commit` | `c2722a8` |
-| `files_touched` | `scripts/csf/hf_selective_download.py`, `scripts/csf/hf_selective_download.sbatch`, `runs/registry.yaml`, `runs/execution_log.md` |
+| `end_sha` | `0d6f984` |
+| `checkpoint_commit` | `0d6f984` |
+| `files_touched` | `requirements-track-b.txt`, `scripts/csf/hf_selective_download.py`, `scripts/csf/hf_selective_download.sbatch`, `scripts/csf/create_track_b_env.sbatch`, `runs/registry.yaml`, `runs/execution_log.md` |
 
 ### T-031-M1: Fetch frozen S3 inputs (production)
-- **Status:** IN PROGRESS (multi-hour Slurm download)
+- **Status:** **PASS**
 - **Started:** 2026-12-10
-- **Slurm:** **26271861** (`serial`, 12h); log `~/scratch/comp30030-mirage-ablation/runs/slurm-logs/hf-26271861.out`
-- **Profiles:** `s3_mirage`, `s3_mindeye`, `s3_clip` (+ `--verify-offline-clip`, weights manifest at end of sbatch)
-- **Verification (pending COMPLETED):** scratch artefacts; `manifests/model_weights_manifest.json` `status=populated`; offline CLIP probe in job
-- **Blockers:** CSF `~/comp30030-mirage-ablation` **`git pull --ff-only` fails** (S2 slice scp/local drift vs `origin/main`); remediate before next sbatch that depends on full tree
-- **Deviations:** scripts deployed via **scp** when pull blocked (approved operational pattern from S2 remediation)
+- **Slurm (failed):** **26271861** `1:0` — downloads OK; probe `ModuleNotFoundError: transformers`
+- **Slurm (pass):** **26272242** `0:0` in 11:58; `HF_SKIP_DOWNLOAD=1`; log `~/scratch/comp30030-mirage-ablation/runs/slurm-logs/hf-26272242.out`
+- **Profiles:** `s3_mirage`, `s3_mindeye`, `s3_clip` (downloads on 26271861; retry probe+manifest only)
+- **Verification:** `model_weights_manifest.json` **populated**, 63 artifacts; offline CLIP probe both Hub repos
+- **Deviations:** retry via `--skip-download` after partial job; sbatch `pip install -r requirements-track-b.txt` when `transformers` absent (aligns with new CPU pin)
+
+## 2026-12-10 — T-031-M1 completion amendment
+
+| Check | Result |
+|-------|--------|
+| Fix commit | `0d6f984` |
+| Acceptance | PASS |
+| `mirage_hf_weights_incomplete` | **cleared** |
 
 ---
 

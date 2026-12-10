@@ -11,7 +11,7 @@ study:
   s1_s4_implementation_plan_status: ip3_s2_t024_production_8of8_pass
   ip3_end_sha: b9e2c7c
   ip3_git_commits: [2bc1ad6, b9e2c7c]
-  ip1_git_commit: "c2722a8"
+  ip1_git_commit: "0d6f984"
   ip1_csf_blockers: []
   ip1_format_probe:
     path: runs/format_probe_subj01_betas_fithrf.json
@@ -273,17 +273,24 @@ study:
       failure: "git pull in sbatch failed on CSF home (divergent tree; slice deployed via scp pre-commit)"
       note: "Superseded by manual serial S2 CLI same session"
     hf_selective_t031_m1:
-      job_id: 26271861
-      state: RUNNING
+      job_id: 26272242
+      state: COMPLETED
+      exit_code: "0:0"
+      elapsed: "00:11:58"
       submitted_at: "2026-12-10"
-      git_commit: c2722a8
+      completed_at: "2026-12-10"
+      git_commit: 0d6f984
       partition: serial
-      walltime: "12:00:00"
       profiles: [s3_mirage, s3_mindeye, s3_clip]
-      log: "~/scratch/comp30030-mirage-ablation/runs/slurm-logs/hf-26271861.out"
-      monitor: "sacct -j 26271861 --format=JobID,State,ExitCode,Elapsed,End -P"
-      csf_git_pull_blocked: "home clone local/scp drift (0127fdf tree); scripts deployed via scp; sbatch continues on warning"
-      supersedes: 23495715
+      hf_skip_download: true
+      weights_manifest: "~/scratch/comp30030-mirage-ablation/manifests/model_weights_manifest.json"
+      weights_manifest_status: populated
+      weights_manifest_artifact_count: 63
+      log: "~/scratch/comp30030-mirage-ablation/runs/slurm-logs/hf-26272242.out"
+      prior_failed_job_id: 26271861
+      prior_failed_exit_code: "1:0"
+      prior_failed_note: "downloads OK; verify_clip_offline ModuleNotFoundError transformers in CPU track_b"
+      supersedes: [23495715, 26271861]
     s2_preprocess_production_manual:
       state: COMPLETED
       submitted_at: "2026-12-10"
@@ -328,7 +335,7 @@ pipeline_order:
     parallel_with: [T-031-M1]
     notes: "S2 uses S1 HDF5 only; code end b9e2c7c; IQG PASS f2afeebc; PIR de8cae9; T-024 Slurm partial"
   - id: T-031-M1
-    status: in_progress
+    status: complete
     title: "M1 full selective HF / MIRAGE frozen-weights sync (production)"
     plan_anchor: T-031
     depends_on: [T-001]
@@ -368,16 +375,18 @@ pipeline_order:
       - "Registry clears mirage_hf_weights_incomplete; clip_audit weights path unblocked for B11 re-run"
     executor: execute-implementation-plan
     scheduled_at: "2026-12-10"
-    slurm_job_id: 26271861
+    slurm_job_id: 26272242
     started_at: "2026-12-10"
+    completed_at: "2026-12-10"
+    git_commit: 0d6f984
   - id: IP-4_S3_targets
-    status: blocked
+    status: ready
     depends_on: [T-031-M1, T-030, IP-2_S1_ingest]
-    notes: "Plan IP-4 entry; S3 index needs trial tables not S2 z-scored betas"
+    notes: "T-031-M1 complete 2026-12-10; T-030 embedder env still required before production S3"
     tasks: [T-030, T-031, T-032, T-033, T-034, T-035, T-036]
 
 provenance:
-  git_commit: de8cae9
+  git_commit: 0d6f984
   t014_production_git_commit: "0127fdf"
   t014_note: "CSF HEAD at 8/8 S1 closeout; attrs in perception.h5 may cite short hash from each job; use t014_production_git_commit for IP-2 ingest slice authority (PIR 2026-12-10)"
   mirage_fork_commit: null
@@ -419,9 +428,10 @@ data_access:
   m0_sync_log: "~/scratch/comp30030-mirage-ablation/runs/m0_sync_2026-10-21.log"
   m0_metadata_sync_completed_at: "2026-10-21"
   nsd_imagery_sync_completed_at: "2026-10-21"
-  mirage_hf_selective_sync_completed_at: "2026-10-21"
-  mirage_hf_selective_slurm_job_id: 23495715
-  mirage_hf_selective_notes: "Captions on scratch; no CLIP paths in HF dataset (B11)"
+  mirage_hf_selective_sync_completed_at: "2026-12-10"
+  mirage_hf_selective_slurm_job_id: 26272242
+  mirage_hf_selective_notes: "T-031-M1 production: mirage/mindeye/CLIP hub cache on scratch; model_weights_manifest populated (63 files); partial job 23495715 superseded"
+  t031_m1_production_completed_at: "2026-12-10"
   m1_perception_sync:
     started_at: "2026-10-22"
     subjects_complete:
@@ -512,11 +522,12 @@ milestones:
     status: complete
     blocker: [clip_audit_pending_weights]
   M1_data_ready:
-    status: in_progress
-    blocker: [mirage_hf_weights_incomplete]
-    scheduled_clearance: T-031-M1
+    status: complete
+    blocker: []
+    cleared_at: "2026-12-10"
+    t031_m1_slurm_job_id: 26272242
     s1_neuro_ingest_complete: true
-    notes: "T-014 S1 8/8 + IP-3 S2 Setting A 8/8 PASS 2026-12-10; T-024 Slurm partial; Setting B deferred B11; HF selective T-031-M1 pending"
+    notes: "T-014 S1 8/8 + IP-3 S2 Setting A 8/8 PASS 2026-12-10; T-031-M1 HF weights + manifest populated 2026-12-10 (job 26272242); Setting B deferred B11 pending clip_audit"
   M2_track_a_gate_pass:
     status: blocked
     blocker: [M0_manifest_frozen, M1_data_ready, track_a_not_vendored]
