@@ -660,12 +660,31 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 | CSF `git pull` @ `500d7f2` + submodules + `setup_s3_submodules.sh` | PASS | Home HEAD `500d7f2`; MIRAGE/StableCascade SHAs per D7 |
 | track_b GPU env (`INSTALL_GPU=1`) | PASS | Slurm **26275146** `COMPLETED 0:0` |
 | **T-032** GPU integration | **PASS** | Slurm **26276444** `COMPLETED 0:0`; `test_embedders_four_images` 1 passed |
-| **T-036** `s3_targets.sbatch` | **SUBMITTED** | Array **26276516** `0-3` PENDING/RUNNING at handoff |
+| **T-036** `s3_targets.sbatch` | **PENDING** | Array **26278489** @ **`13984e3`**; **26277909** post-encode UTF-8 fail; **26276516** git pull |
 | T-034 acceptance (4× heads complete) | **OPEN** | Await array completion + `rows_done` / `targets_meta.json` |
 
-**Blockers / follow-up:** Push laptop changes (`mirage_ablation/mirage_compat/embedders.py`, `requirements-track-b-gpu.txt`) so fresh clones match CSF; optional formalize GPU env pins via `create_track_b_env` + `track_b.lock` commit.
+**Blockers / follow-up:** None for git-pull fast-fail; optional formalize GPU env pins via `create_track_b_env` + `track_b.lock` commit.
 
-**Deviations:** CSF `embedders.py` hotfix (float32 L2 norm) applied via scp before array; manual `pip install` / numpy-onnx pin on scratch env beyond frozen `track_b.lock`.
+**Deviations:** CSF `embedders.py` hotfix was scp before **`876d9d9`**; **`0784c15`** hardens sbatch git sync; manual `pip install` / numpy-onnx pin on scratch env beyond frozen `track_b.lock`.
+
+## 2026-12-10 — T-036 array 26276516 remediation (`0784c15`)
+
+| Step | Result |
+|------|--------|
+| Root cause | `s3_targets.sbatch` bare `git pull` + `set -e`; dirty `embedders.py` on CSF home |
+| Sbatch fix | Stash `model_weights_manifest.json`; checkout `embedders.py` / `track_b.lock`; `pull --ff-only` warn-continue; `stash pop` manifest |
+| CSF home reconcile | Manual same pattern; HEAD **`0784c15`**; manifest hashes preserved (uncommitted) |
+| Resubmit | Array **26277909**; **26277909_0 RUNNING** past pull phase; **1–3 PENDING** `QOSGrpGRES` |
+
+## 2026-12-10 — T-036 array 26277909 post-encode UTF-8 (`13984e3`)
+
+| Step | Result |
+|------|--------|
+| Root cause | `_load_registry()` `Path.read_text()` without `encoding=utf-8`; CSF ASCII locale vs UTF-8 `registry.yaml` comment (em dash) |
+| Encode | **PASS** for **image_cls**, **text**, **retrieval_hidden** (`rows_done=69566`); failure at `new_run_record` after `write_targets_meta` |
+| Cancel | Tasks **2–3** scancel (avoid wasted GPU); **vdvae.h5** corrupt from mid-write cancel |
+| Fix | **`13984e3`** — explicit UTF-8 on registry/sidecar/run.json reads + unit test |
+| Resubmit | Array **26278489** @ **`13984e3`**, `--resume` |
 
 ## Reconciliation Change Log
 

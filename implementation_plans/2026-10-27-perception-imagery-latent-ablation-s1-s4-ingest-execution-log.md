@@ -696,7 +696,10 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 - **Status:** PASS (laptop unit + CLI smoke/resume tests); T-034 real-data acceptance **OPEN** until T-036 array completes
 
 ### T-036 — Production array
-- **Status:** **SUBMITTED** — Slurm **26276516** array `0-3` (`gpuL`, 2d wall); monitor `sacct -j 26276516`
+- **Status:** **PENDING/RUNNING** — Slurm **26278489** array `0-3` @ **`13984e3`** (`gpuL`, 2d wall, `--resume`)
+- **Prior failures:** **26276516** git pull; **26277909** post-encode `UnicodeDecodeError` in `_load_registry` (fixed **`13984e3`**)
+- **Monitor:** `sacct -j 26278489 --format=JobID,State,ExitCode,Elapsed -P`
+- **Scratch encode:** image_cls/text/retrieval_hidden **69566/69566**; **vdvae.h5** corrupt — delete if resume open fails
 
 **Laptop:** `pytest tests/unit` **52 passed, 1 skipped** (2026-12-10)
 
@@ -706,6 +709,8 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 |------|------------------|
 | track_b GPU env (`INSTALL_GPU=1`) | **26275146** `COMPLETED 0:0` |
 | T-032 GPU gate | **26276444** `COMPLETED 0:0` |
-| T-036 production | **26276516** submitted; CLIP hub rsync → scratch `hf_hub_cache` for `HF_HUB_OFFLINE` |
+| T-036 production (failed) | **26276516** all tasks `1:0` ~1–4s — `git pull` + dirty `embedders.py` |
+| T-036 production (retry 1) | **26277909** @ **`0784c15`** — encode OK, provenance UTF-8 fail |
+| T-036 production (retry 2) | **26278489** @ **`13984e3`** |
 
-**Follow-up commit:** `embedders.retrieval_hidden` float32 L2 norm + expanded `requirements-track-b-gpu.txt` (matches CSF hotfix).
+**Commits:** **`876d9d9`** embedders float32 L2 norm; **`0784c15`** `s3_targets.sbatch` git sync; **`13984e3`** provenance UTF-8 reads.

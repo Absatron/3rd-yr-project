@@ -27,15 +27,39 @@ study:
     elapsed: "00:06:49"
     install_gpu: true
     note: "torch 2.1.0+cu118 + StableCascade/MIRAGE import deps added manually on CSF env; requirements-track-b-gpu.txt updates on laptop unpushed"
-  ip4_s3_targets_array:
+  ip4_s3_targets_array_failed:
     job_id: 26276516
+    state: FAILED
+    exit_code: "1:0"
+    elapsed: "00:00:01"
+    submitted_at: "2026-12-10"
+    git_commit: "500d7f2"
+    root_cause: "s3_targets.sbatch git pull under set -e; CSF home dirty embedders.py scp hotfix blocked merge"
+    logs: "~/scratch/comp30030-mirage-ablation/runs/slurm-logs/s3-26276516_{0,1,2,3}.out"
+  ip4_s3_targets_array_utf8_failed:
+    job_id: 26277909
+    state: FAILED
+    exit_code: "1:0 (tasks 0-1); CANCELLED (tasks 2-3 after encode on 0-2)"
+    elapsed: "00:05:37-00:16:05"
+    submitted_at: "2026-12-10"
+    git_commit: "0784c15"
+    root_cause: "provenance._load_registry read_text() default ASCII locale on CSF; UTF-8 em dash in registry.yaml header"
+    fix_commit: "13984e3"
+    scratch_targets: "~/scratch/comp30030-mirage-ablation/data/processed/targets/"
+    encode_status: "image_cls,text,retrieval_hidden rows_done=69566/69566; vdvae.h5 corrupt (cancel mid-write) — delete before resume if open fails"
+    logs: "~/scratch/comp30030-mirage-ablation/runs/slurm-logs/s3-26277909_{0,1,2,3}.out"
+  ip4_s3_targets_array:
+    job_id: 26278489
     state: PENDING
     submitted_at: "2026-12-10"
     partition: gpuL
     array: "0-3"
     walltime: "2-0"
-    monitor: "sacct -j 26276516 --format=JobID,State,ExitCode,Elapsed -P"
-    note: "T-036 production; HF CLIP caches rsynced home hub → scratch hf_hub_cache for HF_HUB_OFFLINE"
+    git_commit: "13984e3"
+    prior_failed_job_ids: [26276516, 26277909]
+    monitor: "sacct -j 26278489 --format=JobID,State,ExitCode,Elapsed -P"
+    squeue: "squeue -j 26278489 -o '%.18i %.9P %.20j %.8u %.2t %.10M %.6D %R'"
+    note: "T-036 resubmit after UTF-8 provenance fix; sbatch uses --resume; heads 0-2 should skip encode"
   ip1_git_commit: "0d6f984"
   ip1_csf_blockers: []
   ip1_format_probe:
@@ -420,7 +444,7 @@ pipeline_order:
     depends_on: [T-031-M1, T-030, IP-2_S1_ingest]
     baseline_sha: 500d7f2
     checkpoint_commit: 500d7f2
-    notes: "T-032 GPU PASS 26276444; T-036 array 26276516 PENDING/RUNNING (long); laptop fix 876d9d9 pushed"
+    notes: "T-032 GPU PASS 26276444; T-036 26277909 post-encode UnicodeDecodeError fixed 13984e3; retry 26278489 PENDING"
     tasks: [T-030, T-031, T-032, T-033, T-034, T-035, T-036]
 
 provenance:
