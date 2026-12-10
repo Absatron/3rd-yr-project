@@ -119,3 +119,26 @@ def test_fit_perception_norm_rejects_imagery_h5(tmp_path):
     _write_imagery_h5(path, imagery)
     with pytest.raises(ValueError, match="n_sessions"):
         fit_perception_norm(path, np.array([0, 1]))
+
+
+def test_s2_outputs_exist_requires_full_pass_not_imagery_only(tmp_path):
+    from mirage_ablation.ingest.s2_run import resolve_s2_paths, s2_outputs_exist
+
+    paths_b = resolve_s2_paths(1, "B")
+    paths_b.out_dir = tmp_path
+    paths_b.perception_z = tmp_path / "perception_z_setting_b.h5"
+    paths_b.norm_stats = tmp_path / "norm_stats_setting_b.npz"
+    paths_b.imagery_z = tmp_path / "imagery_z.h5"
+    paths_b.imagery_mean16 = tmp_path / "imagery_mean16.npz"
+
+    paths_b.imagery_z.write_bytes(b"1")
+    assert not s2_outputs_exist(paths_b)
+
+    paths_b.perception_z.write_bytes(b"1")
+    assert not s2_outputs_exist(paths_b)
+
+    paths_b.norm_stats.write_bytes(b"1")
+    assert not s2_outputs_exist(paths_b)
+
+    paths_b.imagery_mean16.write_bytes(b"1")
+    assert s2_outputs_exist(paths_b)

@@ -112,6 +112,18 @@ df -h ~/scratch
 du -sh ~/scratch/comp30030-mirage-ablation
 ```
 
+## Home clone vs scratch (before `sbatch`)
+
+**`~/comp30030-mirage-ablation` on CSF home** must match **`origin/main`** before jobscripts that run `git pull --ff-only`. Ad-hoc **scp** of Python/sbatch files (e.g. while laptop commits are pending) leaves modified/untracked files and breaks pull — same failure mode as S2 array **26271590** and HF job **26271861** log preamble.
+
+After laptop **`git push`**, on CSF home (code only; scratch data untouched):
+
+```bash
+cd ~/comp30030-mirage-ablation && git fetch origin && git reset --hard origin/main && git clean -fd
+```
+
+Prefer **`git pull --ff-only`** only when `git status` is clean.
+
 ## Agent command template (from Mac)
 
 Prerequisite: `ssh -O check csf3` → `Master running`.

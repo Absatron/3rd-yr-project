@@ -605,3 +605,12 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 
 - **Tasks completed:** 5 / 5 code tasks; T-024 Slurm acceptance **PARTIAL** (production outputs PASS via manual path)
 - **Recommendation:** **IMPLEMENTATION COMPLETE** for IP-3 code; recommend **slice checkpoint commit** + `git push` + resubmit `s2_preprocess.sbatch`; then **`implementation-quality-gate`** on this slice
+
+## 2026-12-10 — IQG remediation (`s2_run.py`)
+
+| Item | Detail |
+|------|--------|
+| Gate | Initial **FAIL** (implementation-quality-gate subagent) → **PASS** after fix; report `docs/quality_gates/2026-12-10-ip3-s2-preprocess-implementation-quality-gate.md` |
+| Code | `s2_outputs_exist` requires all four artifacts; perception/imagery parquet vs HDF5 row guards |
+| Tests | **16/16** S2 unit tests (`python3 -m pytest`) |
+| Process note | Gate recommended `execute-implementation-plan` for fix + formal re-gate; fix landed in manager turn — commit `iqg-fix` slice records remediation |

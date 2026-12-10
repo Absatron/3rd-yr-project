@@ -52,7 +52,10 @@ def resolve_s2_paths(subject: int, norm_setting: NormSetting) -> S2Paths:
 
 
 def s2_outputs_exist(paths: S2Paths) -> bool:
-    return paths.perception_z.is_file() or paths.imagery_z.is_file()
+    """True only when a full S2 pass for this setting already wrote all four artifacts."""
+    norm_done = paths.perception_z.is_file() and paths.norm_stats.is_file()
+    imagery_done = paths.imagery_z.is_file() and paths.imagery_mean16.is_file()
+    return norm_done and imagery_done
 
 
 def _read_beta_version(h5_path: Path) -> str:
@@ -93,6 +96,20 @@ def run_s2_subject(
 
     perception_trials = pd.read_parquet(perception_parquet)
     imagery_trials = pd.read_parquet(imagery_parquet)
+    with h5py.File(perception_h5, "r") as f:
+        n_perception_h5 = int(f["betas"].shape[0])
+    if len(perception_trials) != n_perception_h5:
+        raise ValueError(
+            f"perception trial rows ({len(perception_trials)}) != "
+            f"perception.h5 rows ({n_perception_h5})"
+        )
+    with h5py.File(imagery_h5, "r") as f:
+        n_imagery_h5 = int(f["betas"].shape[0])
+    if len(imagery_trials) != n_imagery_h5:
+        raise ValueError(
+            f"imagery trial rows ({len(imagery_trials)}) != "
+            f"imagery.h5 rows ({n_imagery_h5})"
+        )
     audit = load_overlap_audit()
     fit_rows = select_norm_fit_rows(perception_trials, norm_setting, audit=audit)
     stats = fit_perception_norm(
