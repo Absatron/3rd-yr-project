@@ -1,0 +1,6 @@
+[submodule "third_party/MIRAGE"]
+	path = third_party/MIRAGE
+	url = https://github.com/MedARC-AI/MIRAGE
+[submodule "third_party/StableCascade"]
+	path = third_party/StableCascade
+	url = https://github.com/Stability-AI/StableCascade

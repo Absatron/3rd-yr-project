@@ -672,3 +672,30 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 |---|---|---|---|---|
 | v1.1 | 2026-12-10 | IP-3 slice boundary, T-024 narrative, deviations, summary aligned to pushed SHAs and IQG PASS | Alignment | [Post-implementation review 2026-12-10](../post_implementation_reviews/2026-12-10-perception-imagery-latent-ablation-s1-s4-ip3-s2-preprocess-review.md), §8 |
 | v1.2 | 2026-12-10 | T-031-M1 slice boundary + completion amendment merged from `docs/implementation_plans/` mirror; `baseline_sha` = `c2722a8`; manifest authority on CSF home | Alignment, Correction | [PIR 2026-12-10 T-031-M1](../post_implementation_reviews/2026-12-10-perception-imagery-latent-ablation-s1-s4-t031-m1-frozen-weights-review.md), §8 |
+| v1.3 | 2026-12-10 | IP-4 S3 T-030–T-035 laptop PASS; T-036 / CSF GPU pending slice push | Evolution | This log § IP-4 slice |
+
+---
+
+## Slice boundary — IP-4 Phase 3 (S3 targets T-030–T-036)
+
+| Field | Value |
+|-------|--------|
+| `baseline_sha` | `33c02d514d3adda6f9fe4396ddf56999f4d7ffd5` |
+| `mirage_fork_commit` | `7dbc13fb888df0845ea40c4a8c7375cf0bce626f` |
+| `stablecascade_commit` | `7a7d341f729ccaa042920a1fac3e7b9326079aca` |
+| `checkpoint_commit` | waived (investigator slice commit pending) |
+
+### T-030 — Submodule pins
+- **Status:** PASS (laptop `git submodule status`)
+- **D7:** `runs/registry.yaml` → `implementation_decisions.D7_mirage_stablecascade_submodules`
+
+### T-032 — Embedders
+- **Status:** PARTIAL — unit PASS; CSF `@pytest.mark.gpu` pending
+
+### T-033 / T-034 / T-035
+- **Status:** PASS (laptop unit + CLI smoke/resume tests)
+
+### T-036 — Production array
+- **Status:** BLOCKED (requires CSF GPU gate + origin push)
+
+**Laptop:** `pytest tests/unit` **52 passed, 1 skipped** (2026-12-10)

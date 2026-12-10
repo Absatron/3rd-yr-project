@@ -1,3 +1,6 @@
+# T-030 D7 submodule pins (2026-12-10):
+# third_party/MIRAGE @ 7dbc13fb888df0845ea40c4a8c7375cf0bce626f
+# third_party/StableCascade @ 7a7d341f729ccaa042920a1fac3e7b9326079aca
 annotated-types==0.8.0
 certifi==2026.10.23
 charset-normalizer==3.5.2
