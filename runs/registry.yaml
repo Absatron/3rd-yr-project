@@ -337,6 +337,7 @@ pipeline_order:
   - id: T-031-M1
     status: complete
     title: "M1 full selective HF / MIRAGE frozen-weights sync (production)"
+    quality_gate: "PASS 2026-12-10 — docs/quality_gates/2026-12-10-t031-m1-frozen-weights-implementation-quality-gate.md (98eed154; live CSF 267fa6b)"
     plan_anchor: T-031
     depends_on: [T-001]
     parallel_with: [IP-3_S2_preprocess]

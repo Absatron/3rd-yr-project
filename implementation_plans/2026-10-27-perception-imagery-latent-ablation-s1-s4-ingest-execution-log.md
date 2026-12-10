@@ -564,6 +564,8 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 | **Scope** | Profiles `s3_mirage` (stage C, effnet, previewer, VDVAE), `s3_mindeye`, Hub `s3_clip` (ViT-L/14 + bigG — **B11** audit path); partial job **23495715** superseded |
 | **Clears** | `mirage_hf_weights_incomplete`; enables B11 weights re-run and S3 offline CLIP probes |
 | **Status** | **COMPLETE** — [T-031-M1 HF job failure fix](1386577d-1880-40d6-92e7-eab0ca14640f); jobs **26271861** FAILED (transformers probe) → **26272242** PASS (`HF_SKIP_DOWNLOAD=1`, **11:58**); fix **`0d6f984`**, docs **`ba958da`**; manifest **63 files** populated |
+| **IQG** | [IQG T-031-M1 HF weights slice](98eed154-eaf7-48f9-9dec-378dcc210d97) **PASS** — `fa4341f` / **`267fa6b`** (live CSF); report `docs/quality_gates/2026-12-10-t031-m1-frozen-weights-implementation-quality-gate.md` |
+| **Ops note** | If `~/comp30030-mirage-ablation/manifests/model_weights_manifest.json` shows `empty` + Mac `root`, re-run `s0_populate_manifests.py --weights-manifest` on CSF with `MIRAGE_ABLATION_DATA_ROOT=$SCRATCH/data` only (do not run on laptop without env) |
 
 ---
 
