@@ -71,8 +71,9 @@ def _read_h5_git_commit(path: Path) -> str:
         return str(f["betas"].attrs.get("git_commit", ""))
 
 
-def verify_upstream_stages(expected_beta: str, expected_git: str | None) -> None:
-    """Require consistent beta_version (and git_commit when present) across S1–S3."""
+def verify_upstream_stages(expected_beta: str) -> list[str]:
+    """Require consistent beta_version across S1–S3; warn on mixed git_commit attrs."""
+    warnings: list[str] = []
     git_seen: set[str] = set()
     for subject in SESSIONS:
         s1 = betas_dir(subject) / "perception.h5"
@@ -112,10 +113,12 @@ def verify_upstream_stages(expected_beta: str, expected_git: str | None) -> None
     if meta_git:
         git_seen.add(str(meta_git))
 
-    if expected_git and git_seen and expected_git not in git_seen and len(git_seen) > 1:
-        raise UpstreamProvenanceError(
-            f"inconsistent git_commit across stages: {sorted(git_seen)}"
+    if len(git_seen) > 1:
+        warnings.append(
+            "mixed git_commit attrs across S1/S2/S3 "
+            f"({sorted(git_seen)}); split_meta records current HEAD"
         )
+    return warnings
 
 
 def _load_manifest(path: str | None) -> NsdImageryTestManifest:
@@ -136,12 +139,13 @@ def run_s4(args: argparse.Namespace) -> int:
         return 1
 
     expected_beta = _expected_beta_version()
-    expected_git = git_commit_short()
     try:
-        verify_upstream_stages(expected_beta, expected_git)
+        upstream_warnings = verify_upstream_stages(expected_beta)
     except (UpstreamProvenanceError, FileNotFoundError) as exc:
         print(str(exc), file=sys.stderr)
         return 1
+    for warn in upstream_warnings:
+        print(f"WARNING: {warn}", file=sys.stderr)
 
     manifest = _load_manifest(args.manifest)
     audit = load_overlap_audit()
@@ -222,6 +226,7 @@ def run_s4(args: argparse.Namespace) -> int:
             "argv": sys.argv,
             "setting": setting,
             "mirage_parity": parity,
+            "upstream_warnings": upstream_warnings,
             "duration_seconds": (datetime.now(timezone.utc) - started).total_seconds(),
         },
     )
