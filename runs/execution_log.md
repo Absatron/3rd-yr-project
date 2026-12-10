@@ -461,4 +461,8 @@ Detail: `implementation_plans/2026-10-27-…-s1-s4-ingest-execution-log.md` § A
 
 **T-014 pilot OOM + retry (2026-12-09, execute-implementation-plan):** Job **26206673_1** **OUT_OF_MEMORY** exit `0:125`, elapsed **~1:50** on **`serial`**. Log tail: `python -m mirage_ablation.ingest.cli` **Killed**; Slurm `Detected 1 oom_kill event`. **Full array 1–8 not submitted.** Resubmitted pilot only on **`multicore_small -n 4`** (req **16G** mem) — job **26207001** (`26207001_1`). At submit: **PENDING** (`Reason=None`, `StartTime=Unknown`). Monitor: `ssh -o BatchMode=yes csf3 'sacct -j 26207001 --format=JobID,State,ExitCode,Elapsed,MaxRSS,End'`. Log: `~/scratch/comp30030-mirage-ablation/runs/slurm-logs/s1-26207001_1.out`.
 
+**2026-12-10 — Pilot cancelled; S1 performance investigation:** Investigator cancelled **26207001** after **~19:22** RUNNING; incomplete **`perception.h5.tmp` ~946 MB**. Routed [investigator](893131ac-a6fd-4e57-8a39-9224c2984a41) (per-trial HDF5 read path vs MIRAGE `utils.py`). Report: `docs/analysis/2026-12-10-t014-s1-per-trial-hdf5-performance-investigation.md`. **B14 / full T-014 blocked** until fix + new pilot PASS.
+
+**2026-12-10 — S1 I/O fix + pilot rerun (execute-implementation-plan):** `betas.py` session-level read + vectorized mask/÷300; `s1_run.py` chunked NaN validation + per-session stderr progress. Laptop `pytest tests/unit/test_betas_reader.py` **5 passed**. CSF: remove `data/processed/betas/subj01/*.tmp` (and `_smoke` stale `*.tmp`); `git pull`; resubmit pilot (`multicore_small -n 4 --mem=16G --array=1`). Job ID appended when submitted.
+
 ---

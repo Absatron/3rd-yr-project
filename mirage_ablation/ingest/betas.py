@@ -62,6 +62,22 @@ def _masked_trial_vector(vol: np.ndarray, mask: Mask) -> np.ndarray:
     return out.astype(np.float32)
 
 
+def _masked_beta_matrix(vol: np.ndarray, mask: Mask) -> np.ndarray:
+    """Mask + scale for one session volume (n_trials, *spatial) — one HDF5 read."""
+    if vol.ndim == 3:
+        return _masked_trial_vector(vol, mask)[np.newaxis, :]
+    if vol.ndim != 4:
+        raise ValueError(f"expected 3D or 4D beta volume, got shape {vol.shape}")
+    n_trials = vol.shape[0]
+    spatial_axes = tuple(ax + 1 for ax in mask.voxel_order)
+    ordered = np.transpose(vol, (0,) + spatial_axes)
+    flat = ordered.reshape(n_trials, -1)
+    out = flat[:, mask.flat_index]
+    if np.issubdtype(vol.dtype, np.integer):
+        return (out.astype(np.float32) / SCALE_DIVISOR)
+    return out.astype(np.float32)
+
+
 def iter_session_betas(
     subject: int,
     session: int,
@@ -71,12 +87,8 @@ def iter_session_betas(
     """Yield one (750, V) float32 array per session (generator — one session in memory)."""
     path = perception_beta_session_h5(subject, session, beta_version)
     with h5py.File(path, "r") as f:
-        betas = f["betas"]
-        n_trials = betas.shape[0]
-        chunk = np.empty((n_trials, mask.voxel_count), dtype=np.float32)
-        for t in range(n_trials):
-            chunk[t] = _masked_trial_vector(np.asarray(betas[t]), mask)
-        yield chunk
+        vol = np.asarray(f["betas"][...])
+        yield _masked_beta_matrix(vol, mask)
 
 
 def read_imagery_betas(
@@ -86,12 +98,8 @@ def read_imagery_betas(
 ) -> np.ndarray:
     path = imagery_beta_h5(subject, beta_version)
     with h5py.File(path, "r") as f:
-        betas = f["betas"]
-        n_trials = betas.shape[0]
-        out = np.empty((n_trials, mask.voxel_count), dtype=np.float32)
-        for t in range(n_trials):
-            out[t] = _masked_trial_vector(np.asarray(betas[t]), mask)
-    return out
+        vol = np.asarray(f["betas"][...])
+    return _masked_beta_matrix(vol, mask)
 
 
 def parity_check_session_trial(

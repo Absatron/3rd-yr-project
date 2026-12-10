@@ -435,3 +435,19 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 | Log | `~/scratch/comp30030-mirage-ablation/runs/slurm-logs/s1-26207001_1.out` |
 
 **Verification (still pending):** Retry **COMPLETED** `0:0`; `s1_report.json` PASS for subj01.
+
+---
+
+## Ad-hoc changes (pilot)
+
+**2026-12-10 — T-014 pilot cancelled; S1 I/O fix (investigator → execute-implementation-plan)**
+
+| Item | Detail |
+|------|--------|
+| Investigation | [2026-12-10 T-014 S1 per-trial HDF5 performance](../docs/analysis/2026-12-10-t014-s1-per-trial-hdf5-performance-investigation.md) |
+| Prior pilot | **26207001** **CANCELLED** after ~19:22; corrupt partial `perception.h5.tmp` (~903–946 MB) |
+| Root cause | Per-trial `betas[t]` on v3 HDF5 chunks `(750,1,1,1)`; secondary full-array NaN load |
+| Code (T-012/T-013) | `betas.py`: one session read + vectorized mask/÷300; `s1_run.py`: chunked NaN scan; stderr per-session progress |
+| Tests | Laptop `pytest tests/unit/test_betas_reader.py` — **5 passed** (incl. voxel-major chunk fixture) |
+| CSF preflight | Delete `data/processed/betas/subj01/*.tmp` (+ stale `_smoke/subj01/*.tmp` if present); `git pull` |
+| Pilot rerun | `sbatch -p multicore_small -n 4 --mem=16G -D ~/scratch/... --export=ALL,BETA_VERSION=betas_fithrf_GLMdenoise_RR --array=1 scripts/csf/s1_ingest.sbatch` — job ID logged below |

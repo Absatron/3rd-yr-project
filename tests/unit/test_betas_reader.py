@@ -84,3 +84,30 @@ def test_generator_yields_one_session_only(int16_betas):
     with pytest.raises(StopIteration):
         next(gen)
     assert first.shape == (10, mask.voxel_count)
+
+
+def test_voxel_major_hdf5_chunks_match_contiguous(int16_betas, synthetic_volume):
+    """GLMsingle-style chunks (trials,1,1,1) must match contiguous session read."""
+    mask = load_nsdgeneral(1, voxel_order=(0, 1, 2))
+    betas_dir = (
+        int16_betas
+        / "data/raw/nsd/betas/subj01/func1pt8mm/betas_fithrf"
+    )
+    vol = (synthetic_volume.astype(np.int16) * 300)[np.newaxis, ...]
+    stack = np.tile(vol, (10, 1, 1, 1))
+    chunked_path = betas_dir / "betas_session02.hdf5"
+    with h5py.File(chunked_path, "w") as f:
+        f.create_dataset(
+            "betas",
+            data=stack,
+            chunks=(10, 1, 1, 1),
+            compression=None,
+        )
+
+    from mirage_ablation.ingest.betas import _masked_beta_matrix
+
+    with h5py.File(chunked_path, "r") as f:
+        session_vol = np.asarray(f["betas"][...])
+    expected = _masked_beta_matrix(session_vol, mask)
+    actual = next(iter_session_betas(1, 2, "betas_fithrf", mask))
+    np.testing.assert_allclose(actual, expected, rtol=0, atol=0)

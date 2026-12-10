@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import os
+import sys
+import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -61,6 +63,16 @@ def s1_outputs_exist(paths: S1Paths) -> bool:
             paths.mask_npz,
         )
     )
+
+
+def _count_dataset_nans(ds: h5py.Dataset, *, row_chunk: int = 64) -> int:
+    """Scan betas dataset for NaNs without loading the full matrix into RAM."""
+    total = 0
+    n_rows = int(ds.shape[0])
+    for start in range(0, n_rows, row_chunk):
+        end = min(start + row_chunk, n_rows)
+        total += int(np.isnan(ds[start:end]).sum())
+    return total
 
 
 def _session_trial_count(subject: int, session: int, beta_version: str) -> int:
@@ -148,7 +160,9 @@ def run_s1_subject(
             fillvalue=np.nan,
         )
         out_row = 0
+        run_start = time.monotonic()
         for session in sessions:
+            session_start = time.monotonic()
             for chunk in iter_session_betas(subject, session, beta_version, mask):
                 if session_range is not None:
                     session_rows = perception_trials[
@@ -173,6 +187,15 @@ def run_s1_subject(
                     rows_written += n
                     if on_perception_row:
                         on_perception_row()
+            session_elapsed = time.monotonic() - session_start
+            total_elapsed = time.monotonic() - run_start
+            print(
+                f"s1 perception: subj{subject:02d} session {session}/{sessions[-1]} "
+                f"rows_written={out_row} session_elapsed_s={session_elapsed:.1f} "
+                f"total_elapsed_s={total_elapsed:.1f}",
+                file=sys.stderr,
+                flush=True,
+            )
         ds.attrs["beta_version"] = beta_version
         ds.attrs["scale_divisor"] = 300
         ds.attrs["mask_sha256"] = mask.mask_sha256
@@ -197,9 +220,9 @@ def run_s1_subject(
         ids.attrs["run_id"] = run_id
 
     with h5py.File(tmp_perception, "r") as f:
-        nan_perception = int(np.isnan(np.asarray(f["betas"])).sum())
+        nan_perception = _count_dataset_nans(f["betas"])
     with h5py.File(tmp_imagery, "r") as f:
-        nan_imagery = int(np.isnan(np.asarray(f["betas"])).sum())
+        nan_imagery = _count_dataset_nans(f["betas"])
 
     parity_trials = tuple(
         t for t in (0, 374, 749) if t < _session_trial_count(subject, 1, beta_version)
