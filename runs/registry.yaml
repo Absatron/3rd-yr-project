@@ -320,6 +320,7 @@ pipeline_order:
   - id: IP-2_S1_ingest
     status: complete
     tasks: [T-010, T-011, T-012, T-013, T-014, T-015, T-004b]
+    quality_gate: "PASS 2026-12-10 — docs/quality_gates/2026-12-10-t014-m1-roi-track-b-ingest-implementation-quality-gate-rerun.md (3ff7ac7a)"
   - id: IP-3_S2_preprocess
     status: complete
     depends_on: [IP-2_S1_ingest]
