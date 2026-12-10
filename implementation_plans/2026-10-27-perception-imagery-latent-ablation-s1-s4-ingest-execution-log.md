@@ -488,6 +488,8 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 **baseline_sha:** `80979ca`  
 **files_touched:** `mirage_ablation/ingest/betas.py`, `tests/unit/test_betas_reader.py`, `docs/analysis/2026-12-10-t014-s1-parity-session1-investigation.md`, `runs/registry.yaml`, `runs/execution_log.md`
 
+**2026-12-10 — IQG regression:** After `80979ca`, `tests/unit/test_ingest_cli_s1.py` synthetic session fixtures updated to NSD HDF5 `(T,2,1,0)` vs native NIfTI; laptop **9/9** (`test_ingest_cli_s1` + `test_betas_reader`). Commit **25f8aa5**.
+
 ---
 
 ## 2026-12-10 — T-014 production array 1–8 (B14 approved)
