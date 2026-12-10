@@ -252,7 +252,7 @@ study:
         "03": { job: "26268187_3", pass: true, elapsed: "00:07:27" }
         "04": { job: "26269125_4", pass: true, elapsed: "00:07:48", prior_failed: "26268187_4" }
         "05": { job: "26268187_5", pass: true, elapsed: "00:12:39" }
-        "06": { job: "26268187_6", pass: true, elapsed: "00:13:17" }
+        "06": { job: "26268187_6", pass: true, elapsed: "00:13:17", voxel_count: 17907, voxel_note: "Above R1 typical 13k–16k nsdgeneral band; valid subject-specific mask extent — not MIRAGE mismatch (PIR 2026-12-10 IQG WARN)" }
         "07": { job: "26268187_7", pass: true, elapsed: "00:07:49" }
         "08": { job: "26268187_8", pass: true, elapsed: "00:09:20" }
       s1_report_pattern: "~/scratch/comp30030-mirage-ablation/runs/20261210-s1-shared-subjNN/s1_report.json"
@@ -378,6 +378,8 @@ pipeline_order:
 
 provenance:
   git_commit: de8cae9
+  t014_production_git_commit: "0127fdf"
+  t014_note: "CSF HEAD at 8/8 S1 closeout; attrs in perception.h5 may cite short hash from each job; use t014_production_git_commit for IP-2 ingest slice authority (PIR 2026-12-10)"
   mirage_fork_commit: null
   mirage_notebook_commit: null
   manifest_sha256: 4c6f3f8ea8db94aaa636248117a7ca41545e9be46bb3bc5acd4e1c790a69cfa8

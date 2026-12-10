@@ -1,8 +1,10 @@
 # Implementation Plan: M1 Shared Ingest Foundation (S1–S4, Track B)
 
 **Date:** 2026-10-27
+**Last updated:** 2026-12-10
+**Document version:** v1.1
 **Author:** AI-assisted (implementation-plan subagent)
-**Status:** Investigator decisions **D1, D3, D4** recorded 2026-10-27 (see `runs/registry.yaml` → `implementation_decisions`). Remaining defaults D2, D5–D8 per §4. **Execute deferred** until plan read-through complete.
+**Status:** Investigator decisions **D1, D3, D4** recorded 2026-10-27 (see `runs/registry.yaml` → `implementation_decisions`). Remaining defaults D2, D5–D8 per §4. **IP-2 T-014 production S1 complete** (8/8 PASS, 2026-12-10); reconciled per [PIR 2026-12-10 T-014](../post_implementation_reviews/2026-12-10-perception-imagery-latent-ablation-s1-s4-ip2-t014-s1-ingest-review.md) §8.
 **Study slug:** `perception-imagery-latent-ablation`
 **Solution design (approved):** `docs/workflow_stages/model_designs/2026-09-06-perception-imagery-latent-ablation-option-3.md` (Option 3, inheriting Option 2 Track B package layout)
 **Execution plan (approved, governs S1–S4 CLIs):** `docs/workflow_stages/execution_plans/2026-09-10-perception-imagery-latent-ablation-execution-plan.md` § *Shared foundation: S1–S4*
@@ -163,7 +165,7 @@ The plan is written assuming the **recommended default** for each decision below
 | Processed outputs | `$SCRATCH/data/processed/…` | No | `MIRAGE_ABLATION_DATA_ROOT=$SCRATCH/data` in every jobscript |
 | Smoke outputs | `$SCRATCH/data/processed/_smoke/…` | No | Any `--sessions` / `--limit` run writes here only; never consumed downstream |
 | Frozen weights and images | `$SCRATCH/data/frozen_weights/…` | No | `HF_HUB_CACHE=$SCRATCH/data/frozen_weights/hf_hub_cache` (the token stays in home `~/.cache/huggingface`) |
-| Run records (small) | `$SCRATCH/runs/{run_id}/` → copied to repo `runs/{run_id}/` | Yes (copied) | `run.json`, `stage_meta.yaml`, `*_report.json`, `leakage_checklist.json` |
+| Run records (small) | **Primary:** `$SCRATCH/runs/{run_id}/` (`run.json`, `stage_meta.yaml`, `*_report.json`, `leakage_checklist.json`). **Repo mirror (optional):** `runs/{run_id}/` on the laptop git clone | Yes only when copied | **T-014 authority (2026-12-10):** production S1 records (`20261210-s1-shared-subjNN`) remain on scratch; `runs/registry.yaml` and job graph index paths. Optional `rsync`/copy into repo `runs/` for manuscript or offline audit — not required for IP-3+ if scratch paths and registry pointers are current. See PIR §8 item 8 / follow-up #2. |
 | Slurm logs | `$SCRATCH/runs/slurm-logs/` | No | Jobs are submitted from `$SCRATCH` so relative `#SBATCH -o` paths resolve there |
 | Conda env | `$SCRATCH/envs/track_b` | No (lock file is in git) | Rebuildable from `configs/environments/track_b.lock` if scratch cleanup removes it |
 
@@ -368,15 +370,15 @@ Conventions for every task: Python 3.11; `from __future__ import annotations`; a
 - **Design reference:** Pipeline S1; R3, R10, R13
 - **Description:** Implement `mirage_ablation/ingest/betas.py`:
   - `load_nsdgeneral(subject) -> Mask` sets `True` where the value is 1.0 after `nan_to_num`, as in MIRAGE, and exposes `flat_index` in the probe's `voxel_order`.
-  - `iter_session_betas(subject, session, beta_version, mask) -> ndarray (750, V)` reads the session HDF5 with h5py, applies the mask with the recorded axis permutation, and returns float32 ÷ 300. It streams one session at a time.
+  - `iter_session_betas(subject, session, beta_version, mask)` **yields one `(T, V)` float32 matrix per session**: a **single HDF5 read** of `f["betas"][...]` for the full session, then vectorized `_masked_beta_matrix` (÷300, mask with recorded `voxel_order` transpose). Still **one session resident at a time** (generator contract); replaces per-trial `betas[t]` slicing after serial-partition OOM/perf investigation (T-014 pilot).
   - `read_imagery_betas(subject, beta_version, mask) -> ndarray (T_img, V)`.
-  - The NIfTI path is test/parity only: it uses `nib.load(...).dataobj` slices and never calls `get_fdata()` on full 4-D volumes.
+  - **Parity (HDF5 vs NIfTI):** HDF5 masked vectors use the transposed axis order from T-005; NIfTI parity uses **`_masked_nifti_native_vector`** (native volume layout via `dataobj`, no full-volume `get_fdata()`). Trials 0, 374, 749 session 1 must match exactly (T-013).
 - **Outputs:** the module; `tests/unit/test_betas_reader.py`
 - **Acceptance criteria:**
-  - [ ] Unit test: the synthetic HDF5 and NIfTI fixtures give identical masked vectors
+  - [ ] Unit test: the synthetic HDF5 and NIfTI fixtures give identical masked vectors (with the HDF5-transpose / NIfTI-native split above)
   - [ ] Unit test: the int16 → float32 ÷300 scaling is exact on known values
   - [ ] Unit test: a mask with value −1 voxels excludes them
-  - [ ] The reader never holds more than one session array in memory (asserted via the generator interface)
+  - [ ] The reader never holds more than one session `(T, V)` array in memory (generator yields one session matrix at a time)
 
 #### T-013: S1 CLI and writer
 - **Effort:** M
@@ -407,25 +409,35 @@ Conventions for every task: Python 3.11; `from __future__ import annotations`; a
   - [ ] Synthetic end-to-end: the output shapes, parquet schemas and attrs match §5.3; re-running without `--overwrite` exits non-zero
   - [ ] `--sessions` writes only under `_smoke/`
   - [ ] An interrupted write leaves no file at the final path (test by raising mid-write)
-  - [ ] Real data (T-014): 8 subjects; `T_s` matches `SESSIONS`; `V_s` lies in [13 000, 16 000] (R1) or the deviation is explained in the report; `perception.h5` NaN count == 0 and `imagery.h5` NaN count == 0 (**any NaN is a FAIL**, per the exec-plan acceptance); parity check exact
+  - [ ] Real data (T-014): 8 subjects; `T_s` matches `SESSIONS`; `V_s` typically in [13 000, 16 000] per R1 **benchmark band** — values outside (e.g. **subj06 `voxel_count` = 17 907** at T-014 closeout) are **not automatic FAIL** if recorded in `s1_report.json` / registry; `perception.h5` NaN count == 0 and `imagery.h5` NaN count == 0 (**any NaN is a FAIL**, per the exec-plan acceptance); parity check exact
 
 #### T-014: S1 production jobscript and run
 - **Effort:** S
-- **Dependencies:** T-013, T-015 PASS, D1 recorded (and T-004b complete if D1 = v3)
-- **Design reference:** Exec plan § Stage → CSF workload mapping (S1–S2); R18
-- **Description:** Add `scripts/csf/s1_ingest.sbatch` with `#!/bin/bash --login`, `-p serial`, `-n 1`, `-a 1-8%4`, `-t 1-0`, `-o runs/slurm-logs/s1-%A_%a.out`, `-J mirage_s1`. It activates the env, exports `MIRAGE_ABLATION_DATA_ROOT`, `cd`s to the repo, and runs `python -m mirage_ablation.ingest.cli --stage S1 --manifest manifests/nsd_imagery_test_manifest_v1.json --subject ${SLURM_ARRAY_TASK_ID} --beta-version ${BETA_VERSION}`. Submit it from `$SCRATCH` with `--export=ALL,BETA_VERSION=<D1>`. If `seff` shows OOM, resubmit the failed tasks on `-p multicore_small -n 4`.
-- **Outputs:** the jobscript; S1 outputs for 8 subjects; job ID logged
+- **Dependencies:** T-013; **D1** recorded and T-004b complete (v3); **gate:** T-015 PASS **or** investigator decision **D-T014-pilot** (T-014 `array=1` full-session pilot on v3 fulfils CSF smoke intent — see T-015)
+- **Design reference:** Exec plan § Stage → CSF workload mapping (S1–S2); R18; `docs/CSF/csf-environment.md` § S1 production ingest
+- **Description:** `scripts/csf/s1_ingest.sbatch` — `#!/bin/bash --login`, `#SBATCH -p serial` in file (historical default), `-a 1-8%4`, `-t 1-0`, `-o runs/slurm-logs/s1-%A_%a.out`, `-J mirage_s1`. Activates env, `MIRAGE_ABLATION_DATA_ROOT`, ROI preflight in `s1_run.py`, `git pull` on home clone, CLI:
+  `python -m mirage_ablation.ingest.cli --stage S1 --manifest manifests/nsd_imagery_test_manifest_v1.json --subject ${SLURM_ARRAY_TASK_ID} --beta-version ${BETA_VERSION} --overwrite`
+  (`--overwrite` documents investigator-approved reruns after pilot/remediation; not in original plan snippet.)
+
+  **Partition policy (executed T-014):** submit from `$SCRATCH` with **`sbatch -p multicore_small -n 4 --mem=16G`** and `--export=ALL,BETA_VERSION=betas_fithrf_GLMdenoise_RR`. Serial partition **OOM** on pilot job **26206673** (~6 GB); successful pilot + production jobs used **multicore_small** (registry `s1_ingest_*`). Do **not** rely on file-header `#SBATCH -p serial` alone for full-session production.
+
+  **Remediation pattern:** expect chained submits vs one pristine 8/8 array — e.g. partial array after missing ROI (**26268040** subj02 FAIL → cancel 3–8 → **26268187** 2–8), per-subject resubmit after `git pull` lag (**26269125_4** subj04). Job IDs and per-subject pass table: `runs/registry.yaml` → `s1_ingest_production_*`.
+
+  **Prerequisite:** `sync_m1_roi_*` for all subjects (T-004b does not sync `nsdgeneral.nii.gz`).
+- **Outputs:** the jobscript; S1 outputs for 8 subjects on scratch; job ID logged in registry and execution logs
 - **Acceptance criteria:**
-  - [ ] All 8 array tasks `COMPLETED 0:0` (`sacct`, or a `squeue` + log-tail fallback if SlurmDB is unavailable)
-  - [ ] Eight `s1_report.json` files show PASS; run records copied to the repo `runs/`
+  - [ ] All 8 subjects `s1_report.json` with `pass: true` on scratch (`$SCRATCH/runs/20261210-s1-shared-subjNN/` or recorded pattern); per-task `COMPLETED 0:0` via remediation chain is acceptable
+  - [ ] Run records authoritative on scratch (§5.1); optional copy to repo `runs/{run_id}/` — if not copied, registry paths + `t014_production_git_commit` in `runs/registry.yaml` suffice for IP-3+
 
 #### T-015: S1 smoke and integration tests on real data
 - **Effort:** S
 - **Dependencies:** T-013, T-050
-- **Design reference:** Risk-first sequencing
+- **Design reference:** Risk-first sequencing; **D-T014-pilot** (`runs/registry.yaml` → `implementation_decisions.D_T015_smoke_superseded_by_t014_pilot`)
 - **Description:** Add `tests/integration/test_s1_real_data.py` (`@pytest.mark.csf_data`). It runs S1 for subj01 with `--sessions 1-2` into `_smoke/`, asserts the §5.3 contracts, and runs the full trial-table reconciliation (T-010, T-011) for **all 8 subjects** without reading betas.
+
+  **Governance (2026-12-09):** With **D1 = v3** on scratch, investigator-approved **D-T014-pilot** treats a **T-014 pilot** (`s1_ingest.sbatch --array=1`, full sessions, production layout under `$SCRATCH/data/processed/betas/subj01/`) as fulfilling the **CSF real-data S1 smoke** intent alongside job **26202382** (trial-table / scoped pytest PASS). Production T-014 does **not** require a separate `test_s1_real_data.py` full ingest when D-T014-pilot is recorded.
 - **Acceptance criteria:**
-  - [ ] Passes via `scripts/csf/pytest_track_b.sbatch` with `PYTEST_ARGS="-m csf_data tests/integration/test_s1_real_data.py"`
+  - [ ] Passes via `scripts/csf/pytest_track_b.sbatch` with `PYTEST_ARGS="-m csf_data tests/integration/test_s1_real_data.py"` **or** D-T014-pilot recorded with T-014 pilot PASS + T-015 trial-table CSF test PASS (**26202382**)
 
 ### Phase 2 — S2 Preprocessing
 
@@ -701,7 +713,7 @@ These are separate from study milestones M0–M10.
 | Milestone | Tasks | Entry criteria | Exit criteria |
 | --- | --- | --- | --- |
 | **IP-1 Foundation** | T-001, T-002, T-003, T-004, T-005, T-050 | Plan approved | Env locked; unit suite green on laptop and CSF; `format_probe.json` passes every criterion |
-| **IP-2 S1 Ingest** | T-010–T-015 (+ T-004b if D1 = v3) | IP-1; **D1 recorded** before T-014 | 8 subjects ingested; `s1_report.json` PASS ×8 |
+| **IP-2 S1 Ingest** | T-010–T-015 (+ T-004b if D1 = v3) | IP-1; **D1 recorded** before T-014 | 8 subjects ingested; `s1_report.json` PASS ×8 on scratch (**complete 2026-12-10**; authority `t014_production_git_commit` in registry) |
 | **IP-3 S2 Preprocess** | T-020–T-024 | IP-2 | Leakage test green; `s2_report.json` PASS ×8 |
 | **IP-4 S3 Targets** | T-030–T-036 | D7 recorded; T-031 complete; IP-2 trial tables (S3 needs no S2) | 4 heads complete; head-shape tests green; exception list matches D4 |
 | **IP-5 S4 Splits + HG-1 packet** | T-040–T-044, T-051 | IP-3, IP-4; D4 and D5 recorded | Setting A splits; checklist exit 0; HG-1 packet delivered → study **M1** can be signed |
@@ -955,3 +967,11 @@ On investigator approval of this plan and recording of **D1** (beta version) and
 `implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-implementation-plan.md`
 
 Start at milestone **IP-1**. D4, D5, D6 and D8 may be recorded during IP-1–IP-4 but are required before HG-1.
+
+---
+
+## Reconciliation Change Log
+
+| Version | Date | Change | Classification | Source |
+| --- | --- | --- | --- | --- |
+| v1.1 | 2026-12-10 | §5.1 run-record scratch authority + optional repo copy; T-012 session-batch read + NIfTI-native parity path; T-014 multicore_small submit policy, `--overwrite`, remediation chain; T-015 D-T014-pilot cross-ref; R1 voxel band wording + subj06 note; IP-2 milestone provenance pointer | Alignment, Clarification, Evolution | [PIR 2026-12-10 T-014 S1 ingest](../post_implementation_reviews/2026-12-10-perception-imagery-latent-ablation-s1-s4-ip2-t014-s1-ingest-review.md) §8 |

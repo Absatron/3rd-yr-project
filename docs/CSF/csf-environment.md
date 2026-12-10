@@ -154,6 +154,19 @@ Smoke-tested 2026-10-21: `scripts/csf/slurm_smoke.sbatch` job `23495544` (serial
 | **Transient failures** | `AWS_IO_SOCKET_TIMEOUT` near end of sync → job **FAILED** with partial scratch; **re-sbatch same SUBJ** (sync resumes). Script retries up to 3 passes with adaptive AWS retries. |
 | **Queue diagnosis** | `scontrol show job JOBID` → `Reason=` and `StartTime=` (estimated). `Reason=Priority` on `multicore` ≠ script failure |
 
+### S1 production ingest (`s1_ingest.sbatch`, T-014)
+
+| Topic | Detail |
+|-------|--------|
+| **Prerequisite** | **D1** v3 betas on scratch (T-004b); **`sync_m1_roi_*`** for all 8 subjects (`nsdgeneral.nii.gz` — **not** in perception beta sync). ROI preflight in `s1_run.py` fails fast with sync pointers if missing |
+| **Script** | `~/comp30030-mirage-ablation/scripts/csf/s1_ingest.sbatch` (`#SBATCH -a 1-8%4`, 1-day walltime). File header may still show `#SBATCH -p serial`; **production submit overrides partition** |
+| **Partition (T-014 executed)** | **`multicore_small -n 4 --mem=16G`** — serial OOM on full-session pilot (**26206673**). Contrasts with **M1 sync** jobs above, which stay on **`serial`** (I/O-bound, lower RAM). Do not submit full-session S1 on serial without scoped `--sessions` |
+| **Submit** | `sbatch -p multicore_small -n 4 --mem=16G -D ~/scratch/comp30030-mirage-ablation --export=ALL,BETA_VERSION=betas_fithrf_GLMdenoise_RR --array=1-8%4 ~/comp30030-mirage-ablation/scripts/csf/s1_ingest.sbatch` (pilot: `--array=1`) |
+| **CLI** | Production jobscript passes **`--overwrite`** for investigator-approved reruns after pilot/remediation |
+| **Outputs** | `$SCRATCH/data/processed/betas/subjNN/{perception.h5,imagery.h5,...}`; run records `$SCRATCH/runs/YYYYMMDD-s1-shared-subjNN/s1_report.json` |
+| **Remediation** | Expect partial arrays + resubmits (ROI gaps, `git pull` lag) — see `runs/registry.yaml` → `s1_ingest_production_array`, `s1_ingest_production_array_2_8`, `subj04_resubmit` |
+| **Authority** | Production ingest git SHA **`0127fdf`** (`runs/registry.yaml` → `provenance.t014_production_git_commit`) |
+
 ### S2 production preprocess (`s2_preprocess.sbatch`, T-024)
 
 | Topic | Detail |

@@ -547,7 +547,8 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 | Initial gate | `docs/quality_gates/2026-12-10-t014-m1-roi-track-b-ingest-implementation-quality-gate.md` — **FAIL** (T-013 synthetic e2e after parity fixes) |
 | Unblock | **`25f8aa5`** / **`e4a3648`** — `test_ingest_cli_s1.py` `s1_layout` NSD axis pairing |
 | Re-run | [T-014 IQG re-run](3ff7ac7a-c040-4af5-a648-44acd1e96d5f) **PASS** — `docs/quality_gates/2026-12-10-t014-m1-roi-track-b-ingest-implementation-quality-gate-rerun.md` (`fa559fe..e4a3648`, laptop **9/9** ingest unit tests) |
-| PIR | Unblocked for IP-2 T-014 slice (step 5) |
+| PIR | [PIR IP-2 T-014 S1 slice](bfc3bfc0-c417-4741-a377-2b1744fd0a26) — **acceptable to proceed**; review `post_implementation_reviews/2026-12-10-perception-imagery-latent-ablation-s1-s4-ip2-t014-s1-ingest-review.md` |
+| Doc reconciliation | [IP-2 T-014 PIR doc reconciliation](11037929-c08d-4632-8b1f-df556dfbdc8a) — plan **v1.1**, CSF S1 partition, registry provenance |
 
 ---
 
