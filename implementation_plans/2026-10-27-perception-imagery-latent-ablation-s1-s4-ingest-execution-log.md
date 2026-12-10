@@ -451,3 +451,14 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 | Tests | Laptop `pytest tests/unit/test_betas_reader.py` — **5 passed** (incl. voxel-major chunk fixture) |
 | CSF preflight | Delete `data/processed/betas/subj01/*.tmp` (+ stale `_smoke/subj01/*.tmp` if present); `git pull` |
 | Pilot rerun | Job **26266949** (`26266949_1`, git **10c7517**, submitted 2026-12-10); log `runs/slurm-logs/s1-26266949_1.out` |
+
+**Task verification (2026-12-10):**
+
+| Task | Verdict | Evidence |
+|------|---------|----------|
+| T-012 betas reader | **PASS** | Session-batch `_masked_beta_matrix`; 5/5 unit tests |
+| T-013 S1 writer hooks | **PASS** | `_count_dataset_nans`; stderr session lines |
+| T-014 pilot submit | **PASS** (submitted) | Slurm **26266949**; scratch `subj01` tmp cleanup |
+
+**baseline_sha:** `10c7517` (fix) · living docs `71c1d3a`  
+**files_touched:** `mirage_ablation/ingest/betas.py`, `mirage_ablation/ingest/s1_run.py`, `tests/unit/test_betas_reader.py`, `docs/analysis/2026-12-10-t014-s1-per-trial-hdf5-performance-investigation.md`, `runs/registry.yaml`, `runs/execution_log.md`
