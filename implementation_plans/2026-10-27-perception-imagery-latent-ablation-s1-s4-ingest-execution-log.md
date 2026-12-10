@@ -540,6 +540,15 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 | 07 | 26268187_7 | `0:0` | true |
 | 08 | 26268187_8 | `0:0` | true |
 
+## 2026-12-10 — IP-2 IQG re-run (T-014 + M1 ROI slice)
+
+| Item | Detail |
+|------|--------|
+| Initial gate | `docs/quality_gates/2026-12-10-t014-m1-roi-track-b-ingest-implementation-quality-gate.md` — **FAIL** (T-013 synthetic e2e after parity fixes) |
+| Unblock | **`25f8aa5`** / **`e4a3648`** — `test_ingest_cli_s1.py` `s1_layout` NSD axis pairing |
+| Re-run | [T-014 IQG re-run](3ff7ac7a-c040-4af5-a648-44acd1e96d5f) **PASS** — `docs/quality_gates/2026-12-10-t014-m1-roi-track-b-ingest-implementation-quality-gate-rerun.md` (`fa559fe..e4a3648`, laptop **9/9** ingest unit tests) |
+| PIR | Unblocked for IP-2 T-014 slice (step 5) |
+
 ---
 
 ## 2026-12-10 — Tracked task **T-031-M1** (M1 HF weights → gate S3)
