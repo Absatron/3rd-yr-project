@@ -1,0 +1,83 @@
+{
+  "manifest_sha256": "4c6f3f8ea8db94aaa636248117a7ca41545e9be46bb3bc5acd4e1c790a69cfa8",
+  "audit_sha256": "890c94bfb3f7cdb4e7a603594365e8b65db459d54325ec6ee2c59a14223b1fc8",
+  "setting": "A",
+  "beta_version": "betas_fithrf_GLMdenoise_RR",
+  "git_commit": "fef1554a8f98c4245a8770556469ea418acadd09",
+  "per_subject_counts": {
+    "1": {
+      "train_or_tune_rows": 27000,
+      "shared1000": 3000
+    },
+    "2": {
+      "train_or_tune_rows": 27000,
+      "shared1000": 3000
+    },
+    "3": {
+      "train_or_tune_rows": 21629,
+      "shared1000": 2371
+    },
+    "4": {
+      "train_or_tune_rows": 20312,
+      "shared1000": 2188
+    },
+    "5": {
+      "train_or_tune_rows": 27000,
+      "shared1000": 3000
+    },
+    "6": {
+      "train_or_tune_rows": 21629,
+      "shared1000": 2371
+    },
+    "7": {
+      "train_or_tune_rows": 27000,
+      "shared1000": 3000
+    },
+    "8": {
+      "train_or_tune_rows": 20312,
+      "shared1000": 2188
+    }
+  },
+  "exclusion_counts": {
+    "shared1000": 21118,
+    "no_target": 0
+  },
+  "train_rows": 191882,
+  "test_index_rows": 72,
+  "tune_imagery_rows": 72,
+  "mirage_parity": {
+    "1": {
+      "train_row_count": 27000,
+      "mirage_train_row_count": 27000,
+      "count_match": true,
+      "nsd_set_match": true,
+      "extra_nsd": [],
+      "missing_nsd": []
+    },
+    "2": {
+      "train_row_count": 27000,
+      "mirage_train_row_count": 27000,
+      "count_match": true,
+      "nsd_set_match": true,
+      "extra_nsd": [],
+      "missing_nsd": []
+    },
+    "5": {
+      "train_row_count": 27000,
+      "mirage_train_row_count": 27000,
+      "count_match": true,
+      "nsd_set_match": true,
+      "extra_nsd": [],
+      "missing_nsd": []
+    },
+    "7": {
+      "train_row_count": 27000,
+      "mirage_train_row_count": 27000,
+      "count_match": true,
+      "nsd_set_match": true,
+      "extra_nsd": [],
+      "missing_nsd": []
+    },
+    "all_subjects_match": true
+  }
+}

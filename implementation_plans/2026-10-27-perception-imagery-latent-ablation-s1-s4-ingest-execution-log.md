@@ -779,3 +779,57 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 **Commits:** **`876d9d9`** embedders float32 L2 norm; **`0784c15`** `s3_targets.sbatch` git sync; **`13984e3`** provenance UTF-8; **`ebecb34`** S3 resume finalize.
 
 **IP-4 slice verdict:** **COMPLETE** — IQG **PASS** + PIR (**`baseline_sha` `500d7f2`**, **`checkpoint_commit` `ebecb34`**).
+
+---
+
+## Slice boundary — IP-5 S4 splits + HG-1 (2026-12-10)
+
+| Field | Value |
+|-------|--------|
+| `baseline_sha` | `d30adb2` |
+| `checkpoint_commit` | `fef1554` |
+| `end_sha` | `fef1554` |
+| `files_touched` | `mirage_ablation/splits/*`, `scripts/preflight.py`, `scripts/csf/s4_splits.sbatch`, `tests/unit/test_splits.py`, `tests/unit/test_leakage_checklist.py`, `runs/20261210-s4-production/*`, `runs/registry.yaml` |
+
+### T-040 — Split index builder
+- **Status:** PASS
+- **Verification:** CSF Setting A `train_indices` 191882 rows; MIRAGE parity in `split_meta.json`; scratch path `splits/4c6f3f8ea8db/setting_a/`
+
+### T-041 — S4 CLI
+- **Status:** PASS
+- **Verification:** Setting A exit 0; Setting B exit 2 (B11); upstream `beta_version` gate; mixed `git_commit` attrs → WARNING only
+
+### T-042 — `test_splits.py`
+- **Status:** PASS — laptop **13/13**; CSF unit suite **67 passed**, 1 skipped (job **26285151**)
+
+### T-043 — Leakage checklist
+- **Status:** PASS — production **10 PASS**, **L3/L7 DEFERRED**, **0 FAIL**, exit 0
+
+### T-044 — S4 production sbatch
+- **Status:** PASS — Slurm **26285151** **COMPLETED** `0:0` (~4m33s); prior fails **26284427**, **26284481**, **26284603**, **26284751**
+
+### T-051 — Registry / logs
+- **Status:** PASS — `runs/registry.yaml`, `runs/execution_log.md`, study execution log B12; HG-1 packet below
+
+### HG-1 review packet (plan §10)
+
+| Artifact | Location |
+|----------|----------|
+| `leakage_checklist.json` | `runs/20261210-s4-production/leakage_checklist.json` (+ scratch `runs/20261210-hg1-leakage-setting_a/`) |
+| pytest JUnit XML | `runs/20261210-s4-production/pytest.xml` |
+| `split_meta.json` | `runs/20261210-s4-production/split_meta.json` (+ scratch `.../splits/4c6f3f8ea8db/setting_a/`) |
+| `s1_report.json` ×8 | `~/scratch/.../runs/20261210-s1-shared-subjNN/` (on CSF) |
+| `s2_report.json` ×8 | `~/scratch/.../runs/20261210-s2-setting_a-subjNN/` |
+| `targets_meta.json` | `~/scratch/.../data/processed/targets/targets_meta.json` |
+| Decisions D1–D8 | `runs/registry.yaml` → `implementation_decisions` |
+
+### Deviations (IP-5)
+
+| # | What | Reason |
+|---|------|--------|
+| 1 | Upstream `git_commit` mismatch → WARNING not FAIL | S1/S2/S3 produced under different SHAs; D1 `beta_version` consistent |
+| 2 | CSF `s0_populate_manifests --weights-manifest` during T-044 remediation | L9 caption sha vs stale manifest entry (`.metadata` false match) |
+
+### Summary (IP-5)
+
+- **Recommendation:** **IMPLEMENTATION COMPLETE** — recommend **`implementation-quality-gate`** on slice `d30adb2..fef1554`; HG-1 investigator sign-off pending (do not start S5+ / Track B training).

@@ -43,7 +43,7 @@ Kickoff (2026-09-10) created docs and registry. **2026-10-03–05:** CSF home/sc
 | ~~B9~~ | ~~Slurm smoke not recorded~~ | — | **Resolved 2026-10-21** — job `23495544` |
 | ~~B10~~ | ~~M0 scratch sync in progress~~ | — | **Resolved 2026-10-21** — log `2026-10-21T16:15:38+01:00`; ~12G `data/raw` |
 | **B11** | CLIP semantic audit **not re-run** | Setting B / S0.2 | Weights on scratch (**T-031-M1** Hub CLIP); `clip_audit_status` still `pending_weights` until S0.2 audit re-executed — not an HF download blocker |
-| **B12** | ~~S1–S4 ingest CLIs not implemented~~ | — | **Resolved (code)** 2026-10-28 IP-2 — S1 CLI + tests on laptop |
+| ~~**B12**~~ | ~~S1–S4 ingest CLIs not implemented~~ | — | **Resolved 2026-12-10** IP-5 — S4 splits + leakage checklist; CSF **26285151** @ **`fef1554`**; `tracks.B.package_status: s1_s4_implemented` |
 | ~~**B13**~~ | ~~T-011 imagery beta row mapper~~ | — | **Resolved 2026-12-09** — `e635c8a`; T-015 **26202382** PASS (8/8 behav after sync **26201734**) |
 | ~~**B14**~~ | ~~T-014 production S1 ingest~~ | — | **Resolved 2026-12-10** — 8/8 `s1_report` PASS; IQG + PIR + doc reconciliation on `origin/main` |
 

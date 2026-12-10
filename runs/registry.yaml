@@ -8,7 +8,8 @@ study:
   execution_plan: docs/workflow_stages/execution_plans/2026-09-10-perception-imagery-latent-ablation-execution-plan.md
   plan_approved_at: "2026-09-10"
   s1_s4_implementation_plan: implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-implementation-plan.md
-  s1_s4_implementation_plan_status: ip4_s3_targets_complete
+  s1_s4_implementation_plan_status: ip5_s4_hg1_packet_ready
+  ip5_git_commits: [28e9ddf, abf5c9c, 9f5905f, ea989b6, fef1554]
   ip3_end_sha: b9e2c7c
   ip3_git_commits: [2bc1ad6, b9e2c7c]
   ip4_git_commits: [500d7f2, 876d9d9, 81054f6, 0784c15, 13984e3, f1b85c2, 3f82ef2, ebecb34]
@@ -65,6 +66,18 @@ study:
       "2_retrieval_hidden": {state: OUT_OF_MEMORY, exit_code: "0:125", elapsed: "00:03:18", maxrss_kb: 82995268}
       "3_vdvae": {state: COMPLETED, exit_code: "0:0", elapsed: "00:53:11"}
     note: "Task 2 OOM on resume (embedder+d determinism despite encode complete); closed by 26281895 @ ebecb34"
+  ip5_s4_splits_production:
+    job_id: 26285151
+    state: COMPLETED
+    exit_code: "0:0"
+    elapsed: "00:04:33"
+    submitted_at: "2026-12-10"
+    git_commit: fef1554
+    prior_failed_job_ids: [26284427, 26284481, 26284603, 26284751]
+    setting_b_exit: 2
+    scratch_splits: "~/scratch/comp30030-mirage-ablation/data/processed/splits/4c6f3f8ea8db/setting_a/"
+    leakage_checklist: "~/scratch/comp30030-mirage-ablation/runs/20261210-hg1-leakage-setting_a/leakage_checklist.json"
+    hg1_packet_repo: runs/20261210-s4-production/
   ip4_s3_targets_retrieval_finalize:
     job_id: 26281895
     array_task: 2
@@ -377,6 +390,10 @@ study:
     D1_action: resync_all_subjects
     D3_storage: hdf5_per_subject_plus_parquet_index
     D4_s3_targets: audited_imagery_exceptions
+    D5_leakage_checklist_hg1:
+      approved_at: "2026-12-10"
+      approved_by: investigator
+      note: "S4 boundary: exit 0 with L3 (Setting B/B11) and L7 (S0.3 catalogues) DEFERRED only; 10 PASS 0 FAIL on production job 26285151"
     D_T015_smoke_superseded_by_t014_pilot:
       approved_at: "2026-12-09"
       approved_by: investigator
@@ -465,6 +482,14 @@ pipeline_order:
     post_implementation_review: post_implementation_reviews/2026-12-10-perception-imagery-latent-ablation-s1-s4-ip4-s3-targets-review.md
     notes: "T-036 arrays 26278489 (3/4) + 26281895 retrieval_hidden finalize; T-034 real-data PASS (4 heads, N=69566, 6 D4 exceptions); s3_targets.sbatch $SCRATCH/tmp manifest backup+restore (IQG 4b High closed post-PIR reconciliation)"
     tasks: [T-030, T-031, T-032, T-033, T-034, T-035, T-036]
+  - id: IP-5_S4_splits
+    status: complete
+    depends_on: [IP-4_S3_targets, IP-3_S2_preprocess]
+    baseline_sha: d30adb2
+    checkpoint_commit: fef1554
+    completed_at: "2026-12-10"
+    tasks: [T-040, T-041, T-042, T-043, T-044, T-051]
+    notes: "Setting A splits 4c6f3f8ea8db/setting_a; train_rows=191882; test/tune 72 each; leakage 10 PASS + L3/L7 DEFERRED; Slurm 26285151"
 
 provenance:
   git_commit: 0d6f984
@@ -597,7 +622,7 @@ tracks:
     status: not_started
     authoritative_for: [S8_decoder_metrics, S10_reconstruction, S11_statistics]
     artifact_root: artifacts/
-    package_status: ip3_s2_t024_production_pass  # S2 8/8 s2_report pass 2026-12-10 (manual CLI; sbatch 26271590 failed git pull)
+    package_status: s1_s4_implemented  # S4 Setting A + HG-1 packet 2026-12-10 (job 26285151 @ fef1554)
 
 milestones:
   M0_manifest_frozen:
@@ -609,7 +634,7 @@ milestones:
     cleared_at: "2026-12-10"
     t031_m1_slurm_job_id: 26272242
     s1_neuro_ingest_complete: true
-    notes: "T-014 S1 8/8 + IP-3 S2 Setting A 8/8 PASS 2026-12-10; T-031-M1 HF weights + manifest populated 2026-12-10 (job 26272242); Setting B deferred B11 pending clip_audit"
+    notes: "S1–S4 ingest complete on scratch (IP-5 S4 splits job 26285151); HG-1 packet in runs/20261210-s4-production/ — investigator sign-off pending; Setting B deferred B11"
   M2_track_a_gate_pass:
     status: blocked
     blocker: [M0_manifest_frozen, M1_data_ready, track_a_not_vendored]

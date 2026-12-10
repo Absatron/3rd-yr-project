@@ -1,0 +1,176 @@
+{
+  "items": [
+    {
+      "id": "L1",
+      "description": "Imagery trials excluded from ridge fitting and normalisation",
+      "status": "PASS",
+      "reason": "all train rows are perception trials with matching norm fit",
+      "evidence": {
+        "subj01": {
+          "n_fit": 27000,
+          "train_rows": 27000
+        },
+        "subj02": {
+          "n_fit": 27000,
+          "train_rows": 27000
+        },
+        "subj03": {
+          "n_fit": 21629,
+          "train_rows": 21629
+        },
+        "subj04": {
+          "n_fit": 20312,
+          "train_rows": 20312
+        },
+        "subj05": {
+          "n_fit": 27000,
+          "train_rows": 27000
+        },
+        "subj06": {
+          "n_fit": 21629,
+          "train_rows": 21629
+        },
+        "subj07": {
+          "n_fit": 27000,
+          "train_rows": 27000
+        },
+        "subj08": {
+          "n_fit": 20312,
+          "train_rows": 20312
+        }
+      }
+    },
+    {
+      "id": "L2",
+      "description": "shared1000 excluded (Setting A train mask)",
+      "status": "PASS",
+      "reason": "empty intersection",
+      "evidence": {
+        "overlap_count": 0
+      }
+    },
+    {
+      "id": "L3",
+      "description": "Strict holdout excluded (Setting B)",
+      "status": "DEFERRED",
+      "reason": "setting_b_unavailable:B11",
+      "evidence": {
+        "clip_audit_status": "pending_weights",
+        "setting_b_artifact_exists": false
+      }
+    },
+    {
+      "id": "L4",
+      "description": "Lambda tuning subjects {3,4,6,8} only",
+      "status": "PASS",
+      "reason": "role and eval subject sets disjoint",
+      "evidence": {
+        "test_index_subjects": [
+          1,
+          2,
+          5,
+          7
+        ],
+        "tune_imagery_subjects": [
+          3,
+          4,
+          6,
+          8
+        ]
+      }
+    },
+    {
+      "id": "L5",
+      "description": "NSD-Imagery per-run z-score within run",
+      "status": "PASS",
+      "reason": "recomputed block stats",
+      "evidence": {
+        "subj01": "per-run mean\u22480 std\u22481",
+        "subj02": "per-run mean\u22480 std\u22481",
+        "subj03": "per-run mean\u22480 std\u22481",
+        "subj04": "per-run mean\u22480 std\u22481",
+        "subj05": "per-run mean\u22480 std\u22481",
+        "subj06": "per-run mean\u22480 std\u22481",
+        "subj07": "per-run mean\u22480 std\u22481",
+        "subj08": "per-run mean\u22480 std\u22481"
+      }
+    },
+    {
+      "id": "L6",
+      "description": "PCA fit on training perception only",
+      "status": "PASS",
+      "reason": "no_pca_in_s1_s4",
+      "evidence": {
+        "pca_artifact_count": 0
+      }
+    },
+    {
+      "id": "L7",
+      "description": "Distractor pools from fixed catalogues",
+      "status": "DEFERRED",
+      "reason": "s0_3_pending",
+      "evidence": {
+        "within_type_status": "skeleton",
+        "shared1000_embeddings": false
+      }
+    },
+    {
+      "id": "L8",
+      "description": "CLIP / SC / VDVAE frozen weights",
+      "status": "PASS",
+      "reason": "model_weights_manifest sha256 spot-check",
+      "evidence": {
+        "manifest_present": true,
+        "hash_mismatches_sample": 0
+      }
+    },
+    {
+      "id": "L9",
+      "description": "Captions fixed at train time",
+      "status": "PASS",
+      "reason": "caption_sha256 matches weights manifest",
+      "evidence": {
+        "text_head_caption_sha256": "6488890e7aa9b7cf83c89a291fe77eaaa75dc493ac24bf3228cf111fdce00882",
+        "manifest_caption_sha256": "6488890e7aa9b7cf83c89a291fe77eaaa75dc493ac24bf3228cf111fdce00882"
+      }
+    },
+    {
+      "id": "L10",
+      "description": "Test manifest hash recorded before training",
+      "status": "PASS",
+      "reason": "sidecar == registry == split_meta",
+      "evidence": {
+        "sidecar": "4c6f3f8ea8db94aaa636248117a7ca41545e9be46bb3bc5acd4e1c790a69cfa8",
+        "registry": "4c6f3f8ea8db94aaa636248117a7ca41545e9be46bb3bc5acd4e1c790a69cfa8",
+        "split_meta": "4c6f3f8ea8db94aaa636248117a7ca41545e9be46bb3bc5acd4e1c790a69cfa8"
+      }
+    },
+    {
+      "id": "L11",
+      "description": "Overlap audit frozen before training",
+      "status": "PASS",
+      "reason": "sidecar == registry == split_meta",
+      "evidence": {
+        "sidecar": "890c94bfb3f7cdb4e7a603594365e8b65db459d54325ec6ee2c59a14223b1fc8",
+        "registry": "890c94bfb3f7cdb4e7a603594365e8b65db459d54325ec6ee2c59a14223b1fc8",
+        "split_meta": "890c94bfb3f7cdb4e7a603594365e8b65db459d54325ec6ee2c59a14223b1fc8"
+      }
+    },
+    {
+      "id": "L12",
+      "description": "Reproduction gate before ablation comparisons",
+      "status": "PASS",
+      "reason": "no downstream metric artefacts; HG-2 not PASS",
+      "evidence": {
+        "metric_dirs_nonempty": [],
+        "HG-2_status": null
+      }
+    }
+  ],
+  "summary": {
+    "pass": 10,
+    "fail": 0,
+    "deferred": 2,
+    "exit_code": 0
+  }
+}
