@@ -463,6 +463,6 @@ Detail: `implementation_plans/2026-10-27-…-s1-s4-ingest-execution-log.md` § A
 
 **2026-12-10 — Pilot cancelled; S1 performance investigation:** Investigator cancelled **26207001** after **~19:22** RUNNING; incomplete **`perception.h5.tmp` ~946 MB**. Routed [investigator](893131ac-a6fd-4e57-8a39-9224c2984a41) (per-trial HDF5 read path vs MIRAGE `utils.py`). Report: `docs/analysis/2026-12-10-t014-s1-per-trial-hdf5-performance-investigation.md`. **B14 / full T-014 blocked** until fix + new pilot PASS.
 
-**2026-12-10 — S1 I/O fix + pilot rerun (execute-implementation-plan):** `betas.py` session-level read + vectorized mask/÷300; `s1_run.py` chunked NaN validation + per-session stderr progress. Laptop `pytest tests/unit/test_betas_reader.py` **5 passed**. CSF: remove `data/processed/betas/subj01/*.tmp` (and `_smoke` stale `*.tmp`); `git pull`; resubmit pilot (`multicore_small -n 4 --mem=16G --array=1`). Job ID appended when submitted.
+**2026-12-10 — S1 I/O fix + pilot rerun (execute-implementation-plan):** Commit **10c7517**. `betas.py` session-level read + vectorized mask/÷300; `s1_run.py` chunked NaN validation + per-session stderr progress. Laptop `pytest tests/unit/test_betas_reader.py` **5 passed**. CSF: deleted stale `data/processed/betas/subj01/*.{tmp,tmp.npz}`; home `git pull` → **10c7517**. Pilot **26266949** (`26266949_1`, `multicore_small -n 4 --mem=16G`, `--array=1` only). Monitor: `sacct -j 26266949 --format=JobID,State,ExitCode,Elapsed,MaxRSS,End`. Log: `~/scratch/comp30030-mirage-ablation/runs/slurm-logs/s1-26266949_1.out`.
 
 ---

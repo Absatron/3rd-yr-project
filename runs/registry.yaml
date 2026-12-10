@@ -182,19 +182,22 @@ study:
         ended_at: "2026-12-09T17:29"
         failure: "python S1 CLI oom_kill on serial (~6G); slurm log confirms Killed + oom_kill event"
     s1_ingest_pilot_subj01:
-      job_id: null
+      job_id: 26266949
       array_task: 1
       subject: subj01
-      state: PENDING_SUBMIT
-      submitted_at: null
-      git_commit: null
+      state: PENDING
+      submitted_at: "2026-12-10"
+      git_commit: "10c7517"
       beta_version: betas_fithrf_GLMdenoise_RR
       partition: multicore_small
       cpus: 4
       memory_request: "16G"
       walltime: "1-0"
       submit_command: "sbatch -p multicore_small -n 4 --mem=16G -D ~/scratch/comp30030-mirage-ablation --export=ALL,BETA_VERSION=betas_fithrf_GLMdenoise_RR --array=1 scripts/csf/s1_ingest.sbatch"
+      log: "~/scratch/comp30030-mirage-ablation/runs/slurm-logs/s1-26266949_1.out"
+      monitor: "sacct -j 26266949 --format=JobID,State,ExitCode,Elapsed,MaxRSS,End"
       note: "Rerun after session-batch reader fix 2026-12-10; array 2–8 gated on pilot PASS"
+      prior_cancelled_job_id: 26207001
   implementation_decisions:
     recorded_at: "2026-10-27"
     D1_beta_version: betas_fithrf_GLMdenoise_RR
@@ -208,7 +211,7 @@ study:
   manifest_version: "1.0.0"
 
 provenance:
-  git_commit: 78104e3
+  git_commit: 10c7517
   mirage_fork_commit: null
   mirage_notebook_commit: null
   manifest_sha256: 4c6f3f8ea8db94aaa636248117a7ca41545e9be46bb3bc5acd4e1c790a69cfa8
@@ -308,7 +311,7 @@ data_access:
     slurm_state: COMPLETE
     submit_command: "sbatch --export=SUBJ=NN scripts/csf/sync_m1_perception_subj.sbatch"
     cancelled_multicore_jobs: [23816141, 23824709, 23826369]
-  notes: "M1: T-015 PASS; T-014 pilot 26207001 CANCELLED; S1 session-batch I/O fix deployed — pilot resubmit pending job ID"
+  notes: "M1: T-015 PASS; T-014 pilot 26266949 PENDING (fix 10c7517 after 26207001 CANCELLED)"
 
 tracks:
   A:

@@ -1,7 +1,7 @@
 # Execution Log: M1 Shared Ingest Foundation (S1–S4, Track B) — IP-1 Foundation
 
 **Date started:** 2026-10-28
-**Date completed:** In progress — **IP-1 CSF complete**; **T-004b PASS**; v3 probe PASS; **T-015 PASS** (26202382); **T-014 pilot** retry **26207001** (26206673 OOM)
+**Date completed:** In progress — **IP-1 CSF complete**; **T-004b PASS**; v3 probe PASS; **T-015 PASS** (26202382); **T-014 pilot** **26266949** PENDING (fix **10c7517** after **26207001** CANCELLED)
 **Implementation Plan:** `implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-implementation-plan.md`
 **Executor:** AI-assisted (execute-implementation-plan)
 **Milestone scope:** IP-1 only (T-001, T-002, T-003, T-004, T-005, T-050; T-004b scripts)
@@ -450,4 +450,4 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 | Code (T-012/T-013) | `betas.py`: one session read + vectorized mask/÷300; `s1_run.py`: chunked NaN scan; stderr per-session progress |
 | Tests | Laptop `pytest tests/unit/test_betas_reader.py` — **5 passed** (incl. voxel-major chunk fixture) |
 | CSF preflight | Delete `data/processed/betas/subj01/*.tmp` (+ stale `_smoke/subj01/*.tmp` if present); `git pull` |
-| Pilot rerun | `sbatch -p multicore_small -n 4 --mem=16G -D ~/scratch/... --export=ALL,BETA_VERSION=betas_fithrf_GLMdenoise_RR --array=1 scripts/csf/s1_ingest.sbatch` — job ID logged below |
+| Pilot rerun | Job **26266949** (`26266949_1`, git **10c7517**, submitted 2026-12-10); log `runs/slurm-logs/s1-26266949_1.out` |
