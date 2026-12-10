@@ -29,7 +29,24 @@ export HF_HUB_CACHE="${SCRATCH}/data/frozen_weights/hf_hub_cache"
 
 mkdir -p "${SCRATCH}/runs/slurm-logs"
 cd "${REPO}"
-git pull
+_manifest_stashed=0
+if [[ -n "$(git status --porcelain -- manifests/model_weights_manifest.json)" ]]; then
+  git stash push -m "s3_targets: preserve CSF weights manifest" -- manifests/model_weights_manifest.json
+  _manifest_stashed=1
+fi
+for _f in mirage_ablation/mirage_compat/embedders.py configs/environments/track_b.lock; do
+  if [[ -n "$(git status --porcelain -- "${_f}")" ]]; then
+    git checkout -- "${_f}"
+  fi
+done
+if ! git pull --ff-only; then
+  echo "WARNING: git pull --ff-only failed; continuing with checkout tree" >&2
+fi
+if [[ "${_manifest_stashed}" -eq 1 ]]; then
+  if ! git stash pop; then
+    echo "WARNING: stash pop for model_weights_manifest failed; CSF manifest may need manual restore" >&2
+  fi
+fi
 git submodule update --init third_party/MIRAGE third_party/StableCascade
 bash "${REPO}/scripts/csf/setup_s3_submodules.sh"
 
