@@ -87,10 +87,14 @@ def s1_layout(repo_layout, synthetic_nsdgeneral_nii, synthetic_volume, release_i
 
     sess_dir = nsd / "betas" / "subj01" / "func1pt8mm" / "betas_fithrf"
     sess_dir.mkdir(parents=True)
-    with h5py.File(sess_dir / "betas_session01.hdf5", "w") as f:
-        f.create_dataset("betas", data=np.tile(vol[np.newaxis, ...], (10, 1, 1, 1)))
-    nii_stack = np.tile(synthetic_volume[..., np.newaxis], (1, 1, 1, 10))
+    trials = 10
+    nii_native = vol
+    nii_stack = np.tile(nii_native[..., np.newaxis], (1, 1, 1, trials))
     nib.save(nib.Nifti1Image(nii_stack, np.eye(4)), sess_dir / "betas_session01.nii.gz")
+    h5_spatial = np.transpose(nii_native, (2, 1, 0))
+    h5_stack = np.tile(h5_spatial[np.newaxis, ...], (trials, 1, 1, 1))
+    with h5py.File(sess_dir / "betas_session01.hdf5", "w") as f:
+        f.create_dataset("betas", data=h5_stack)
 
     return root
 
