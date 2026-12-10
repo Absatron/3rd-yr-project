@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import hashlib
+import locale
 from datetime import date
+from pathlib import Path
 
 import pytest
 import yaml
@@ -11,7 +13,9 @@ import yaml
 from mirage_ablation.provenance import (
     ManifestHashError,
     RunRecord,
+    _load_registry,
     make_run_id,
+    new_run_record,
     verify_manifest_hashes,
     write_run_record,
 )
@@ -56,6 +60,23 @@ def test_verify_manifest_registry_mismatch(repo_layout):
     )
     with pytest.raises(ManifestHashError):
         verify_manifest_hashes(manifest_names=("stimulus_overlap_audit.json",))
+
+
+def test_load_registry_utf8_under_ascii_locale(repo_layout, monkeypatch):
+    """CSF Slurm nodes often use ASCII locale; registry comments use UTF-8."""
+    reg_path = repo_layout / "runs" / "registry.yaml"
+    reg_path.write_text(
+        "# Experiment registry — option 3\nprovenance:\n  manifest_sha256: null\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(
+        "mirage_ablation.provenance.repo_root", lambda: Path(repo_layout)
+    )
+    monkeypatch.setattr(locale, "getpreferredencoding", lambda *a, **k: "ascii")
+    loaded = _load_registry()
+    assert loaded.get("provenance") is not None
+    rec = new_run_record(run_id="utf8-run", stage_id="S3", manifest_hashes={})
+    assert rec.run_id == "utf8-run"
 
 
 def test_run_record_roundtrip(repo_layout, monkeypatch):

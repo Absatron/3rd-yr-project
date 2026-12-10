@@ -85,7 +85,7 @@ def _load_registry() -> dict[str, Any]:
     reg_path = repo_root() / "runs" / "registry.yaml"
     if not reg_path.is_file():
         return {}
-    return yaml.safe_load(reg_path.read_text()) or {}
+    return yaml.safe_load(reg_path.read_text(encoding="utf-8")) or {}
 
 
 def _sidecar_hash(json_name: str) -> tuple[Path, str]:
@@ -97,7 +97,7 @@ def _sidecar_hash(json_name: str) -> tuple[Path, str]:
         raise ManifestHashError(
             f"missing hash sidecar for {json_name} (run s0_verify_manifests.py --write-hashes)"
         )
-    expected = sidecar.read_text().split()[0]
+    expected = sidecar.read_text(encoding="utf-8").split()[0]
     actual = hashlib.sha256(json_path.read_bytes()).hexdigest()
     if expected != actual:
         raise ManifestHashError(f"hash mismatch for {json_name}")
@@ -224,4 +224,4 @@ def new_run_record(
 
 def read_run_record(run_id: str) -> RunRecord:
     path = runs_dir() / run_id / "run.json"
-    return RunRecord.model_validate_json(path.read_text())
+    return RunRecord.model_validate_json(path.read_text(encoding="utf-8"))
