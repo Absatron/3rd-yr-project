@@ -2,9 +2,9 @@
 
 **Date:** 2026-10-27
 **Last updated:** 2026-12-10
-**Document version:** v1.1
+**Document version:** v1.2
 **Author:** AI-assisted (implementation-plan subagent)
-**Status:** Investigator decisions **D1, D3, D4** recorded 2026-10-27 (see `runs/registry.yaml` → `implementation_decisions`). Remaining defaults D2, D5–D8 per §4. **IP-2 T-014 production S1 complete** (8/8 PASS, 2026-12-10); reconciled per [PIR 2026-12-10 T-014](../post_implementation_reviews/2026-12-10-perception-imagery-latent-ablation-s1-s4-ip2-t014-s1-ingest-review.md) §8.
+**Status:** Investigator decisions **D1, D3, D4** recorded 2026-10-27 (see `runs/registry.yaml` → `implementation_decisions`). Remaining defaults D2, D5–D8 per §4. **IP-2 T-014 production S1 complete** (8/8 PASS, 2026-12-10); reconciled per [PIR 2026-12-10 T-014](../post_implementation_reviews/2026-12-10-perception-imagery-latent-ablation-s1-s4-ip2-t014-s1-ingest-review.md) §8. **T-031-M1 frozen HF weights COMPLETE** (2026-12-10, Slurm **26272242**); reconciled per [PIR 2026-12-10 T-031-M1](../post_implementation_reviews/2026-12-10-perception-imagery-latent-ablation-s1-s4-t031-m1-frozen-weights-review.md) §8.
 **Study slug:** `perception-imagery-latent-ablation`
 **Solution design (approved):** `docs/workflow_stages/model_designs/2026-09-06-perception-imagery-latent-ablation-option-3.md` (Option 3, inheriting Option 2 Track B package layout)
 **Execution plan (approved, governs S1–S4 CLIs):** `docs/workflow_stages/execution_plans/2026-09-10-perception-imagery-latent-ablation-execution-plan.md` § *Shared foundation: S1–S4*
@@ -160,7 +160,7 @@ The plan is written assuming the **recommended default** for each decision below
 | Class | Location | Git? | Notes |
 | --- | --- | --- | --- |
 | Code, tests, jobscripts, env locks | `~/comp30030-mirage-ablation/` (CSF home clone), mirrored from the laptop repo | Yes | `git push` from the laptop, `git pull` on CSF (AGENTS.md) |
-| Frozen manifests | `manifests/` | Yes | S1–S4 read only. The exception is `model_weights_manifest.json`, which is written by the existing S0.4 CLI in T-031. |
+| Frozen manifests | `manifests/` | Yes | S1–S4 read only. The exception is `model_weights_manifest.json`, which is written by the existing S0.4 CLI in T-031. On CSF, **hashes** come from `$SCRATCH/data/frozen_weights` via `MIRAGE_ABLATION_DATA_ROOT`; the JSON is written to the **home repo clone** `~/comp30030-mirage-ablation/manifests/` (not scratch). Do not run `--weights-manifest` without `MIRAGE_ABLATION_DATA_ROOT` pointing at scratch weights. |
 | Raw inputs (read-only) | `$SCRATCH/data/raw/…` | No (`data/` gitignored) | `SCRATCH=/net/scratch/z29707aj/comp30030-mirage-ablation` |
 | Processed outputs | `$SCRATCH/data/processed/…` | No | `MIRAGE_ABLATION_DATA_ROOT=$SCRATCH/data` in every jobscript |
 | Smoke outputs | `$SCRATCH/data/processed/_smoke/…` | No | Any `--sessions` / `--limit` run writes here only; never consumed downstream |
@@ -519,15 +519,17 @@ Conventions for every task: Python 3.11; `from __future__ import annotations`; a
 - **Design reference:** HC-02, HC-08; R6, R7, R17; prerequisites doc § Source B
 - **Description:**
   - Extend `scripts/csf/hf_selective_download.py` with named profiles. **Do not expand to full repos.**
-    - `s3_mirage`: `effnet_encoder.safetensors`, `previewer.safetensors`, `stage_c_bf16.safetensors`, `imagenet64-iter-1600000-model-ema.th` → `frozen_weights/mirage_hf/`
+    - `s3_mirage`: `effnet_encoder.safetensors`, `previewer.safetensors`, `stage_c_bf16.safetensors`, `imagenet64-iter-1600000-model-ema.th`, `mid_length_captions_73K.npy` → `frozen_weights/mirage_hf/`
     - `s3_mindeye`: `coco_images_224_float16.hdf5` → `frozen_weights/mindeyev2/`
     - `s3_clip`: `snapshot_download` of `openai/clip-vit-large-patch14` and `laion/CLIP-ViT-bigG-14-laion2B-39B-b160k` into `HF_HUB_CACHE=$SCRATCH/data/frozen_weights/hf_hub_cache`, using `allow_patterns` for config, tokenizer and safetensors files
-  - Submit via `scripts/csf/hf_selective_download.sbatch` (`-p serial`).
-  - Then run the **existing** `python scripts/s0_populate_manifests.py --weights-manifest` with root = `$SCRATCH/data/frozen_weights`, so that `manifests/model_weights_manifest.json` lists the sha256 of every S3 artefact, including `mid_length_captions_73K.npy` and `coco_images_224_float16.hdf5`. Its path layout may need a `--root` argument; if so, that is a minimal change within the existing S0.4 CLI.
+  - Submit via `scripts/csf/hf_selective_download.sbatch` (`-p serial`, `-D` scratch). See `docs/CSF/csf-environment.md` § T-031 / hf_selective_download.
+  - CPU `track_b` env must include `transformers==4.37.2` for the offline CLIP probe (T-031-M1 production pin).
+  - Then run the **existing** `python scripts/s0_populate_manifests.py --weights-manifest` with `MIRAGE_ABLATION_DATA_ROOT=$SCRATCH/data` (hashes under `data/frozen_weights/`), so that `manifests/model_weights_manifest.json` in the **home clone** lists sha256 for every S3 artefact, including `mid_length_captions_73K.npy` and `coco_images_224_float16.hdf5`.
+- **Production notes (T-031-M1, 2026-12-10):** Two-job remediation is acceptable: downloads + failed probe (**26271861**) then `HF_SKIP_DOWNLOAD=1` / `--skip-download` for probe + manifest only (**26272242**). Git-tracked laptop manifest may stay `status: empty`; CSF home holds the populated authority — do not commit populated JSON from a Mac populate run.
 - **Acceptance criteria:**
-  - [ ] Every file listed exists; `model_weights_manifest.json` `status != "empty"` and contains a sha256 for each
-  - [ ] With `HF_HUB_OFFLINE=1`, a CPU probe loads the tokenizer and configs for both CLIP repos from cache (no network)
-  - [ ] The HF token remains in home `~/.cache/huggingface`; `HF_HOME` is not redirected
+  - [x] Every file listed exists; `model_weights_manifest.json` `status != "empty"` and contains a sha256 for each (CSF home, 63 artefacts, job **26272242**)
+  - [x] With `HF_HUB_OFFLINE=1`, a CPU probe loads the tokenizer and configs for both CLIP repos from cache (no network)
+  - [x] The HF token remains in home `~/.cache/huggingface`; `HF_HOME` is not redirected
 
 #### T-032: `mirage_compat` embedders
 - **Effort:** L (high risk)
@@ -975,3 +977,4 @@ Start at milestone **IP-1**. D4, D5, D6 and D8 may be recorded during IP-1–IP-
 | Version | Date | Change | Classification | Source |
 | --- | --- | --- | --- | --- |
 | v1.1 | 2026-12-10 | §5.1 run-record scratch authority + optional repo copy; T-012 session-batch read + NIfTI-native parity path; T-014 multicore_small submit policy, `--overwrite`, remediation chain; T-015 D-T014-pilot cross-ref; R1 voxel band wording + subj06 note; IP-2 milestone provenance pointer | Alignment, Clarification, Evolution | [PIR 2026-12-10 T-014 S1 ingest](../post_implementation_reviews/2026-12-10-perception-imagery-latent-ablation-s1-s4-ip2-t014-s1-ingest-review.md) §8 |
+| v1.2 | 2026-12-10 | T-031 acceptance marked complete; `s3_mirage` + `mid_length_captions_73K.npy`; home vs scratch manifest authority; two-job `HF_SKIP_DOWNLOAD` ops; `transformers` CPU probe pin | Alignment, Clarification, Evolution | [PIR 2026-12-10 T-031-M1](../post_implementation_reviews/2026-12-10-perception-imagery-latent-ablation-s1-s4-t031-m1-frozen-weights-review.md) §8 |

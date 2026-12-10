@@ -182,4 +182,19 @@ Smoke-tested 2026-10-21: `scripts/csf/slurm_smoke.sbatch` job `23495544` (serial
 | **CLI flags** | Jobscript passes `--overwrite` (since IP-3 commit `2bc1ad6`); idempotency requires all four artifacts before skip (`b9e2c7c`) |
 | **Known failure** | Array **26271590** failed when `git pull --ff-only` broke on divergent home after **scp** deploy — reset home per § Home clone vs scratch before retry |
 
+### T-031 / hf_selective_download (frozen HF weights, M1)
+
+| Topic | Detail |
+|-------|--------|
+| **Prerequisite** | T-001 `track_b` conda env on scratch; HF token in `~/.cache/huggingface` on CSF home (**do not** set `HF_HOME` — only `HF_HUB_CACHE` on scratch) |
+| **Script** | `~/comp30030-mirage-ablation/scripts/csf/hf_selective_download.sbatch` (`#SBATCH -p serial`, 12 h walltime) |
+| **Scratch roots** | `MIRAGE_ABLATION_DATA_ROOT=$SCRATCH/data`, `HF_HUB_CACHE=$SCRATCH/data/frozen_weights/hf_hub_cache` (set by jobscript) |
+| **Weight blobs** | `$SCRATCH/data/frozen_weights/mirage_hf/`, `mindeyev2/`, Hub cache under `hf_hub_cache/` |
+| **Manifest JSON (authority)** | Written to **home clone** `~/comp30030-mirage-ablation/manifests/model_weights_manifest.json` by `s0_populate_manifests.py --weights-manifest` at job end; sha256 inputs come from scratch `data/frozen_weights/` via `MIRAGE_ABLATION_DATA_ROOT` |
+| **Populate policy** | Run `--weights-manifest` only on CSF with `MIRAGE_ABLATION_DATA_ROOT=$SCRATCH/data` exported — never from laptop/Mac paths without that env (avoids overwriting populated CSF home with `empty`) |
+| **Submit (full)** | `sbatch -D ~/scratch/comp30030-mirage-ablation ~/comp30030-mirage-ablation/scripts/csf/hf_selective_download.sbatch` |
+| **Retry (probe + manifest only)** | After downloads succeeded: `HF_SKIP_DOWNLOAD=1 sbatch -D ~/scratch/comp30030-mirage-ablation ~/comp30030-mirage-ablation/scripts/csf/hf_selective_download.sbatch` (job **26271861** → **26272242** pattern) |
+| **Log** | `$SCRATCH/runs/slurm-logs/hf-<JOBID>.out` |
+| **Registry** | `runs/registry.yaml` → `jobs.hf_selective_t031_m1` (`weights_manifest`, `frozen_weights_root`, job **26272242**) |
+
 **Later stages** still use **`multicore`**, **high-memory**, or **GPU** partitions for ingest, ridge, and diffusion (see execution plan § CSF3).

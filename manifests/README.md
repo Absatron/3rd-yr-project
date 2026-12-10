@@ -45,7 +45,8 @@ python scripts/compare_mirage_training_split.py --write-audit
 # S0.3 — distractor catalogues
 python scripts/s0_populate_manifests.py --freeze-catalogues
 
-# S0.4 — model weights manifest
+# S0.4 — model weights manifest (CSF production only — see below)
+# On CSF: export MIRAGE_ABLATION_DATA_ROOT=~/scratch/comp30030-mirage-ablation/data first
 python scripts/s0_populate_manifests.py --weights-manifest
 
 # S0.5 — hash and verify
@@ -54,6 +55,13 @@ python scripts/preflight.py
 ```
 
 **Prerequisites:** NSD session manifests and NSD-Imagery stimulus documentation on disk; CLIP ViT-L/14 weights for semantic-neighbour audit; LLaVA caption files for conceptual lemma holdout.
+
+### `model_weights_manifest.json` on CSF (T-031-M1)
+
+- **Weight files** live on scratch: `$SCRATCH/data/frozen_weights/`.
+- **Populated manifest** (63 artefacts, post–**26272242**) is authoritative at **`~/comp30030-mirage-ablation/manifests/model_weights_manifest.json`** on the CSF **home** repo clone — hashes are computed from scratch paths when `MIRAGE_ABLATION_DATA_ROOT` points at `$SCRATCH/data`.
+- **Git-tracked copy** in this laptop repo may remain `status: empty` with a local `data/frozen_weights` root; that is expected until you intentionally sync CSF output.
+- **Do not** run `--weights-manifest` without `MIRAGE_ABLATION_DATA_ROOT` set to scratch weights on CSF (running on a Mac without that env can overwrite the CSF home manifest with empty entries after `git pull`).
 
 ---
 

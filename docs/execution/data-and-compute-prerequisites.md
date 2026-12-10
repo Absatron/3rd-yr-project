@@ -2,7 +2,7 @@
 
 **Study:** Perception-to-Imagery Latent-Target Ablation (Option 3 — Dual-Track Hybrid)  
 **Date:** 2026-09-10  
-**Status:** CSF bootstrap complete; HG-0 signed (2026-10-22); M0 on scratch (~12G). **M1 complete (2026-12-10):** v3 betas 8/8; **T-014** S1 8/8; **IP-3** S2 Setting A 8/8; **T-031-M1** selective HF weights + `model_weights_manifest` on scratch (job **26272242**). Legacy v2 trees on scratch until deletion approved. **IP-4 S3:** unblocked for weights; **T-030** MIRAGE submodules still required before GPU embedders.
+**Status:** CSF bootstrap complete; HG-0 signed (2026-10-22); M0 on scratch (~12G). **M1 complete (2026-12-10):** v3 betas 8/8; **T-014** S1 8/8; **IP-3** S2 Setting A 8/8; **T-031-M1** selective HF weights on **scratch** + populated `model_weights_manifest.json` on **CSF home clone** (job **26272242**). Legacy v2 trees on scratch until deletion approved. **IP-4 S3:** unblocked for weights; **T-030** MIRAGE submodules still required before GPU embedders.
 **Execution plan:** `docs/workflow_stages/execution_plans/2026-09-10-perception-imagery-latent-ablation-execution-plan.md`
 
 This document clarifies what must be downloaded, from where, and what compute is required **before** GPU training or large Hugging Face syncs. It addresses the common confusion between the MIRAGE README's ~300 GB Hugging Face bundle and the actual NSD/NSD-Imagery neuroimaging requirements for this study.
@@ -186,7 +186,7 @@ Inspect repo file trees on Hugging Face before syncing; pin exact filenames in `
 
 **ROI masks (`nsdgeneral.nii.gz`) on CSF:** **Required before T-014** for **all 8 subjects** (S1 fails without `data/raw/nsd/ppdata/subjNN/func1pt8mm/roi/nsdgeneral.nii.gz`). Use `scripts/csf/sync_m1_roi_array.sbatch` (`sbatch -D ~/scratch/comp30030-mirage-ablation ~/comp30030-mirage-ablation/scripts/csf/sync_m1_roi_array.sbatch`) or per-subject `sync_m1_roi_subj.sbatch` + `sync_m1_roi.sh` (~1.7 MiB/subject). See `docs/CSF/csf-environment.md` § M1 ROI sync.
 
-**Frozen HF weights (S3 gate):** **`T-031-M1` COMPLETE** 2026-12-10 (Slurm **26272242**; selective MIRAGE/mindeye/Hub CLIP on scratch; manifest populated). **S3 production embedders (T-032/T-036)** still require **T-030** submodule pins. **B11** semantic audit may re-run now that ViT-L/14 is in `hf_hub_cache`; audit notebook status separate from weights gate. Partial job **23495715** superseded.
+**Frozen HF weights (S3 gate):** **`T-031-M1` COMPLETE** 2026-12-10 (Slurm **26272242**; selective MIRAGE/mindeye/Hub CLIP under `$SCRATCH/data/frozen_weights/`). **Manifest JSON authority:** `~/comp30030-mirage-ablation/manifests/model_weights_manifest.json` (hashes computed from scratch via `MIRAGE_ABLATION_DATA_ROOT=$SCRATCH/data` — **not** a scratch `manifests/` copy). **Never** run `s0_populate_manifests.py --weights-manifest` on laptop or CSF without `MIRAGE_ABLATION_DATA_ROOT` pointing at scratch weights (git-tracked laptop JSON may stay `empty`). **S3 production embedders (T-032/T-036)** still require **T-030** submodule pins. **B11** semantic audit may re-run now that ViT-L/14 is in `hf_hub_cache`. Partial jobs **23495715**, **26271861** superseded by **26272242**.
 
 **Blocks:** HG-1 (leakage checklist) → unblocks S5 ridge training and Track A.
 

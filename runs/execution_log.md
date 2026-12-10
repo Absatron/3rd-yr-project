@@ -510,6 +510,8 @@ Detail: `implementation_plans/2026-10-27-…-s1-s4-ingest-execution-log.md` § A
 
 **2026-12-10 — CSF `model_weights_manifest.json` restored:** `s0_populate_manifests.py --weights-manifest` with `MIRAGE_ABLATION_DATA_ROOT` on scratch → **populated, 63 files** (~2 min); `root` on scratch `data/frozen_weights` (replaces earlier laptop-empty stomp).
 
+**2026-12-10 — T-031-M1 PIR + documentation reconciliation:** Review `post_implementation_reviews/2026-12-10-perception-imagery-latent-ablation-s1-s4-t031-m1-frozen-weights-review.md`; reconciliation summary `docs/documentation_reconciliations/2026-12-10-perception-imagery-latent-ablation-s1-s4-t031-m1-frozen-weights-documentation-reconciliation.md` (registry manifest path, plan T-031 checkboxes, CSF runbook, execution-log slice merge).
+
 **2026-12-10 — IP-2 T-014 PIR + doc reconciliation:** [PIR IP-2 T-014 S1 slice](bfc3bfc0-c417-4741-a377-2b1744fd0a26) acceptable to proceed; [IP-2 T-014 PIR doc reconciliation](11037929-c08d-4632-8b1f-df556dfbdc8a) — implementation plan v1.1, CSF S1 partition, registry `t014_production_git_commit`.
 
 **2026-12-10 — IP-2 T-014 IQG re-run:** [T-014 IQG re-run](3ff7ac7a-c040-4af5-a648-44acd1e96d5f) **PASS** after `25f8aa5`/`e4a3648`; reports under `docs/quality_gates/2026-12-10-t014-m1-roi-track-b-ingest-implementation-quality-gate*.md`.

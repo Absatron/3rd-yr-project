@@ -283,7 +283,11 @@ study:
       partition: serial
       profiles: [s3_mirage, s3_mindeye, s3_clip]
       hf_skip_download: true
-      weights_manifest: "~/scratch/comp30030-mirage-ablation/manifests/model_weights_manifest.json"
+      weights_manifest: "~/comp30030-mirage-ablation/manifests/model_weights_manifest.json"
+      weights_manifest_hashes_root: "~/scratch/comp30030-mirage-ablation/data/frozen_weights"
+      frozen_weights_root: "~/scratch/comp30030-mirage-ablation/data/frozen_weights"
+      manifest_authority: csf_home_clone
+      t031_m1_code_commits: [c2722a8, 0d6f984]
       weights_manifest_status: populated
       weights_manifest_artifact_count: 63
       log: "~/scratch/comp30030-mirage-ablation/runs/slurm-logs/hf-26272242.out"
@@ -371,7 +375,7 @@ pipeline_order:
       slurm: [scripts/csf/hf_selective_download.sbatch]
       post_sync: [scripts/s0_populate_manifests.py --weights-manifest]
     acceptance:
-      - "All artefacts on scratch; model_weights_manifest.json sha256 per file"
+      - "All weight blobs on scratch; model_weights_manifest.json (sha256 per file) on CSF home clone manifests/"
       - "HF_HUB_OFFLINE=1 probe loads both CLIP repos from cache"
       - "Registry clears mirage_hf_weights_incomplete; clip_audit weights path unblocked for B11 re-run"
     executor: execute-implementation-plan

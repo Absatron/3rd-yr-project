@@ -566,6 +566,37 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 | **Status** | **COMPLETE** — [T-031-M1 HF job failure fix](1386577d-1880-40d6-92e7-eab0ca14640f); jobs **26271861** FAILED (transformers probe) → **26272242** PASS (`HF_SKIP_DOWNLOAD=1`, **11:58**); fix **`0d6f984`**, docs **`ba958da`**; manifest **63 files** populated |
 | **IQG** | [IQG T-031-M1 HF weights slice](98eed154-eaf7-48f9-9dec-378dcc210d97) **PASS** — `fa4341f` / **`267fa6b`** (live CSF); report `docs/quality_gates/2026-12-10-t031-m1-frozen-weights-implementation-quality-gate.md` |
 | **Ops note** | If `~/comp30030-mirage-ablation/manifests/model_weights_manifest.json` shows `empty` + Mac `root`, re-run `s0_populate_manifests.py --weights-manifest` on CSF with `MIRAGE_ABLATION_DATA_ROOT=$SCRATCH/data` only (do not run on laptop without env) |
+| **PIR** | `post_implementation_reviews/2026-12-10-perception-imagery-latent-ablation-s1-s4-t031-m1-frozen-weights-review.md` — acceptable to proceed with doc reconciliation |
+| **Doc reconciliation** | `docs/documentation_reconciliations/2026-12-10-perception-imagery-latent-ablation-s1-s4-t031-m1-frozen-weights-documentation-reconciliation.md` |
+
+---
+
+## Slice boundary — T-031-M1 (HF frozen weights)
+
+| Field | Value |
+|-------|--------|
+| `baseline_sha` | `c2722a8` (first T-031 code commit; profiles + sbatch) |
+| `end_sha` | `0d6f984` |
+| `checkpoint_commit` | `0d6f984` |
+| `files_touched` | `requirements-track-b.txt`, `scripts/csf/hf_selective_download.py`, `scripts/csf/hf_selective_download.sbatch`, `scripts/csf/create_track_b_env.sbatch`, `runs/registry.yaml`, `runs/execution_log.md` |
+
+### T-031-M1: Fetch frozen S3 inputs (production)
+- **Status:** **PASS**
+- **Started:** 2026-12-10
+- **Slurm (failed):** **26271861** `1:0` — downloads OK; probe `ModuleNotFoundError: transformers`
+- **Slurm (pass):** **26272242** `0:0` in 11:58; `HF_SKIP_DOWNLOAD=1`; log `~/scratch/comp30030-mirage-ablation/runs/slurm-logs/hf-26272242.out`
+- **Profiles:** `s3_mirage`, `s3_mindeye`, `s3_clip` (downloads on 26271861; retry probe+manifest only)
+- **Manifest authority:** JSON `~/comp30030-mirage-ablation/manifests/model_weights_manifest.json` (**populated**, 63 artifacts); hashes from scratch `data/frozen_weights`
+- **Verification:** offline CLIP probe both Hub repos
+- **Deviations:** retry via `--skip-download` after partial job; sbatch `pip install -r requirements-track-b.txt` when `transformers` absent (aligns with CPU pin)
+
+## 2026-12-10 — T-031-M1 completion amendment
+
+| Check | Result |
+|-------|--------|
+| Fix commit | `0d6f984` |
+| Acceptance | PASS |
+| `mirage_hf_weights_incomplete` | **cleared** |
 
 ---
 
@@ -640,3 +671,4 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 | Version | Date | Change | Classification | Source |
 |---|---|---|---|---|
 | v1.1 | 2026-12-10 | IP-3 slice boundary, T-024 narrative, deviations, summary aligned to pushed SHAs and IQG PASS | Alignment | [Post-implementation review 2026-12-10](../post_implementation_reviews/2026-12-10-perception-imagery-latent-ablation-s1-s4-ip3-s2-preprocess-review.md), §8 |
+| v1.2 | 2026-12-10 | T-031-M1 slice boundary + completion amendment merged from `docs/implementation_plans/` mirror; `baseline_sha` = `c2722a8`; manifest authority on CSF home | Alignment, Correction | [PIR 2026-12-10 T-031-M1](../post_implementation_reviews/2026-12-10-perception-imagery-latent-ablation-s1-s4-t031-m1-frozen-weights-review.md), §8 |

@@ -6,6 +6,8 @@
 **Executor:** AI-assisted (execute-implementation-plan)
 **Milestone scope:** IP-1 only (T-001, T-002, T-003, T-004, T-005, T-050; T-004b scripts)
 
+**Execution log authority (2026-12-10):** Canonical log is [`implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-execution-log.md`](../../implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-execution-log.md). The **T-031-M1** slice boundary and completion amendment are merged there (doc reconciliation); sections below remain a historical mirror.
+
 ---
 
 ## Pre-Execution Review

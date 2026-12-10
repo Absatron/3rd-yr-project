@@ -24,6 +24,8 @@ When **any** of the following change — investigator decision (D1–D8), milest
 
 **Do not** edit frozen upstream science (`hypothesis_formulation/`, `experimental_strategies/`, approved execution plan prose) to record operational choices — use registry + execution logs + implementation execution log instead.
 
+**`model_weights_manifest.json` (T-031):** On CSF, populated sha256 authority is the **home clone** file `~/comp30030-mirage-ablation/manifests/model_weights_manifest.json` (bytes hashed from scratch `data/frozen_weights` via `MIRAGE_ABLATION_DATA_ROOT`). Do not run `s0_populate_manifests.py --weights-manifest` without that env on CSF; do not commit a Mac-populated manifest over the git-tracked empty stub unless intentionally syncing from CSF.
+
 ## MIRAGE fidelity (all agents — read before changing code or data)
 
 **Success criterion:** Track A **S12 gate** (MIRAGE notebooks, Setting A, `combined`) is the authoritative check that shared setup matches Kneeland et al. That gate comes **after** S1–S4, weights, and training — so **parity must be enforced during implementation**, not only at the end.
