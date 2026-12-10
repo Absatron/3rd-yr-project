@@ -8,7 +8,7 @@ study:
   execution_plan: docs/workflow_stages/execution_plans/2026-09-10-perception-imagery-latent-ablation-execution-plan.md
   plan_approved_at: "2026-09-10"
   s1_s4_implementation_plan: implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-implementation-plan.md
-  s1_s4_implementation_plan_status: ip2_t014_pilot_subj01_in_progress
+  s1_s4_implementation_plan_status: ip2_t014_pilot_subj01_pass
   ip1_git_commit: "3a09787"
   ip1_csf_blockers: []
   ip1_format_probe:
@@ -182,21 +182,33 @@ study:
         ended_at: "2026-12-09T17:29"
         failure: "python S1 CLI oom_kill on serial (~6G); slurm log confirms Killed + oom_kill event"
     s1_ingest_pilot_subj01:
-      job_id: 26266949
+      job_id: 26267574
       array_task: 1
       subject: subj01
-      state: PENDING
+      state: COMPLETED
+      exit_code: "0:0"
+      elapsed: "00:10:12"
+      max_rss_batch_step: "4738264K"
+      ended_at: "2026-12-10T13:29"
       submitted_at: "2026-12-10"
-      git_commit: "10c7517"
+      git_commit: "80979ca"
       beta_version: betas_fithrf_GLMdenoise_RR
       partition: multicore_small
       cpus: 4
       memory_request: "16G"
       walltime: "1-0"
       submit_command: "sbatch -p multicore_small -n 4 --mem=16G -D ~/scratch/comp30030-mirage-ablation --export=ALL,BETA_VERSION=betas_fithrf_GLMdenoise_RR --array=1 scripts/csf/s1_ingest.sbatch"
-      log: "~/scratch/comp30030-mirage-ablation/runs/slurm-logs/s1-26266949_1.out"
-      monitor: "sacct -j 26266949 --format=JobID,State,ExitCode,Elapsed,MaxRSS,End"
-      note: "Rerun after session-batch reader fix 2026-12-10; array 2–8 gated on pilot PASS"
+      log: "~/scratch/comp30030-mirage-ablation/runs/slurm-logs/s1-26267574_1.out"
+      s1_report: "~/scratch/comp30030-mirage-ablation/runs/20261210-s1-shared-subj01/s1_report.json"
+      ingest_io: "PASS ~473s perception 40/40 sessions (~11s/session); nan_perception/nan_imagery 0"
+      acceptance: "PASS s1_report pass=true; parity_session1 trials 0/374/749 match=true"
+      note: "Post parity_check_session_trial fix (80979ca); array 2–8 gated on investigator B14 approval"
+      prior_attempt:
+        job_id: 26266949
+        state: FAILED
+        exit_code: "1:0"
+        failure: "parity_session1 false mismatch (NIfTI voxel_order bug)"
+        git_commit: "10c7517"
       prior_cancelled_job_id: 26207001
   implementation_decisions:
     recorded_at: "2026-10-27"
@@ -211,7 +223,7 @@ study:
   manifest_version: "1.0.0"
 
 provenance:
-  git_commit: 10c7517
+  git_commit: 80979ca
   mirage_fork_commit: null
   mirage_notebook_commit: null
   manifest_sha256: 4c6f3f8ea8db94aaa636248117a7ca41545e9be46bb3bc5acd4e1c790a69cfa8
@@ -311,7 +323,7 @@ data_access:
     slurm_state: COMPLETE
     submit_command: "sbatch --export=SUBJ=NN scripts/csf/sync_m1_perception_subj.sbatch"
     cancelled_multicore_jobs: [23816141, 23824709, 23826369]
-  notes: "M1: T-015 PASS; T-014 pilot 26266949 PENDING (fix 10c7517 after 26207001 CANCELLED)"
+  notes: "M1: T-015 PASS; T-014 pilot 26267574 subj01 PASS (parity_session1 OK); array 2–8 pending B14 approval"
 
 tracks:
   A:
@@ -324,7 +336,7 @@ tracks:
     status: not_started
     authoritative_for: [S8_decoder_metrics, S10_reconstruction, S11_statistics]
     artifact_root: artifacts/
-    package_status: ip2_s1_t014_pilot_subj01  # D-T014-pilot approved 2026-12-09; full array after pilot PASS
+    package_status: ip2_s1_t014_pilot_subj01_pass  # pilot PASS 26267574; full array 2–8 needs B14 approval
 
 milestones:
   M0_manifest_frozen:

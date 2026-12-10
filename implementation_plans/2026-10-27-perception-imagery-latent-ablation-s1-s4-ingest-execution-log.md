@@ -1,7 +1,7 @@
 # Execution Log: M1 Shared Ingest Foundation (S1–S4, Track B) — IP-1 Foundation
 
 **Date started:** 2026-10-28
-**Date completed:** In progress — **IP-1 CSF complete**; **T-004b PASS**; v3 probe PASS; **T-015 PASS** (26202382); **T-014 pilot** **26266949** PENDING (fix **10c7517** after **26207001** CANCELLED)
+**Date completed:** In progress — **IP-1 CSF complete**; **T-004b PASS**; v3 probe PASS; **T-015 PASS** (26202382); **T-014 pilot subj01 PASS** (26267574, git **80979ca**; parity fix after **26266949** parity FAIL)
 **Implementation Plan:** `implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-implementation-plan.md`
 **Executor:** AI-assisted (execute-implementation-plan)
 **Milestone scope:** IP-1 only (T-001, T-002, T-003, T-004, T-005, T-050; T-004b scripts)
@@ -462,3 +462,28 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 
 **baseline_sha:** `10c7517` (fix) · living docs `71c1d3a`  
 **files_touched:** `mirage_ablation/ingest/betas.py`, `mirage_ablation/ingest/s1_run.py`, `tests/unit/test_betas_reader.py`, `docs/analysis/2026-12-10-t014-s1-per-trial-hdf5-performance-investigation.md`, `runs/registry.yaml`, `runs/execution_log.md`
+
+---
+
+## 2026-12-10 — Parity gate fix + T-014 pilot PASS (subj01)
+
+| Item | Detail |
+|------|--------|
+| Investigation | [2026-12-10 T-014 S1 parity session1](../docs/analysis/2026-12-10-t014-s1-parity-session1-investigation.md) |
+| Root cause | `parity_check_session_trial` applied `voxel_order` transpose to NIfTI slices already in native layout |
+| Fix | `80979ca`: `_masked_nifti_native_vector` for NIfTI; HDF5 via `_masked_trial_vector` |
+| Tests | Laptop `pytest tests/unit/test_betas_reader.py` — **6 passed** (`test_parity_nsd_hdf5_nifti_axis_mismatch`) |
+| Prior pilot | **26266949** ingest OK; **FAIL** parity only (not production reader) |
+| Pilot rerun | **26267574** (`26267574_1`) **COMPLETED** `0:0` ~10:12; perception ~473s 40/40 sessions |
+| Acceptance | `s1_report.json` **`pass: true`**; `parity_session1` trials **0, 374, 749** all `match: true` |
+| Gate | **B14:** array tasks **2–8 not submitted** — pilot PASS clears parity blocker; full array awaits investigator approval |
+
+**Task verification:**
+
+| Task | Verdict | Evidence |
+|------|---------|----------|
+| Parity fix (T-012) | **PASS** | 6/6 unit tests; CSF parity trials match |
+| T-014 pilot subj01 | **PASS** | Slurm **26267574** `0:0`; scratch `s1_report.json` PASS |
+
+**baseline_sha:** `80979ca`  
+**files_touched:** `mirage_ablation/ingest/betas.py`, `tests/unit/test_betas_reader.py`, `docs/analysis/2026-12-10-t014-s1-parity-session1-investigation.md`, `runs/registry.yaml`, `runs/execution_log.md`
