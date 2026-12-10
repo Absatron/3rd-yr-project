@@ -62,6 +62,15 @@ def _masked_trial_vector(vol: np.ndarray, mask: Mask) -> np.ndarray:
     return out.astype(np.float32)
 
 
+def _masked_nifti_native_vector(vol: np.ndarray, mask: Mask) -> np.ndarray:
+    """Mask volume already in NIfTI-native layout (no MIRAGE voxel_order transpose)."""
+    flat = vol.reshape(-1)
+    out = flat[mask.flat_index]
+    if np.issubdtype(vol.dtype, np.integer):
+        return (out.astype(np.float32) / SCALE_DIVISOR)
+    return out.astype(np.float32)
+
+
 def _masked_beta_matrix(vol: np.ndarray, mask: Mask) -> np.ndarray:
     """Mask + scale for one session volume (n_trials, *spatial) — one HDF5 read."""
     if vol.ndim == 3:
@@ -119,7 +128,7 @@ def parity_check_session_trial(
         for t in trial_indices:
             h5_vec = _masked_trial_vector(np.asarray(betas[t]), mask)
             nii_slice = np.asanyarray(img.dataobj[..., t])
-            nii_vec = _masked_trial_vector(nii_slice, mask)
+            nii_vec = _masked_nifti_native_vector(nii_slice, mask)
             ok = h5_vec.shape == nii_vec.shape and np.allclose(
                 h5_vec, nii_vec, equal_nan=True
             )
