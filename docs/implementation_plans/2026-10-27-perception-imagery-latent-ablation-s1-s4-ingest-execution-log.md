@@ -1,0 +1,627 @@
+# Execution Log: M1 Shared Ingest Foundation (S1–S4, Track B) — IP-1 Foundation
+
+**Date started:** 2026-10-28
+**Date completed:** In progress — **IP-1 CSF complete**; **T-004b PASS**; v3 probe PASS; **T-015 PASS** (26202382); **T-014 production S1 PASS** 8/8 (26268040 + 26268187 + **26269125_4**; git **0127fdf**)
+**Implementation Plan:** `implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-implementation-plan.md`
+**Executor:** AI-assisted (execute-implementation-plan)
+**Milestone scope:** IP-1 only (T-001, T-002, T-003, T-004, T-005, T-050; T-004b scripts)
+
+---
+
+## Pre-Execution Review
+
+### Issues Identified Before Starting
+- CSF `ssh -o BatchMode=yes csf3` returned `Permission denied (keyboard-interactive)` — Duo/ControlMaster not active for agent session. CSF sbatch, behav sync, env create, probe, and CSF pytest deferred to investigator handoff.
+
+### Prerequisites Confirmed
+- [x] Plan status: Approved with D1/D3/D4 in `runs/registry.yaml`
+- [x] Laptop Python 3.11.5 available
+- [ ] CSF BatchMode SSH (BLOCKED — user must `ssh -Y csf3` and approve Duo)
+- [x] Manifest sidecars present in repo
+
+---
+
+## Task Execution Record
+
+### T-001: Track B environment and lock file
+- **Status:** PARTIAL (CSF job running)
+- **Started:** 2026-10-28
+- **Completed:** 2026-10-28 (laptop); CSF env BLOCKED
+- **Verification result:**
+  - Laptop: `.venv-track-b` Python 3.11.5; `pip install -r requirements-track-b.txt` OK
+  - `configs/environments/track_b.lock` from venv `pip freeze` (CPU stack; CSF GPU freeze pending `create_track_b_env.sbatch`)
+  - `scripts/csf/create_track_b_env.sbatch` added
+  - CSF conda env + import probe: **not run** (SSH blocked)
+- **Acceptance criteria met:**
+  - [ ] CSF env import probe in job
+  - [x] Laptop Python 3.11.x
+  - [x] Lock committed; registry `environment_pins.track_b_python` updated
+  - [x] Laptop venv + `python3 -m pytest tests/unit -q` green (8 passed, 1 skipped)
+
+### T-002: Pytest configuration and fixture builders
+- **Status:** PASS
+- **Verification result:** `python3 -m pytest tests/unit -q` → 8 passed, 1 skipped; `python3 -m pytest -m csf_data -q` → 1 skipped
+- **Acceptance criteria met:**
+  - [x] Unit suite passes including `test_manifest_schema.py`, `test_mirage_split.py`
+  - [x] `csf_data` tests skip without `MIRAGE_ABLATION_DATA_ROOT`
+
+### T-003: Shared infrastructure — paths, subjects, provenance, hash gate
+- **Status:** PASS
+- **Verification result:** `test_paths.py`, `test_provenance.py` green; `python3 scripts/preflight.py` → PASS (unchanged message)
+- **Acceptance criteria met:**
+  - [x] `make_run_id` patterns (date-prefixed)
+  - [x] Hash gate sidecar + registry checks in `verify_manifest_hashes()`
+  - [x] `RunRecord` pydantic model + `write_run_record`
+  - [x] Preflight output unchanged on laptop
+
+### T-004: Fetch behavioural responses
+- **Status:** PASS
+- **Verification result:** CSF 2026-10-28 — all eight `~/scratch/.../ppdata/subj{01..08}/behav/responses.tsv` present; sync not required.
+- **Acceptance criteria met:**
+  - [x] 8× `responses.tsv` on scratch
+  - [x] Sync logged in `runs/execution_log.md`
+
+### T-004b: v3 beta re-sync (optional parallel)
+- **Status:** PASS (2026-12-09)
+- **Verification result:** Arrays **26187311** (perception), **26187312** (imagery) — 8/8 tasks **COMPLETED** `0:0`. Acceptance on login node: perception session counts match expected; S3 dryrun 0 transfer lines all subjects; imagery `betas_nsdimagery.hdf5` 8/8 under `nsdimagerybetas_fithrf_GLMdenoise_RR`. Prior smoke **23913251** subj01.
+- **Acceptance criteria met:**
+  - [x] Session HDF5 counts / dryrun parity (all 8 perception + imagery)
+  - [x] Job IDs in registry + execution log (full v3 batch)
+
+### T-005: Data-format probe on CSF
+- **Status:** PARTIAL
+- **Verification result:** `mirage_ablation/ingest/probe.py`, `ingest/cli.py --probe`, `s1_probe.sbatch`; unit tests `test_probe.py` green on synthetic fixtures.
+- **Acceptance criteria met (real data):**
+  - [ ] `format_probe.json` on scratch with all T-005 criteria (requires CSF sbatch after T-001 CSF env + data)
+
+### T-050: CSF pytest jobscript
+- **Status:** PARTIAL
+- **Verification result:** `scripts/csf/pytest_track_b.sbatch` added. **Not submitted** (SSH blocked).
+- **Acceptance criteria met:**
+  - [ ] Unit suite passes on CSF at same commit
+
+---
+
+## Milestone Record
+
+| Milestone | Status | Date | Notes |
+|---|---|---|---|
+| IP-1 Foundation | **COMPLETE (CSF)** | 2026-10-28 | Env **23914135**; pytest **23914147**; probe **23915227** PASS |
+
+---
+
+## Amendment 2026-10-28 (CSF resume)
+
+**Git:** `f995320` on CSF home (bootstrap fix pushed from laptop).
+
+**Root cause (job 23912772):** `/opt/apps/etc/modulefiles/interpreters/miniforge/README` — shared `miniforge` withdrawn 2026-10-26; `module load miniforge` fails on login and serial nodes.
+
+**Fix:** Installed Miniforge3 to `~/miniforge3`; Slurm scripts source `scripts/csf/csf_conda_bootstrap.sh`.
+
+**Slurm (submit from scratch, dependency chain):**
+
+| Job ID | Script | Notes |
+|--------|--------|-------|
+| 23913250 | `create_track_b_env.sbatch` | T-001 CSF env + freeze |
+| 23913397 | `pytest_track_b.sbatch` | `afterok:23913250` |
+| 23913398 | `s1_probe.sbatch` | `afterok:23913250`, `BETA_VERSION=betas_fithrf` |
+| 23913251 | `sync_m1_perception_subj.sbatch` | Optional T-004b smoke subj01 v3 |
+
+**Monitor:** `sacct -j 23913250,23913397,23913398,23913251 -X --format=JobID,JobName,State,ExitCode,Elapsed`
+
+**After 23913250 COMPLETED:** If `configs/environments/track_b.lock` changed on CSF repo clone inside job, `git pull` on laptop and commit lock. Verify probe output under `$SCRATCH/runs/*/format_probe.json`.
+
+---
+
+## Amendment 2026-10-28 (env retry — job 23913250 FAILED)
+
+**Git:** CSF home pulled **`af29202`** (CPU-only IP-1 env install; GPU stack gated by `INSTALL_GPU=1`).
+
+**Root cause (23913250):** `pip install -r requirements-track-b-gpu.txt` used wrong git repo for `pytorch-tools` (`pidgy/…` vs MIRAGE `pabloppp/…`).
+
+**Slurm actions (execute-implementation-plan CSF handoff):**
+
+| Job ID | Script | State / notes |
+|--------|--------|----------------|
+| 23913250 | `create_track_b_env.sbatch` | **FAILED** 1:0 (~5:32) |
+| 23913397 | `pytest_track_b.sbatch` | **CANCELLED** (orphaned `afterok:23913250`) |
+| 23913398 | `s1_probe.sbatch` | **CANCELLED** (orphaned `afterok:23913250`) |
+| **23914049** | `create_track_b_env.sbatch` | **RUNNING** — no `INSTALL_GPU` |
+| 23913251 | `sync_m1_perception_subj.sbatch` | **RUNNING** — v3 smoke subj01 (note only) |
+
+**Monitor:** `sacct -j 23914049,23913251 -X --format=JobID,JobName,State,ExitCode,Elapsed`
+
+**Pending (after 23914049 COMPLETED):** Resubmit `pytest_track_b.sbatch` and `s1_probe.sbatch` with `BETA_VERSION=betas_fithrf`; **do not** use `afterok` unless chaining fresh job IDs. Log IDs in registry + this log.
+
+**Handoff:** IP-2 **not** started.
+
+---
+
+## Amendment 2026-10-28 (pyarrow pin — job 23914049 FAILED → 23914089)
+
+**Git:** CSF home pulled **`9383632`** (`pyarrow>=14,<18` in `requirements-track-b.txt`; force reinstall in `create_track_b_env.sbatch`).
+
+**Root cause (23914049):** Import probe — `pyarrow` 26 incompatible with pinned `numpy<2` (needs NumPy 2.0). Job **FAILED** 1:0 (~1:20).
+
+**Slurm actions:**
+
+| Job ID | Script | State / notes |
+|--------|--------|----------------|
+| 23914049 | `create_track_b_env.sbatch` | **FAILED** 1:0 — pyarrow/numpy mismatch |
+| **23914089** | `create_track_b_env.sbatch` | **FAILED** 1:0 (~1:30) — force-reinstall → numpy 2.x / h5py |
+
+**Monitor:** `sacct -j 23914089,23913251 -X --format=JobID,JobName,State,ExitCode,Elapsed`
+
+**Pending (after 23914089 COMPLETED):** Resubmit `pytest_track_b.sbatch` and `s1_probe.sbatch` with `BETA_VERSION=betas_fithrf`; no `afterok`. Log IDs in registry + this log.
+
+**Handoff:** IP-2 **not** started.
+
+---
+
+## Amendment 2026-10-28 (force-reinstall — job 23914089 FAILED → 23914135)
+
+**Git:** CSF home pulled **`9295b81`** (`pyarrow==17.0.0`; install `numpy>=1.23.2,<2` before `-r requirements-track-b.txt`; removed force-reinstall from `create_track_b_env.sbatch`).
+
+**Root cause (23914089):** `pip install --force-reinstall pyarrow` after main requirements upgraded **numpy to 2.4.6**; import probe failed on **h5py** (`numpy.dtype size changed`).
+
+**Slurm actions:**
+
+| Job ID | Script | State / notes |
+|--------|--------|----------------|
+| 23914089 | `create_track_b_env.sbatch` | **FAILED** 1:0 (~1:30) — force-reinstall → numpy 2.x / h5py |
+| **23914135** | `create_track_b_env.sbatch` | **RUNNING** at handoff — no `INSTALL_GPU` |
+
+**Monitor:** `sacct -j 23914135,23913251 -X --format=JobID,JobName,State,ExitCode,Elapsed`
+
+**Pending (after 23914135 COMPLETED):** Resubmit `pytest_track_b.sbatch` and `s1_probe.sbatch` with `BETA_VERSION=betas_fithrf`; no `afterok`. Log IDs in registry + this log.
+
+**Handoff:** IP-2 **not** started.
+
+---
+
+## Deviations Register
+
+| # | Task | What Changed | Reason | Approved By |
+|---|---|---|---|---|
+| 1 | T-001 | Replaced `module load miniforge` with `scripts/csf/csf_conda_bootstrap.sh` + user `~/miniforge3` install on CSF | CSF removed shared miniforge module 2026-10-26 (README on module path); job 23912772 failed | User handoff 2026-10-28 (fix env bootstrap) |
+| 2 | T-010 / T-015 | `build_perception_trials` uses `SESSION,RUN,TRIAL` sort + per-session `cumcount` for `masterordering` index | NSD `responses.tsv` `TRIAL` is within `RUN`; duplicate `(SESSION,TRIAL)` without `RUN` broke reconciliation | Plan Source 3 cites `RUN`; fix 2026-12-09 execute-implementation-plan |
+
+---
+
+## Open Issues
+
+| # | Issue | Status | Resolution |
+|---|---|---|---|
+| 1 | CSF BatchMode SSH unavailable | Resolved | BatchMode OK 2026-10-28 |
+| 2 | `track_b.lock` CPU-only from laptop venv | Resolved | CSF freeze copied 2026-10-28 (`89b00ee…`) |
+| 3 | Probe/sbatch fixes not on `origin/main` | Open | Commit `probe.py` + `s1_probe.sbatch` + lock; CSF `git pull`; re-enable `git pull` in sbatch |
+
+---
+
+## CSF handoff commands (after Duo login)
+
+```bash
+ssh -Y csf3
+cd ~/comp30030-mirage-ablation && git pull
+cd ~/scratch/comp30030-mirage-ablation && sbatch ~/comp30030-mirage-ablation/scripts/csf/create_track_b_env.sbatch
+# after env job OK:
+bash ~/comp30030-mirage-ablation/scripts/csf/sync_m1_behav.sh
+cd ~/scratch/comp30030-mirage-ablation && sbatch ~/comp30030-mirage-ablation/scripts/csf/pytest_track_b.sbatch
+sbatch --export=ALL,BETA_VERSION=betas_fithrf ~/comp30030-mirage-ablation/scripts/csf/s1_probe.sbatch
+# optional T-004b smoke:
+sbatch --export=SUBJ=01,BETA_VERSION=betas_fithrf_GLMdenoise_RR ~/comp30030-mirage-ablation/scripts/csf/sync_m1_perception_subj.sbatch
+```
+
+Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
+
+---
+
+**Handoff:** IP-2 **not** started.
+
+---
+
+## Amendment 2026-10-28 (IP-1 CSF verification — execute-implementation-plan)
+
+**CSF git:** `52829fa` (AGENTS.md polling rules only; code at `9295b81` until probe/sbatch commit).
+
+**Jobs (sequential handoff after env COMPLETED):**
+
+| Job ID | Script | State | Notes |
+|--------|--------|-------|-------|
+| 23914135 | `create_track_b_env.sbatch` | **COMPLETED** 0:0 (~1:06) | T-001 CSF env |
+| 23914147 | `pytest_track_b.sbatch` | **COMPLETED** 0:0 (~0:10) | 8 passed, 1 skipped |
+| 23914156 | `s1_probe.sbatch` (serial) | **OUT_OF_MEMORY** 0:125 | `_nifti_info` loaded full 4D NIfTI |
+| 23914541 | `s1_probe.sbatch` (serial) | **OUT_OF_MEMORY** 0:125 | same |
+| 23914911 | `s1_probe.sbatch` (serial) | **OUT_OF_MEMORY** 0:125 | same |
+| 23915059 | `s1_probe.sbatch` (`multicore_small -n 4`) | **FAILED** 1:0 | RAM OK; axis int16 + design count logic |
+| **23915227** | `s1_probe.sbatch` (`multicore_small -n 4`) | **COMPLETED** 0:0 (~4:01) | `format_probe.json` **validation_pass: true** |
+
+**Fixes (laptop, uncommitted — push before next CSF `git pull` in sbatch):**
+
+- `mirage_ablation/ingest/probe.py`: skip 4D NIfTI full load (R13); int16 HDF5/NIfTI axis parity; design trial count = Σ `(dm rows × cols) // 60` over 12 `*_dm.mat` (720 = imagery betas rows).
+- `scripts/csf/s1_probe.sbatch`: `-p multicore_small -n 4` (serial ~5 GB OOM on axis probe).
+
+**Artifacts:** `runs/format_probe_subj01_betas_fithrf.json` (from scratch); `configs/environments/track_b.lock` synced from CSF (`89b00ee…`).
+
+**T-005 criteria:** `voxel_order` [2,1,0]; `nsdgeneral` includes 1; imagery/design trials 720; all `.mat` readers recorded.
+
+**Milestone IP-1:** exit criteria met on CSF; **IP-2 not started**. Recommend `post-implementation-review` after git commit of probe + sbatch + lock.
+
+---
+
+## 2026-10-28 — Milestone IP-2 S1 Ingest (code + laptop tests)
+
+### T-010 NSD perception trials — PASS (laptop)
+- **Verification:** `tests/unit/test_nsd_trials.py` (3 tests)
+
+### T-011 Imagery trials (720 rows) — **REGRESSED** (2026-12-09 reproducibility review)
+- **Laptop unit tests:** PASS on synthetic fixtures only (mask shape-based counting bug).
+- **Repro** ([reproducibility-investigator](0987c5e5-ef2f-430d-acac-ec7b103bfc41)): official GLMsingle → **48/48/96** events per run type; **16** imagery trials/stimulus required; current `betas_per_*` + `RUN_BLOCK_SPECS` iteration **mislabels beta indices** while summing to 720.
+- **Required:** Re-implement per plan § T-011 (`designmatrixGLMsingle.mat` authority + per-run `*_dm.mat` onset order); align unit fixtures with release-shaped dense dms; **execute-implementation-plan** in progress.
+
+### T-012 Mask/beta reader — PASS (laptop)
+- **Verification:** `tests/unit/test_betas_reader.py`
+
+### T-013 S1 CLI/writer — PASS (laptop)
+- **Verification:** `tests/unit/test_ingest_cli_s1.py` (smoke path, overwrite guard, atomic write)
+
+### T-014 S1 production jobscript — BLOCKED (scaffold only)
+- **Deliverable:** `scripts/csf/s1_ingest.sbatch` (array 1–8, `BETA_VERSION` from env)
+- **Not run:** production sbatch per investigator gate (T-004b all subjects + v3 format probe)
+
+### T-015 CSF integration — **PASS** (2026-12-09 PM, job **26202382**)
+- **Deliverable:** `tests/integration/test_s1_real_data.py` (`@pytest.mark.csf_data`)
+- **Jobs (history):** **26198020**, **26198095**, **26198335**, **26200258** (behav); **26201734** behav resync; **26202382** **PASS**
+- **Gate:** T-015 **PASS** → investigator approval required for **T-014**
+
+### T-004b note
+- Job **23913251** COMPLETED (subj01 v3 smoke); full v3 re-sync + v3 probe still open.
+
+### Milestone IP-2 status: **BLOCKED for T-014 production** / **code COMPLETE on laptop**
+
+| Blocker | Resolution |
+|---------|------------|
+| v3 betas all 8 subjects | T-004b array submit after CSF SSH (see amendment 2026-12-09) |
+| v3 format probe | Re-run `s1_probe.sbatch` with `BETA_VERSION=betas_fithrf_GLMdenoise_RR` after v3 on scratch |
+| CSF integration T-015 | Push IP-2 commit; run csf_data pytest |
+
+**Recommendation:** `post-implementation-review` for IP-2 code scope after CSF T-015 PASS; do **not** start IP-3 (S2).
+
+---
+
+## Amendment 2026-12-09 — T-004b parallel submit prep (investigator Abdullah)
+
+**Request:** Complete v3 perception (8 subjects) + imagery v3; prefer parallel/batch on fast queue if feasible (not GPU — S3 I/O).
+
+**SSH verification:** FAIL — `ssh -o BatchMode=yes csf3` → Permission denied (keyboard-interactive); ControlMaster absent. **Stopped before Slurm** per AGENTS.md.
+
+**Artifacts added (laptop, push before CSF `git pull`):**
+
+| File | Role |
+|------|------|
+| `scripts/csf/sync_m1_perception_sync.sh` | Shared one-subject perception sync |
+| `scripts/csf/sync_m1_perception_array.sbatch` | `-p serial -a 1-8%8` → subj01…08 parallel |
+| `scripts/csf/sync_m1_imagery_subj.sbatch` | One imagery subject |
+| `scripts/csf/sync_m1_imagery_array.sbatch` | 8 parallel imagery v3 syncs |
+
+**Deviations register:**
+
+| ID | Plan text | Actual | Approval |
+|----|-----------|--------|----------|
+| D-T004b-parallel | Submit one perception subject at a time | Job array 8-way on `serial` | Investigator 2026-12-09 |
+
+**Queue policy:** Do **not** use GPU partitions. **`multicore`** trial only if `squeue`/`scontrol` show no multi-day `Priority` wait (2026-10-26 history); default **serial** arrays.
+
+**Slurm jobs submitted:** none (SSH blocker).
+
+**Handoff commands:** `runs/execution_log.md` § 2026-12-09.
+
+**Verdict:** T-004b **INCOMPLETE** — awaiting Duo login, `git pull`, array submit, post-hoc dryrun acceptance.
+
+---
+
+## Amendment 2026-12-09 (execute-implementation-plan) — T-004b arrays live
+
+**SSH:** BatchMode PASS; `git stash` + pull **fd873f3**.
+
+| Job | ID | Outcome |
+|-----|-----|---------|
+| Perception array | 26187272 | FAILED 127 (submit cwd=scratch) |
+| Imagery array | 26187273 | FAILED 127 |
+| Perception array (retry) | **26187311** | RUNNING |
+| Imagery array (retry) | **26187312** | RUNNING |
+
+**Retry root cause:** `REPO=${SLURM_SUBMIT_DIR}` resolved to scratch; scripts live in home repo only. Resubmit: `cd ~/comp30030-mirage-ablation && sbatch -D ~/scratch/... scripts/csf/sync_m1_*_array.sbatch`. Laptop patch: fixed `REPO` in array sbatches (unpushed).
+
+**T-004b acceptance:** pending sacct **COMPLETED** all 16 array tasks → session counts + dryrun loop.
+
+**Verdict:** T-004b **INCOMPLETE** — multi-hour sync RUNNING; acceptance not run.
+
+---
+
+## Amendment 2026-12-09 (cont.) — T-004b acceptance PASS
+
+**Acceptance (execute-implementation-plan):** All perception subjects PASS (counts + dryrun); imagery 8/8 `betas_nsdimagery.hdf5`. Registry `beta_version_on_scratch` → v3 with note that v2 trees remain.
+
+**Follow-on:** v3 `s1_probe.sbatch` job **26197737** submitted (`BETA_VERSION=betas_fithrf_GLMdenoise_RR`).
+
+**Verdict:** T-004b **PASS**.
+
+---
+
+## Summary (IP-1 + IP-2)
+
+- **IP-1:** COMPLETE on CSF
+- **T-004b:** PASS 2026-12-09
+- **IP-2 code tasks T-010–T-013, T-015 (file):** PASS laptop; T-014 scaffold only; production ingest **BLOCKED** until v3 probe + T-015
+- **Next:** T-011 mapper fix (`execute-implementation-plan`) → `git push` → CSF T-015 → T-014 gate
+
+**Chain verdict (2026-12-09 AM):** T-004b **PASS**; v3 probe **PASS**; T-015 **FAIL** (T-011 root cause); **B13** active.
+
+**Chain verdict (2026-12-09 PM):** T-015 **PASS** (job **26202382**); behav resync **26201734**; **B13 resolved**. **Recommendation:** IP-2 CSF integration criteria met for T-015; `post-implementation-review`; T-014 awaits investigator gate.
+
+### 2026-12-09 — T-011 / B13 remediation
+
+- **Pre-execution:** Investigator authorized T-011 remediation only, including the targeted T-015 all-subject trial-table test. The prior 576 estimate in the plan is superseded for beta rows by the verified 720-row release and investigator instruction. T-003/T-005 prerequisites and D1 v3 data availability are recorded above; no D1–D8, frozen manifest, or T-014 changes.
+- **Implementation:** Count only nonzero beta onsets in the official GLMsingle `stimulus` cells, in release run order; recover cues from the per-run dm at those TRs and cross-check cue/target pairs against the official workbook and MATLAB pair lists. Probe and mapper use the same event extraction. Synthetic matrices have the release dimensions and include non-onset TRs. The scoped CSF test also checks the v3 HDF5 trial-axis length without reading beta values.
+- **Verification in progress:** A laptop metadata-only replay against the CSF copy of the official GLMsingle, run matrices and cue files returned all 12 blocks (48 vision, 48 imagery, or 96 attention events per block), beta indices 0–719, and 18 imagery groups of 16. The first focused synthetic run passed all 5 mapper tests, but its 3 S1 CLI tests were blocked by the laptop's PyArrow import (`pyarrow requires NumPy 2.0 or newer, found 1.26.4`); restoring the existing `requirements-track-b.txt` pin, not changing dependencies in git.
+- **Laptop PASS:** Restored project pin `pyarrow==17.0.0` with NumPy 1.26.4; `python -m pytest tests/unit -q` returned **23 passed, 1 skipped**. No lint diagnostics on changed Python files. Remediation committed as `e635c8a`; CSF confirmation pending.
+- **CSF submission:** Pulled `e635c8a` and submitted **26199912** (`multicore_small -n 4`, `test_trial_tables_all_subjects` only). `sacct -j 26199912 --format=JobID,State,ExitCode,Elapsed`; scratch log `runs/slurm-logs/pytest-26199912.out`.
+
+### 2026-12-09 — T-015 gate (behav + trial tables)
+
+| Step | Job / artifact | Result |
+| ---- | -------------- | ------ |
+| Scratch behav inventory | `ppdata/subjNN/behav/responses.tsv` | **2/8** present (subj01,05) before sync |
+| `sync_m1_behav.sh` | **26201734** | **COMPLETED** `0:0` (~3:07); **8/8** verified |
+| Post-`e635c8a` fail (pre-sync) | **26200258** | **FAILED** — missing subj02 behav |
+| T-015 pytest (scoped) | **26202382** (serial; multicore **26202133** cancelled — StartTime ~2026-12-10) | **COMPLETED** `0:0`; **1 passed** in 176s |
+| T-014 production S1 | — | **Not submitted** (investigator gate) |
+
+- **T-015 verification:** **PASS** (acceptance: `test_trial_tables_all_subjects` all 8 subjects on CSF with v3 HDF5).
+- **Deviation:** Partition `serial` for **26202382** (scoped test only; prior OOM **26198095** ran broader pytest path). Multicore queue deferred to next day.
+- **Chain verdict (2026-12-09 PM):** T-015 **PASS**; **B13 resolved**; T-014 **blocked on investigator gate**. Recommend `post-implementation-review` for IP-2 scope.
+
+---
+
+## Amendment 2026-12-09 — T-015 smoke superseded by T-014 pilot (investigator Abdullah)
+
+**Context (plan vs scratch):** Implementation plan **C1 / D1** (2026-10-27) always required **v3** (`betas_fithrf_GLMdenoise_RR`) for production S1; it allowed T-015 smoke on **v2** while only v2 was on scratch. **T-004b** completed 2026-12-09; v3 is production data on scratch. `test_s1_smoke_subj01_sessions_1_2` still passes `--beta-version betas_fithrf` (v2) and was not run on CSF after v3 sync.
+
+**Trial-table gate (unchanged):** `test_trial_tables_all_subjects` on CSF job **26202382** — **PASS** (all 8 subjects, v3 imagery HDF5 axis, post-`e635c8a` mapper).
+
+**Investigator decision:**
+
+| ID | Plan text | Decision | Rationale |
+|----|-----------|----------|-----------|
+| **D-T015-smoke** | T-015 acceptance: full `test_s1_real_data.py` via pytest on CSF | **Trial tables = T-015 PASS**; **v2 smoke test not run** | Post–T-004b, v2 smoke does not validate production v3 ingest |
+| **D-T014-pilot** | T-015 `test_s1_smoke` (subj01, limited sessions, `_smoke/`) | **T-014 pilot array task 1** on **v3**, **full sessions** for subj01, writes production layout under `data/processed/` (not `_smoke/`) | Same *intent* as smoke: prove S1 CLI + betas reader on real CSF data before array 2–8; stronger because D1 beta version and full trial count per subject |
+
+**Approvals:** Investigator approved **T-014 pilot (subj01 only)** 2026-12-09 as equivalent to the smoke-test *idea* under post–T-004b conditions. **Full T-014 array (1–8)** remains gated on pilot `COMPLETED 0:0` + `s1_report.json` PASS.
+
+**Plan prose:** Frozen implementation plan task specs are not edited; deviations recorded here and in `runs/execution_log.md` / `runs/registry.yaml` per `AGENTS.md`.
+
+---
+
+## 2026-12-09 — T-014 pilot submitted (subj01, array=1)
+
+| Item | Value |
+|------|--------|
+| Task | T-014 pilot (not full array) |
+| Git (laptop + CSF) | **78104e3** |
+| Slurm job | **26206673** (`26206673_1`, subject `SLURM_ARRAY_TASK_ID=1` → subj01) |
+| Beta | `betas_fithrf_GLMdenoise_RR` (D1) |
+| Submit | `sbatch -D ~/scratch/comp30030-mirage-ablation --export=ALL,BETA_VERSION=betas_fithrf_GLMdenoise_RR --array=1 scripts/csf/s1_ingest.sbatch` |
+| State at handoff | **RUNNING** (long job; no poll to completion) |
+| Monitor | `sacct -j 26206673 --format=JobID,State,ExitCode,Elapsed,MaxRSS,End` |
+| Log | `~/scratch/comp30030-mirage-ablation/runs/slurm-logs/s1-26206673_1.out` |
+| Gate | Array tasks 2–8 **not** submitted |
+
+**Verification (pending):** Pilot **COMPLETED** `0:0`; `s1_report.json` PASS for subj01 under scratch `data/processed/`.
+
+---
+
+## 2026-12-09 — T-014 pilot serial OOM; multicore retry
+
+| Item | Value |
+|------|--------|
+| Failed job | **26206673_1** — **OUT_OF_MEMORY** `0:125`, elapsed **00:01:50**, partition **serial** |
+| Evidence | Log `s1-26206673_1.out`: `python -m mirage_ablation.ingest.cli` **Killed**; Slurm `oom_kill` on batch step; MaxRSS batch step **186184K** |
+| Action | **Do not** submit array 2–8; retry pilot only with more memory |
+| Retry job | **26207001** (`26207001_1`, **multicore_small**, **-n 4**, req **mem=16G**) |
+| Submit | `sbatch -p multicore_small -n 4 -D ~/scratch/comp30030-mirage-ablation --export=ALL,BETA_VERSION=betas_fithrf_GLMdenoise_RR --array=1 scripts/csf/s1_ingest.sbatch` |
+| State at handoff | **PENDING** (`StartTime=Unknown`, `Reason=None` at submit) |
+| Monitor | `sacct -j 26207001 --format=JobID,State,ExitCode,Elapsed,MaxRSS,End` |
+| Log | `~/scratch/comp30030-mirage-ablation/runs/slurm-logs/s1-26207001_1.out` |
+
+**Verification (still pending):** Retry **COMPLETED** `0:0`; `s1_report.json` PASS for subj01.
+
+---
+
+## Ad-hoc changes (pilot)
+
+**2026-12-10 — T-014 pilot cancelled; S1 I/O fix (investigator → execute-implementation-plan)**
+
+| Item | Detail |
+|------|--------|
+| Investigation | [2026-12-10 T-014 S1 per-trial HDF5 performance](../docs/analysis/2026-12-10-t014-s1-per-trial-hdf5-performance-investigation.md) |
+| Prior pilot | **26207001** **CANCELLED** after ~19:22; corrupt partial `perception.h5.tmp` (~903–946 MB) |
+| Root cause | Per-trial `betas[t]` on v3 HDF5 chunks `(750,1,1,1)`; secondary full-array NaN load |
+| Code (T-012/T-013) | `betas.py`: one session read + vectorized mask/÷300; `s1_run.py`: chunked NaN scan; stderr per-session progress |
+| Tests | Laptop `pytest tests/unit/test_betas_reader.py` — **5 passed** (incl. voxel-major chunk fixture) |
+| CSF preflight | Delete `data/processed/betas/subj01/*.tmp` (+ stale `_smoke/subj01/*.tmp` if present); `git pull` |
+| Pilot rerun | Job **26266949** (`26266949_1`, git **10c7517**, submitted 2026-12-10); log `runs/slurm-logs/s1-26266949_1.out` |
+
+**Task verification (2026-12-10):**
+
+| Task | Verdict | Evidence |
+|------|---------|----------|
+| T-012 betas reader | **PASS** | Session-batch `_masked_beta_matrix`; 5/5 unit tests |
+| T-013 S1 writer hooks | **PASS** | `_count_dataset_nans`; stderr session lines |
+| T-014 pilot submit | **PASS** (submitted) | Slurm **26266949**; scratch `subj01` tmp cleanup |
+
+**baseline_sha:** `10c7517` (fix) · living docs `71c1d3a`  
+**files_touched:** `mirage_ablation/ingest/betas.py`, `mirage_ablation/ingest/s1_run.py`, `tests/unit/test_betas_reader.py`, `docs/analysis/2026-12-10-t014-s1-per-trial-hdf5-performance-investigation.md`, `runs/registry.yaml`, `runs/execution_log.md`
+
+---
+
+## 2026-12-10 — Parity gate fix + T-014 pilot PASS (subj01)
+
+| Item | Detail |
+|------|--------|
+| Investigation | [2026-12-10 T-014 S1 parity session1](../docs/analysis/2026-12-10-t014-s1-parity-session1-investigation.md) |
+| Root cause | `parity_check_session_trial` applied `voxel_order` transpose to NIfTI slices already in native layout |
+| Fix | `80979ca`: `_masked_nifti_native_vector` for NIfTI; HDF5 via `_masked_trial_vector` |
+| Tests | Laptop `pytest tests/unit/test_betas_reader.py` — **6 passed** (`test_parity_nsd_hdf5_nifti_axis_mismatch`) |
+| Prior pilot | **26266949** ingest OK; **FAIL** parity only (not production reader) |
+| Pilot rerun | **26267574** (`26267574_1`) **COMPLETED** `0:0` ~10:12; perception ~473s 40/40 sessions |
+| Acceptance | `s1_report.json` **`pass: true`**; `parity_session1` trials **0, 374, 749** all `match: true` |
+| Gate | **B14:** array tasks **2–8 not submitted** — pilot PASS clears parity blocker; full array awaits investigator approval |
+
+**Task verification:**
+
+| Task | Verdict | Evidence |
+|------|---------|----------|
+| Parity fix (T-012) | **PASS** | 6/6 unit tests; CSF parity trials match |
+| T-014 pilot subj01 | **PASS** | Slurm **26267574** `0:0`; scratch `s1_report.json` PASS |
+
+**baseline_sha:** `80979ca`  
+**files_touched:** `mirage_ablation/ingest/betas.py`, `tests/unit/test_betas_reader.py`, `docs/analysis/2026-12-10-t014-s1-parity-session1-investigation.md`, `runs/registry.yaml`, `runs/execution_log.md`
+
+**2026-12-10 — IQG regression:** After `80979ca`, `tests/unit/test_ingest_cli_s1.py` synthetic session fixtures updated to NSD HDF5 `(T,2,1,0)` vs native NIfTI; laptop **9/9** (`test_ingest_cli_s1` + `test_betas_reader`). Commit **25f8aa5**.
+
+---
+
+## 2026-12-10 — T-014 production array 1–8 (B14 approved)
+
+| Item | Detail |
+|------|--------|
+| Approval | Investigator **B14** — full array **1–8** after pilot **26267574** PASS |
+| Job | **26268040** (`--array=1-8%4`, `multicore_small -n 4 --mem=16G`, v3, `--overwrite`) |
+| Monitor | `sacct -j 26268040 --format=JobID,State,ExitCode,Elapsed,MaxRSS,End -P` |
+| Acceptance (pending) | 8/8 `COMPLETED 0:0`; eight `data/processed/betas/subjNN/s1_report.json` `pass: true` |
+
+---
+
+## 2026-12-10 — T-014 ROI data blocker + M1 ROI prerequisite (formalized)
+
+| Item | Detail |
+|------|--------|
+| **Failure** | **26268040_2** **FAILED** ~1 min — `FileNotFoundError` / missing `ppdata/subj02/func1pt8mm/roi/nsdgeneral.nii.gz` (only subj01 ROI on scratch from earlier M0 work) |
+| **Scope** | **26268040_[3-8%4]** **CANCELLED** to avoid repeat failures; **26268040_1** subj01 continued |
+| **Ad-hoc remediation** | `aws s3 sync` ROI trees **subj02–08** from `s3://natural-scenes-dataset/nsddata/ppdata/subjNN/func1pt8mm/roi/` (~1.7 MiB/subject); all eight subjects verified |
+| **Resubmit** | **26268187** `--array=2-8%4` (same partition/mem/v3, parent **26268040**) |
+| **Prerequisite (ops)** | Before any full T-014 array: run **`scripts/csf/sync_m1_roi_array.sbatch`** (or per-subject `sync_m1_roi_subj.sbatch`). T-004b perception sync **does not** include `nsddata/ppdata/.../roi/`. |
+| **Code gate** | `run_s1_subject` in `s1_run.py` fails fast with clear error if `nsdgeneral.nii.gz` missing |
+| **Docs** | `docs/execution/data-and-compute-prerequisites.md`, `docs/CSF/csf-environment.md` |
+| **Artifacts** | `scripts/csf/sync_m1_roi.sh`, `sync_m1_roi_array.sbatch`, `sync_m1_roi_subj.sbatch`; `s1_run.py` ROI preflight |
+| **T-014 poll (partial)** | subj01 **PASS** (26268040_1); subj03 **PASS** (26268187_3); subj02 retry running; subj04 **FAIL** git pull (26268187_4); 5–8 in flight |
+
+---
+
+## 2026-12-10 — T-014 production closeout (8/8 PASS)
+
+| Item | Detail |
+|------|--------|
+| **CSF git** | Home repo **`0127fdf`** (`git pull` after laptop push; fixes `s1_ingest.sbatch` git pull for array workers) |
+| **Poll** | **26268187** tasks 2,3,5–8 **COMPLETED** `0:0`; **26268187_4** **FAILED** `1:0` ~6s (no ref before push) |
+| **Resubmit** | **26269125** `--array=4` only (subj04); **26269125_4** **COMPLETED** `0:0` ~7:48 |
+| **Acceptance** | 8/8 `~/scratch/.../runs/20261210-s1-shared-subjNN/s1_report.json` **`pass: true`**; `data/processed/betas/subjNN/{perception,imagery}.h5` verified |
+| **Verdict** | **T-014 production S1 ingest PASS** — no full-array resubmit; subjects already PASS left untouched |
+
+| Subj | Slurm task | Exit | `s1_report.pass` |
+|------|------------|------|------------------|
+| 01 | 26268040_1 | `0:0` | true |
+| 02 | 26268187_2 | `0:0` | true |
+| 03 | 26268187_3 | `0:0` | true |
+| 04 | 26269125_4 | `0:0` | true |
+| 05 | 26268187_5 | `0:0` | true |
+| 06 | 26268187_6 | `0:0` | true |
+| 07 | 26268187_7 | `0:0` | true |
+| 08 | 26268187_8 | `0:0` | true |
+
+---
+
+## 2026-12-10 — Tracked task **T-031-M1** (M1 HF weights → gate S3)
+
+| Item | Detail |
+|------|--------|
+| **Task ID** | **`T-031-M1`** — production execution of plan **T-031** (full selective Hugging Face / MIRAGE frozen weights on CSF scratch) |
+| **Decision** | **D_T031_M1_hf_weights_before_s3** — must **COMPLETE** before S3 production (T-032 GPU embedders, T-036 array); **does not** gate S2 |
+| **Registry** | `runs/registry.yaml` → `pipeline_order`, `implementation_decisions`, `milestones.M1_data_ready.scheduled_clearance` |
+| **Parallel** | **IP-3 S2** (T-020–T-024 preprocess) may start after IP-2; shares timeline with T-031-M1 only (no data dependency) |
+| **Sequence** | IP-2 S1 ✅ → **(IP-3 S2 ∥ T-031-M1)** → IP-4 S3 (blocked until T-031-M1 + T-030 + trial tables from IP-2) |
+| **Scope** | Profiles `s3_mirage` (stage C, effnet, previewer, VDVAE), `s3_mindeye`, Hub `s3_clip` (ViT-L/14 + bigG — **B11** audit path); partial job **23495715** superseded |
+| **Clears** | `mirage_hf_weights_incomplete`; enables B11 weights re-run and S3 offline CLIP probes |
+| **Status** | **in_progress** — Slurm **26271861** submitted 2026-12-10 |
+
+---
+
+## Slice boundary — T-031-M1 (HF frozen weights)
+
+| Field | Value |
+|-------|--------|
+| `baseline_sha` | `8ddc4b5545994ecd3a98b9882bd63f27568d96a8` |
+| `end_sha` | `c2722a8` (code pushed; CSF home pull blocked — scripts scp'd) |
+| `checkpoint_commit` | `c2722a8` |
+| `files_touched` | `scripts/csf/hf_selective_download.py`, `scripts/csf/hf_selective_download.sbatch`, `runs/registry.yaml`, `runs/execution_log.md` |
+
+### T-031-M1: Fetch frozen S3 inputs (production)
+- **Status:** IN PROGRESS (multi-hour Slurm download)
+- **Started:** 2026-12-10
+- **Slurm:** **26271861** (`serial`, 12h); log `~/scratch/comp30030-mirage-ablation/runs/slurm-logs/hf-26271861.out`
+- **Profiles:** `s3_mirage`, `s3_mindeye`, `s3_clip` (+ `--verify-offline-clip`, weights manifest at end of sbatch)
+- **Verification (pending COMPLETED):** scratch artefacts; `manifests/model_weights_manifest.json` `status=populated`; offline CLIP probe in job
+- **Blockers:** CSF `~/comp30030-mirage-ablation` **`git pull --ff-only` fails** (S2 slice scp/local drift vs `origin/main`); remediate before next sbatch that depends on full tree
+- **Deviations:** scripts deployed via **scp** when pull blocked (approved operational pattern from S2 remediation)
+
+---
+
+## Slice boundary — IP-3 Phase 2 (S2 preprocess T-020–T-024)
+
+| Field | Value |
+|-------|--------|
+| `baseline_sha` | `e4a3648936aff067033e8467e5a9f245058ab898` |
+| `end_sha` | `2bc1ad6` |
+| `checkpoint_commit` | `2bc1ad6` — IP-3 S2 slice checkpoint |
+| `files_touched` | `mirage_ablation/ingest/preprocess.py`, `mirage_ablation/ingest/s2_run.py`, `mirage_ablation/ingest/cli.py`, `scripts/csf/s2_preprocess.sbatch`, `tests/unit/test_preprocess.py`, `tests/unit/test_preprocessing_no_imagery_leak.py`, `tests/unit/test_ingest_cli_s2.py`, `runs/registry.yaml`, `runs/execution_log.md` |
+
+### T-020: Perception normalisation
+- **Status:** PASS
+- **Verification:** `tests/unit/test_preprocess.py` (numpy ref, HDF5 `betas` contract, Setting B raises on live audit); CSF + laptop leak tests
+- **Acceptance criteria met:** stats ref `atol=1e-6`; `betas` dataset float32 row order; `SettingBUnavailable` on `pending_weights` audit
+
+### T-021: Imagery per-run z-score and mean16
+- **Status:** PASS
+- **Verification:** block mean≈0 std≈1 tests; `ImageryRepCountError` on 15 reps; CSF production `imagery_mean16.npz` shape `(18, V_s)` all `n_reps==16`
+
+### T-022: Leakage unit test
+- **Status:** PASS
+- **Verification:** `python -m pytest tests/unit/test_preprocessing_no_imagery_leak.py -q` — laptop **6/6**; CSF **6/6** (with `test_preprocess.py`)
+
+### T-023: S2 CLI
+- **Status:** PASS
+- **Verification:** `tests/unit/test_ingest_cli_s2.py`; `--norm-setting B` exits 1 + `SettingBUnavailable` stderr
+
+### T-024: S2 production jobscript and run
+- **Status:** PARTIAL (artefacts PASS; Slurm array FAILED)
+- **Verification:** `scripts/csf/s2_preprocess.sbatch` added; array **26271590** all tasks **FAILED** `1:0`/`128:0` (~5s, `git pull` in sbatch). **Remediation:** manual serial `python -m mirage_ablation.ingest.cli --stage S2 ...` subjects 1–8 on CSF → **8/8** `s2_report.json` **`pass: true`**. Code reached CSF via **scp** (no origin commit yet).
+- **Deviation (logged):** production not via green Slurm array; `s2_preprocess.sbatch` updated `git pull --ff-only` with continue-on-fail warning for retry after laptop push
+
+## Milestone Record — IP-3 S2 Preprocess
+
+| Milestone | Status | Date | Notes |
+|-----------|--------|------|-------|
+| IP-3 S2 Preprocess | **COMPLETE** | 2026-12-10 | Setting A 8/8; Setting B **DEFERRED** (B11) |
+
+## Deviations Register (IP-3)
+
+| # | Task | What Changed | Reason | Approved By |
+|---|------|--------------|--------|-------------|
+| 1 | T-024 | CSF deploy via `scp`; manual CLI not sbatch array | Laptop slice uncommitted; `26271590` git pull failure | logged — investigator to commit/push |
+| 2 | T-024 | `s2_preprocess.sbatch` `git pull --ff-only` + warn continue | Avoid hard-fail when home diverges | operational fix in slice |
+
+## Summary (IP-3 Phase 2)
+
+- **Tasks completed:** 5 / 5 code tasks; T-024 Slurm acceptance **PARTIAL** (production outputs PASS via manual path)
+- **Recommendation:** **IMPLEMENTATION COMPLETE** for IP-3 code; recommend **slice checkpoint commit** + `git push` + resubmit `s2_preprocess.sbatch`; then **`implementation-quality-gate`** on this slice
