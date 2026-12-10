@@ -353,7 +353,7 @@ def run_checklist(setting: str = "A") -> list[ChecklistItem]:
         mdata = json.loads(manifest_path.read_text())
         mismatches = 0
         for entry in mdata.get("artifacts", [])[:5]:
-            rel = entry.get("path")
+            rel = entry.get("relative_path") or entry.get("path")
             expected = entry.get("sha256")
             if not rel or not expected:
                 continue
@@ -390,7 +390,8 @@ def run_checklist(setting: str = "A") -> list[ChecklistItem]:
             (
                 a["sha256"]
                 for a in mdata.get("artifacts", [])
-                if "mid_length_captions_73K.npy" in str(a.get("path", ""))
+                if "mid_length_captions_73K.npy"
+                in str(a.get("relative_path") or a.get("path", ""))
             ),
             None,
         )
