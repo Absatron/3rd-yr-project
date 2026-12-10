@@ -320,7 +320,7 @@ pipeline_order:
     depends_on: [IP-2_S1_ingest]
     tasks: [T-020, T-021, T-022, T-023, T-024]
     parallel_with: [T-031-M1]
-    notes: "S2 uses S1 HDF5 only; no Hugging Face weights"
+    notes: "S2 uses S1 HDF5 only; code end b9e2c7c; IQG PASS f2afeebc; PIR de8cae9; T-024 Slurm partial"
   - id: T-031-M1
     status: in_progress
     title: "M1 full selective HF / MIRAGE frozen-weights sync (production)"

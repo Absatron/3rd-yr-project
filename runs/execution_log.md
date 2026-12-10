@@ -506,7 +506,7 @@ Detail: `implementation_plans/2026-10-27-…-s1-s4-ingest-execution-log.md` § A
 
 **2026-12-10 — T-031-M1 execution (execute-implementation-plan):** Laptop **`c2722a8`** — `hf_selective_download.py` profiles `s3_mirage`, `s3_mindeye`, `s3_clip` + offline CLIP probe; `hf_selective_download.sbatch` uses `track_b` env, `HF_HUB_CACHE` on scratch (no `HF_HOME` redirect), post-sync `s0_populate_manifests.py --weights-manifest`. CSF home **`git pull --ff-only` BLOCKED** (local/scp drift from S2 slice); deployed scripts via **scp**. Slurm **26271861** (`serial`, 12h) **RUNNING** — log `~/scratch/comp30030-mirage-ablation/runs/slurm-logs/hf-26271861.out`. Monitor: `ssh -o BatchMode=yes csf3 'sacct -j 26271861 --format=JobID,State,ExitCode,Elapsed,End -P'`. **Acceptance / `mirage_hf_weights_incomplete` clearance:** pending job COMPLETED (expect ~31GB+ download: stage_c, coco HDF5, CLIP Hub snapshots, manifest sha256, `HF_HUB_OFFLINE=1` probe in job).
 
-**2026-12-10 — IQG S2 remediation:** [IQG IP-3 S2 slice](3650839b-2677-4b3b-9be9-dcf21e79c9dd) **FAIL** → fixed `s2_outputs_exist` + trial/HDF5 row guards; report **PASS** (`docs/quality_gates/2026-12-10-ip3-s2-preprocess-implementation-quality-gate.md`); **16/16** S2 unit tests.
+**2026-12-10 — IP-3 IQG / PIR closeout:** Fix **`b9e2c7c`**; formal re-gate [IQG re-run IP-3 S2](f2afeebc-ee01-4c0e-91c1-21eb8716a7cb) **PASS**; PIR **`de8cae9`** acceptable with reconciliation. Commits on `origin/main`.
 
 **2026-12-10 — CSF home repo reconciled:** `~/comp30030-mirage-ablation` reset to **`5c96847`** (`git fetch && git reset --hard origin/main && git clean -fd`) after scp drift at **`0127fdf`**. Job **26271861** unaffected (runs from scratch checkout). Doc: `docs/CSF/csf-environment.md` § Home clone vs scratch.
 

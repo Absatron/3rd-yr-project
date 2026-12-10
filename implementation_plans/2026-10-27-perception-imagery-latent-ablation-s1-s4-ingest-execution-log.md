@@ -562,8 +562,8 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 | Field | Value |
 |-------|--------|
 | `baseline_sha` | `e4a3648936aff067033e8467e5a9f245058ab898` |
-| `end_sha` | `2bc1ad6` |
-| `checkpoint_commit` | `2bc1ad6` — IP-3 S2 slice checkpoint |
+| `end_sha` | `b9e2c7c` (includes IQG fix; S2 feature checkpoint `2bc1ad6`) |
+| `checkpoint_commit` | `2bc1ad6` — S2 feature; `b9e2c7c` — IQG remediation |
 | `files_touched` | `mirage_ablation/ingest/preprocess.py`, `mirage_ablation/ingest/s2_run.py`, `mirage_ablation/ingest/cli.py`, `scripts/csf/s2_preprocess.sbatch`, `tests/unit/test_preprocess.py`, `tests/unit/test_preprocessing_no_imagery_leak.py`, `tests/unit/test_ingest_cli_s2.py`, `runs/registry.yaml`, `runs/execution_log.md` |
 
 ### T-020: Perception normalisation
@@ -613,4 +613,7 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 | Gate | Initial **FAIL** (implementation-quality-gate subagent) → **PASS** after fix; report `docs/quality_gates/2026-12-10-ip3-s2-preprocess-implementation-quality-gate.md` |
 | Code | `s2_outputs_exist` requires all four artifacts; perception/imagery parquet vs HDF5 row guards |
 | Tests | **16/16** S2 unit tests (`python3 -m pytest`) |
-| Process note | Gate recommended `execute-implementation-plan` for fix + formal re-gate; fix landed in manager turn — commit `iqg-fix` slice records remediation |
+| Fix commit | **`b9e2c7c`** pushed |
+| IQG re-run | [IQG re-run IP-3 S2](f2afeebc-ee01-4c0e-91c1-21eb8716a7cb) **PASS** (`2bc1ad6..b9e2c7c`, 16/16 pytest, 4b no open high/medium) |
+| PIR | `post_implementation_reviews/2026-12-10-perception-imagery-latent-ablation-s1-s4-ip3-s2-preprocess-review.md` (**`de8cae9`**) — acceptable with reconciliation |
+| IP-3 code `end_sha` | **`b9e2c7c`** (S2 **`2bc1ad6`** + IQG fix) |

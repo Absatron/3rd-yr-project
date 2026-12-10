@@ -3,9 +3,9 @@
 **Date:** 2026-12-10  
 **Plan:** [implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-implementation-plan.md](../implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-implementation-plan.md) (T-020–T-024)  
 **Execution log:** [implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-execution-log.md](../implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-execution-log.md) (§Slice boundary — IP-3 Phase 2)  
-**Diff mode:** checkpoint range `e4a3648..2bc1ad6` (single commit `2bc1ad6`; post-checkpoint doc commit `8ddc4b5` on `HEAD` excluded from code review)  
-**Baseline / checkpoint SHAs:** `e4a3648936aff067033e8467e5a9f245058ab898` → `2bc1ad690c8c0e8f6f56d82ef79fb88bb9b7f7e4` (`2bc1ad6`)  
-**Verdict:** **PASS** (remediation 2026-12-10; T-024 Slurm checkbox still **PARTIAL** per execution log — operational, not code blocker)
+**Diff mode:** initial gate `e4a3648..2bc1ad6`; remediation re-run `2bc1ad6..b9e2c7c` (IQG fix commit `b9e2c7c` + intermediate doc/HF commits — see addendum)  
+**Baseline / checkpoint SHAs:** slice `e4a3648` → `2bc1ad6`; remediation tip `b9e2c7cdf0c0cf1d357fc093ea974bc8b3a705a3`  
+**Verdict:** **PASS** (4a–4c re-run after `b9e2c7c` confirmed; T-024 Slurm checkbox still **PARTIAL** per execution log — operational, not code blocker)
 
 ## 4a Verification
 
@@ -31,7 +31,7 @@
 | Medium | `mirage_ablation/ingest/s2_run.py:94-100` | Trial row count vs HDF5. | **fixed** — `ValueError` if parquet rows ≠ H5 rows (perception + imagery) |
 | Low | `mirage_ablation/ingest/s2_run.py:105-130` | Stage not atomic across perception + imagery artifacts; mid-pipeline failure leaves inconsistent `betas_masked/` tree. | **open** |
 | Low | `mirage_ablation/ingest/cli.py:207-209` | `--all-subjects` + Setting B aborts entire loop on first `SettingBUnavailable`. | **open** |
-| Low | `scripts/csf/s2_preprocess.sbatch` | No `--overwrite`; Slurm retries after partial failure interact badly with existence check. | **open** |
+| Low | `scripts/csf/s2_preprocess.sbatch` | Slurm retries after partial failure vs existence check (sbatch passes `--overwrite` since `2bc1ad6`). | **open** (idempotency semantics improved in `b9e2c7c`) |
 
 **MIRAGE / HC-04 (no bugs filed):** Train-only Setting A fit, imagery excluded from perception stats, per-run imagery z-score, `betas` float32 drop-in contract — corroborated by unit + leak tests.
 
@@ -57,6 +57,36 @@
 1. **T-024 Slurm:** optional resubmit `s2_preprocess.sbatch` after push (8/8 artefacts already PASS via manual CLI).
 2. **Optional:** Repair `.venv-track-b` pyarrow (`pyarrow.fs`).
 
+## Addendum: IQG re-run after fix commit `b9e2c7c` (2026-12-10)
+
+Parent pushed remediation to `origin`; gate agent re-ran **4a–4c** on range `2bc1ad6..b9e2c7c` with **primary code scope** = commit `b9e2c7c` (`mirage_ablation/ingest/s2_run.py`, `tests/unit/test_preprocess.py`). Intermediate commits in range (`8ddc4b5`, `c2722a8`, `5c96847`) are registry/docs/HF-download only — no S2 logic regressions flagged.
+
+### 4a Verification (re-run)
+
+| Check | Command / criterion | Result | Notes |
+|-------|---------------------|--------|-------|
+| S2 unit slice (plan IP-3) | `python3 -m pytest tests/unit/test_preprocess.py tests/unit/test_preprocessing_no_imagery_leak.py tests/unit/test_ingest_cli_s2.py -q` | **PASS** (16/16) | Includes `test_s2_outputs_exist_requires_full_pass_not_imagery_only`; exit 0, 1.69s |
+| T-024 Slurm acceptance | Not re-run on CSF | **PARTIAL** (unchanged) | Per execution log |
+
+### 4b Bugbot (re-run)
+
+**Mode:** `natural language` scoped to `2bc1ad6..b9e2c7c`, focus `b9e2c7c` (subagent `composer-2.5`, [review](136d8175-0a9b-4276-b389-ab94144ba576)).
+
+| Severity | Location | Finding | Status (open/fixed/waived) |
+|----------|----------|---------|----------------------------|
+| **High** | `mirage_ablation/ingest/s2_run.py:54-58` | Prior single-file OR on `perception_z` / `imagery_z` blocked Setting B and partial resume. | **fixed** in `b9e2c7c` |
+| Low | `mirage_ablation/ingest/s2_run.py:87-88` | Four files present ⇒ skip even if `s2_report.json` has `pass: false`; retry needs `--overwrite`. | **open** |
+| Low | `mirage_ablation/ingest/s2_run.py:97-112` | Row guards match **counts** only, not `beta_index` ↔ H5 alignment. | **open** |
+| Low | `mirage_ablation/ingest/s2_run.py:122-147` | Non-atomic stage; resume re-runs from `fit_perception_norm`, not per-artifact skip. | **open** |
+| Low | `mirage_ablation/ingest/s2_run.py:54-58` | Zero-byte files satisfy `is_file()` existence gate. | **open** |
+| Info | Tests | No unit test for parquet/HDF5 row `ValueError` or Setting B after A without `--overwrite`. | **open** (coverage) |
+
+**No new high/medium bugs** in remediation; HC-04 / Setting A vs B norm logic unchanged.
+
+### 4c Security review (re-run)
+
+**N/A** — `b9e2c7c` does not touch `cli.py`, sbatch, secrets, or auth surfaces. Prior slice **4c PASS** (low defense-in-depth items on `cli.py`) remains authoritative.
+
 ## Recommendation
 
-Proceed to **`post-implementation-review`** for IP-3 S2 with plan, execution log, CSF artefacts, and this report (**PASS** on code gates).
+**PIR:** `post_implementation_reviews/2026-12-10-perception-imagery-latent-ablation-s1-s4-ip3-s2-preprocess-review.md` (**`de8cae9`**) — acceptable with reconciliation → **`documentation-reconciliation`** per review §8.
