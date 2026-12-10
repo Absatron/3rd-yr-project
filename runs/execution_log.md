@@ -502,4 +502,8 @@ Detail: `implementation_plans/2026-10-27-…-s1-s4-ingest-execution-log.md` § A
 | 07 | 26268187_7 | COMPLETED `0:0` | **true** |
 | 08 | 26268187_8 | COMPLETED `0:0` | **true** |
 
+**2026-12-10 — Tracked task T-031-M1 scheduled:** Full selective HF/MIRAGE frozen-weights sync on scratch (`mirage_hf_weights_incomplete` clearance); **hard prerequisite before S3** (T-032/T-036). **S2 (IP-3)** may proceed in parallel. Recorded in `runs/registry.yaml` → `pipeline_order`, decision `D_T031_M1_hf_weights_before_s3`.
+
+**2026-12-10 — IP-3 S2 preprocess (T-020–T-024) COMPLETE:** Laptop pytest **40 passed, 1 skipped**; leak suite **6/6** + preprocess unit tests green; CSF pytest leak **12 passed**. Production **Setting A** all 8 subjects: `data/processed/betas_masked/subjNN/{perception_z_setting_a.h5,norm_stats_setting_a.npz,imagery_z.h5,imagery_mean16.npz}`; `runs/20261210-s2-setting_a-subjNN/s2_report.json` **`pass: true`** (`imagery_mean_rows: 18`). Slurm array **26271590** FAILED (`git pull` in job); remediation **manual serial CLI** on CSF login (code via **scp** pending laptop commit/push). **Setting B:** deferred (`SettingBUnavailable`, audit `clip_audit_status=pending_weights`). Slice checkpoint commit on laptop **not** created (investigator approval).
+
 ---

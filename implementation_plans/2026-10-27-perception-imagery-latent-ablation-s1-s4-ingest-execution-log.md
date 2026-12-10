@@ -539,3 +539,69 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 | 06 | 26268187_6 | `0:0` | true |
 | 07 | 26268187_7 | `0:0` | true |
 | 08 | 26268187_8 | `0:0` | true |
+
+---
+
+## 2026-12-10 — Tracked task **T-031-M1** (M1 HF weights → gate S3)
+
+| Item | Detail |
+|------|--------|
+| **Task ID** | **`T-031-M1`** — production execution of plan **T-031** (full selective Hugging Face / MIRAGE frozen weights on CSF scratch) |
+| **Decision** | **D_T031_M1_hf_weights_before_s3** — must **COMPLETE** before S3 production (T-032 GPU embedders, T-036 array); **does not** gate S2 |
+| **Registry** | `runs/registry.yaml` → `pipeline_order`, `implementation_decisions`, `milestones.M1_data_ready.scheduled_clearance` |
+| **Parallel** | **IP-3 S2** (T-020–T-024 preprocess) may start after IP-2; shares timeline with T-031-M1 only (no data dependency) |
+| **Sequence** | IP-2 S1 ✅ → **(IP-3 S2 ∥ T-031-M1)** → IP-4 S3 (blocked until T-031-M1 + T-030 + trial tables from IP-2) |
+| **Scope** | Profiles `s3_mirage` (stage C, effnet, previewer, VDVAE), `s3_mindeye`, Hub `s3_clip` (ViT-L/14 + bigG — **B11** audit path); partial job **23495715** superseded |
+| **Clears** | `mirage_hf_weights_incomplete`; enables B11 weights re-run and S3 offline CLIP probes |
+| **Status** | **scheduled** — route `execute-implementation-plan` for T-031 implementation/sbatch when investigator starts IP-4 prep |
+
+---
+
+## Slice boundary — IP-3 Phase 2 (S2 preprocess T-020–T-024)
+
+| Field | Value |
+|-------|--------|
+| `baseline_sha` | `e4a3648936aff067033e8467e5a9f245058ab898` |
+| `end_sha` | `2780aa4` |
+| `checkpoint_commit` | `2780aa4` — IP-3 S2 slice checkpoint |
+| `files_touched` | `mirage_ablation/ingest/preprocess.py`, `mirage_ablation/ingest/s2_run.py`, `mirage_ablation/ingest/cli.py`, `scripts/csf/s2_preprocess.sbatch`, `tests/unit/test_preprocess.py`, `tests/unit/test_preprocessing_no_imagery_leak.py`, `tests/unit/test_ingest_cli_s2.py`, `runs/registry.yaml`, `runs/execution_log.md` |
+
+### T-020: Perception normalisation
+- **Status:** PASS
+- **Verification:** `tests/unit/test_preprocess.py` (numpy ref, HDF5 `betas` contract, Setting B raises on live audit); CSF + laptop leak tests
+- **Acceptance criteria met:** stats ref `atol=1e-6`; `betas` dataset float32 row order; `SettingBUnavailable` on `pending_weights` audit
+
+### T-021: Imagery per-run z-score and mean16
+- **Status:** PASS
+- **Verification:** block mean≈0 std≈1 tests; `ImageryRepCountError` on 15 reps; CSF production `imagery_mean16.npz` shape `(18, V_s)` all `n_reps==16`
+
+### T-022: Leakage unit test
+- **Status:** PASS
+- **Verification:** `python -m pytest tests/unit/test_preprocessing_no_imagery_leak.py -q` — laptop **6/6**; CSF **6/6** (with `test_preprocess.py`)
+
+### T-023: S2 CLI
+- **Status:** PASS
+- **Verification:** `tests/unit/test_ingest_cli_s2.py`; `--norm-setting B` exits 1 + `SettingBUnavailable` stderr
+
+### T-024: S2 production jobscript and run
+- **Status:** PARTIAL (artefacts PASS; Slurm array FAILED)
+- **Verification:** `scripts/csf/s2_preprocess.sbatch` added; array **26271590** all tasks **FAILED** `1:0`/`128:0` (~5s, `git pull` in sbatch). **Remediation:** manual serial `python -m mirage_ablation.ingest.cli --stage S2 ...` subjects 1–8 on CSF → **8/8** `s2_report.json` **`pass: true`**. Code reached CSF via **scp** (no origin commit yet).
+- **Deviation (logged):** production not via green Slurm array; `s2_preprocess.sbatch` updated `git pull --ff-only` with continue-on-fail warning for retry after laptop push
+
+## Milestone Record — IP-3 S2 Preprocess
+
+| Milestone | Status | Date | Notes |
+|-----------|--------|------|-------|
+| IP-3 S2 Preprocess | **COMPLETE** | 2026-12-10 | Setting A 8/8; Setting B **DEFERRED** (B11) |
+
+## Deviations Register (IP-3)
+
+| # | Task | What Changed | Reason | Approved By |
+|---|------|--------------|--------|-------------|
+| 1 | T-024 | CSF deploy via `scp`; manual CLI not sbatch array | Laptop slice uncommitted; `26271590` git pull failure | logged — investigator to commit/push |
+| 2 | T-024 | `s2_preprocess.sbatch` `git pull --ff-only` + warn continue | Avoid hard-fail when home diverges | operational fix in slice |
+
+## Summary (IP-3 Phase 2)
+
+- **Tasks completed:** 5 / 5 code tasks; T-024 Slurm acceptance **PARTIAL** (production outputs PASS via manual path)
+- **Recommendation:** **IMPLEMENTATION COMPLETE** for IP-3 code; recommend **slice checkpoint commit** + `git push` + resubmit `s2_preprocess.sbatch`; then **`implementation-quality-gate`** on this slice

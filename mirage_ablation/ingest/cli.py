@@ -21,7 +21,9 @@ from mirage_ablation.ingest.probe import (
     validate_probe_report,
     write_probe_json,
 )
+from mirage_ablation.ingest.preprocess import NormSetting, SettingBUnavailable
 from mirage_ablation.ingest.s1_run import run_s1_subject
+from mirage_ablation.ingest.s2_run import resolve_s2_paths, run_s2_subject
 from mirage_ablation.provenance import (
     ManifestHashError,
     make_run_id,
@@ -163,6 +165,91 @@ def _run_s1(args: argparse.Namespace, manifest_hashes: dict[str, str]) -> int:
     return exit_code
 
 
+def _run_s2(args: argparse.Namespace, manifest_hashes: dict[str, str]) -> int:
+    if args.manifest is None:
+        print("--manifest required for S2", file=sys.stderr)
+        return 2
+    manifest_path = Path(args.manifest)
+    if not manifest_path.is_file():
+        manifest_path = manifests_dir() / args.manifest
+    manifest = _load_manifest(manifest_path)
+
+    norm_setting_raw = (args.norm_setting or "A").upper()
+    if norm_setting_raw not in ("A", "B"):
+        print(f"invalid --norm-setting {args.norm_setting}", file=sys.stderr)
+        return 2
+    norm_setting: NormSetting = norm_setting_raw  # type: ignore[assignment]
+
+    subjects: list[int]
+    if args.all_subjects:
+        subjects = sorted(SESSIONS.keys())
+    elif args.subject is not None:
+        subjects = [args.subject]
+    else:
+        print("S2 requires --subject or --all-subjects", file=sys.stderr)
+        return 2
+
+    exit_code = 0
+    for subject in subjects:
+        run_id = make_run_id("S2", norm_setting, subject=subject)
+        report_path = runs_dir() / run_id / "s2_report.json"
+        started = datetime.now(timezone.utc)
+        try:
+            report = run_s2_subject(
+                subject=subject,
+                beta_version=args.beta_version,
+                manifest=manifest,
+                norm_setting=norm_setting,
+                overwrite=args.overwrite,
+                run_id=run_id,
+                report_path=report_path,
+            )
+        except SettingBUnavailable as exc:
+            print(f"SettingBUnavailable: {exc}", file=sys.stderr)
+            return 1
+        except FileExistsError as exc:
+            print(str(exc), file=sys.stderr)
+            return 1
+        except Exception as exc:
+            print(f"S2 FAIL subj{subject:02d}: {exc}", file=sys.stderr)
+            return 1
+
+        paths = resolve_s2_paths(subject, norm_setting)
+        record = new_run_record(
+            run_id=run_id,
+            stage_id="S2",
+            subject_id=subject,
+            beta_version=args.beta_version,
+            manifest_hashes=manifest_hashes,
+        )
+        record.setting = f"setting_{norm_setting.lower()}"
+        record.output_paths = [
+            str(paths.perception_z),
+            str(paths.norm_stats),
+            str(paths.imagery_z),
+            str(paths.imagery_mean16),
+        ]
+        record.finished_at = datetime.now(timezone.utc).isoformat()
+        record.exit_code = 0 if report.get("pass") else 1
+        write_run_record(
+            record,
+            stage_meta={
+                "argv": sys.argv,
+                "report": str(report_path),
+                "norm_setting": norm_setting,
+                "duration_seconds": (
+                    datetime.now(timezone.utc) - started
+                ).total_seconds(),
+            },
+        )
+        if not report.get("pass"):
+            print(f"S2 report FAIL → {report_path}", file=sys.stderr)
+            exit_code = 1
+        else:
+            print(f"S2 PASS subj{subject:02d} → {report_path}")
+    return exit_code
+
+
 def resolve_output_paths(subject: int, smoke: bool) -> tuple[Path, ...]:
     from mirage_ablation.ingest.s1_run import resolve_s1_paths
 
@@ -195,11 +282,13 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--probe", action="store_true")
     parser.add_argument("--overwrite", action="store_true")
+    parser.add_argument(
+        "--norm-setting",
+        type=str,
+        default="A",
+        help="S2 only: A (MIRAGE-aligned) or B (strict holdout; audit-gated)",
+    )
     args = parser.parse_args(argv)
-
-    if args.stage == "S2":
-        print("S2 not implemented (IP-3)", file=sys.stderr)
-        return 2
 
     try:
         manifest_hashes = verify_manifest_hashes()
@@ -207,6 +296,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"manifest hash gate: {exc}", file=sys.stderr)
         return 1
 
+    if args.stage == "S2":
+        return _run_s2(args, manifest_hashes)
     if args.probe:
         return _run_probe(args, manifest_hashes)
     return _run_s1(args, manifest_hashes)
