@@ -250,6 +250,12 @@ No experiment runs logged yet.
 
 ---
 
+## 2026-12-10 — IP-4 S3 targets (T-036 production)
+
+**Status:** **IN PROGRESS** — encode complete for **image_cls / text / retrieval_hidden** on scratch (`69566/69566`); **`vdvae`** full encode pending after corrupt partial removed. Failures triaged: **26276516** git pull; **26277909** post-encode registry UTF-8 (**`13984e3`**). Retry array **26278489** @ **`13984e3`** (`--resume`) submitted; monitor `sacct -j 26278489`. RCA: `docs/analysis/2026-12-10-t036-s3-production-failures-investigation.md`. Detail: `runs/execution_log.md`, implementation execution log § IP-4.
+
+---
+
 ## Recommendations
 
 - Keep `ssh -Y csf3` master open when agents run remote commands.
