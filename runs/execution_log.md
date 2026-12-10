@@ -506,7 +506,7 @@ Detail: `implementation_plans/2026-10-27-…-s1-s4-ingest-execution-log.md` § A
 
 **2026-12-10 — T-031-M1 execution (execute-implementation-plan):** Laptop **`c2722a8`** — first Slurm **26271861** FAILED `1:0` after downloads (~10 min): `verify_clip_offline` → `ModuleNotFoundError: transformers` (CPU `track_b` had only `huggingface_hub`). Fix **`0d6f984`**: pin `transformers==4.37.2` in `requirements-track-b.txt`, `--skip-download` + `HF_SKIP_DOWNLOAD=1` retry path, sbatch ensures CPU reqs if probe import missing. CSF home reset **`0d6f984`**. Retry Slurm **26272242** (`HF_SKIP_DOWNLOAD=1`) **COMPLETED** `0:0` in **11:58** — offline CLIP probe both repos OK; `model_weights_manifest.json` **populated** (63 files). Log `~/scratch/comp30030-mirage-ablation/runs/slurm-logs/hf-26272242.out`. **`mirage_hf_weights_incomplete` cleared**; M1_data_ready **complete** in registry.
 
-**2026-12-10 — T-031-M1 IQG (4a–4c):** `docs/quality_gates/2026-12-10-t031-m1-frozen-weights-implementation-quality-gate.md` **PASS** on laptop CLI + job **26272242** log evidence (`c2722a8..0d6f984`); CSF live manifest spot-check **DEFERRED** (BatchMode down).
+**2026-12-10 — T-031-M1 IQG (4a–4c):** `docs/quality_gates/2026-12-10-t031-m1-frozen-weights-implementation-quality-gate.md` **PASS** (`c2722a8..0d6f984`); live CSF re-verify job **26272242**, offline probes, scratch `du`, manifest **`~/comp30030-mirage-ablation/manifests/`** (populated, 63 files).
 
 **2026-12-10 — IP-2 T-014 PIR + doc reconciliation:** [PIR IP-2 T-014 S1 slice](bfc3bfc0-c417-4741-a377-2b1744fd0a26) acceptable to proceed; [IP-2 T-014 PIR doc reconciliation](11037929-c08d-4632-8b1f-df556dfbdc8a) — implementation plan v1.1, CSF S1 partition, registry `t014_production_git_commit`.
 
