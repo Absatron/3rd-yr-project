@@ -390,8 +390,9 @@ def run_checklist(setting: str = "A") -> list[ChecklistItem]:
             (
                 a["sha256"]
                 for a in mdata.get("artifacts", [])
-                if "mid_length_captions_73K.npy"
-                in str(a.get("relative_path") or a.get("path", ""))
+                if str(a.get("relative_path") or a.get("path", "")).endswith(
+                    "mirage_hf/mid_length_captions_73K.npy"
+                )
             ),
             None,
         )
