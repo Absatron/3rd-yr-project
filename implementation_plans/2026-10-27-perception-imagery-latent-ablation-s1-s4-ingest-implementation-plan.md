@@ -2,7 +2,7 @@
 
 **Date:** 2026-10-27
 **Last updated:** 2026-12-10
-**Document version:** v1.2
+**Document version:** v1.3
 **Author:** AI-assisted (implementation-plan subagent)
 **Status:** Investigator decisions **D1, D3, D4** recorded 2026-10-27 (see `runs/registry.yaml` → `implementation_decisions`). Remaining defaults D2, D5–D8 per §4. **IP-2 T-014 production S1 complete** (8/8 PASS, 2026-12-10); reconciled per [PIR 2026-12-10 T-014](../post_implementation_reviews/2026-12-10-perception-imagery-latent-ablation-s1-s4-ip2-t014-s1-ingest-review.md) §8. **T-031-M1 frozen HF weights COMPLETE** (2026-12-10, Slurm **26272242**); reconciled per [PIR 2026-12-10 T-031-M1](../post_implementation_reviews/2026-12-10-perception-imagery-latent-ablation-s1-s4-t031-m1-frozen-weights-review.md) §8.
 **Study slug:** `perception-imagery-latent-ablation`
@@ -578,12 +578,14 @@ Conventions for every task: Python 3.11; `from __future__ import annotations`; a
 
   - Pre-allocate `{head}.h5` (chunks `(64, *shape)` for small heads and `(1, 257, 1024)` for retrieval). Write in index order in batches of 50, matching `Train.ipynb` `emb_batch_size` for the CLIP heads, and batch size 1 for VDVAE.
   - Checkpoint progress with an attr `rows_done`, so `--resume` continues after a walltime kill.
+  - When `rows_done == N` for a head, `--resume` runs **finalize-only**: sha256, `targets_meta.json`, and run records without reloading `MirageEmbedders` (OOM recovery when encode already complete). Incomplete heads still encode from the last checkpoint as before.
   - The text head reads `mid_length_captions_73K.npy[nsd_id]` (HC-08; never regenerated).
   - Compute each file's sha256 after completion, then write `targets_meta.json` and the run records.
   - Provide `mirage_ablation/targets/store.py::TargetStore.get(coco_image_id | nsd_id, head)`, the logical lookup preserving the exec-plan addressing (C3).
 - **Outputs:** the CLI, the store, and the S3 files per §5.3
 - **Acceptance criteria:**
   - [ ] Synthetic end-to-end with mocked embedders: files, shapes and attrs are correct; `--resume` after an injected failure produces output identical to an uninterrupted run
+  - [ ] Unit test: `--resume` with `rows_done == N` finalizes without constructing embedders (`test_s3_resume_finalize_skips_embedder`)
   - [ ] Running without `--train-only` exits non-zero
   - [ ] Real data: all four heads have `rows_done == N`, NaN count 0, and a `targets_meta.json` exception list per T-033
 
@@ -603,9 +605,9 @@ Conventions for every task: Python 3.11; `from __future__ import annotations`; a
 - **Effort:** S
 - **Dependencies:** T-034, T-035, T-031, T-032 GPU test PASS
 - **Design reference:** Exec plan § CSF mapping (S3 GPU); R18
-- **Description:** Add `scripts/csf/s3_targets.sbatch` with `-p gpuL`, `-G 1`, `-n 8`, `-t 2-0`, `-a 0-3` (array index → head), `-o runs/slurm-logs/s3-%A_%a.out`. It exports `HF_HUB_OFFLINE=1` and `HF_HUB_CACHE=$SCRATCH/data/frozen_weights/hf_hub_cache`, and runs with `--resume` so walltime kills are recoverable by resubmitting. Concurrency stays ≤ 4 GPUs (CSF limit, R18).
+- **Description:** Add `scripts/csf/s3_targets.sbatch` with `-p gpuL`, `-G 1`, `-n 8`, `-t 2-0`, `-a 0-3` (array index → head), `-o runs/slurm-logs/s3-%A_%a.out`. It exports `HF_HUB_OFFLINE=1` and `HF_HUB_CACHE=$SCRATCH/data/frozen_weights/hf_hub_cache`, and runs with `--resume` so walltime kills are recoverable by resubmitting. Concurrency stays ≤ 4 GPUs (CSF limit, R18). Production sbatch may pass `--determinism-probe` for smoke or early gate checks; **production policy:** omit on full encode and on resume when `rows_done == N` — the probe reloads embedders and double-encodes row 0 (contributed to ~83 GB RSS OOM on retrieval finalize). T-032 GPU integration is the authoritative determinism gate.
 - **Acceptance criteria:**
-  - [ ] 4 tasks `COMPLETED 0:0`; T-034 real-data criteria met; run records copied
+  - [ ] Four heads meet T-034 real-data criteria; run records copied. **Operational acceptance:** primary array four tasks `COMPLETED 0:0` **or** primary array with one head failing on resume-after-complete OOM plus follow-up `sbatch --array=<task_id>` finalize-only job (production: **26278489** + **26281895** for `retrieval_hidden`).
 
 ### Phase 4 — S4 Train-split construction and leakage checklist
 
@@ -978,3 +980,4 @@ Start at milestone **IP-1**. D4, D5, D6 and D8 may be recorded during IP-1–IP-
 | --- | --- | --- | --- | --- |
 | v1.1 | 2026-12-10 | §5.1 run-record scratch authority + optional repo copy; T-012 session-batch read + NIfTI-native parity path; T-014 multicore_small submit policy, `--overwrite`, remediation chain; T-015 D-T014-pilot cross-ref; R1 voxel band wording + subj06 note; IP-2 milestone provenance pointer | Alignment, Clarification, Evolution | [PIR 2026-12-10 T-014 S1 ingest](../post_implementation_reviews/2026-12-10-perception-imagery-latent-ablation-s1-s4-ip2-t014-s1-ingest-review.md) §8 |
 | v1.2 | 2026-12-10 | T-031 acceptance marked complete; `s3_mirage` + `mid_length_captions_73K.npy`; home vs scratch manifest authority; two-job `HF_SKIP_DOWNLOAD` ops; `transformers` CPU probe pin | Alignment, Clarification, Evolution | [PIR 2026-12-10 T-031-M1](../post_implementation_reviews/2026-12-10-perception-imagery-latent-ablation-s1-s4-t031-m1-frozen-weights-review.md) §8 |
+| v1.3 | 2026-12-10 | T-034 finalize-only when `rows_done==N`; T-036 `--determinism-probe` policy and split finalize job acceptance | Alignment, Clarification, Evolution | [PIR 2026-12-10 IP-4 S3](../post_implementation_reviews/2026-12-10-perception-imagery-latent-ablation-s1-s4-ip4-s3-targets-review.md) §8 |
