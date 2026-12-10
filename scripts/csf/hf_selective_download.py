@@ -128,20 +128,28 @@ def main() -> int:
         action="store_true",
         help="After s3_clip, verify HF_HUB_OFFLINE loads both CLIP repos from cache",
     )
+    parser.add_argument(
+        "--skip-download",
+        action="store_true",
+        help="Skip Hub snapshot downloads; run selected profiles' post-steps only (e.g. retry probe/manifest after cache populated)",
+    )
     args = parser.parse_args()
 
     root = args.frozen_root or _frozen_root()
     hub_cache = root / "hf_hub_cache"
 
-    if "s3_mirage" in args.profiles:
+    if args.skip_download:
+        print("skip-download: using artefacts already on scratch")
+
+    if not args.skip_download and "s3_mirage" in args.profiles:
         path = run_s3_mirage(root / "mirage_hf")
         print(f"s3_mirage -> {path}")
 
-    if "s3_mindeye" in args.profiles:
+    if not args.skip_download and "s3_mindeye" in args.profiles:
         path = run_s3_mindeye(root / "mindeyev2")
         print(f"s3_mindeye -> {path}")
 
-    if "s3_clip" in args.profiles:
+    if not args.skip_download and "s3_clip" in args.profiles:
         run_s3_clip(hub_cache)
 
     if args.verify_offline_clip:

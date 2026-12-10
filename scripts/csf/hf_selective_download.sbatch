@@ -31,8 +31,17 @@ fi
 source "$(conda info --base)/etc/profile.d/conda.sh"
 conda activate "${ENV}"
 
+python -c "import transformers" 2>/dev/null || pip install -r "${REPO}/requirements-track-b.txt"
+
+HF_EXTRA_ARGS=()
+if [[ "${HF_SKIP_DOWNLOAD:-0}" == "1" ]]; then
+  HF_EXTRA_ARGS+=(--skip-download)
+  echo "HF_SKIP_DOWNLOAD=1: probe + manifest only (scratch cache assumed complete)"
+fi
+
 python scripts/csf/hf_selective_download.py \
   --profiles s3_mirage s3_mindeye s3_clip \
-  --verify-offline-clip
+  --verify-offline-clip \
+  "${HF_EXTRA_ARGS[@]}"
 
 python scripts/s0_populate_manifests.py --weights-manifest

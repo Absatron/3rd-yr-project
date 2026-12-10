@@ -41,7 +41,7 @@ pip freeze > "${SCRATCH}/runs/env/track_b.freeze.txt"
 cp "${SCRATCH}/runs/env/track_b.freeze.txt" "${REPO}/configs/environments/track_b.lock"
 
 python -c "import numpy; assert numpy.__version__.startswith('1.'), numpy.__version__"
-python -c "import h5py, scipy.io, nibabel, pandas, pyarrow, pydantic, openpyxl; print('import_probe_ok')"
+python -c "import h5py, scipy.io, nibabel, pandas, pyarrow, pydantic, openpyxl, transformers; print('import_probe_ok')"
 python --version
 
 echo "Track B env ready at ${ENV} $(date -Is)"
