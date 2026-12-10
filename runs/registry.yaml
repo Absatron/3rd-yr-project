@@ -8,7 +8,7 @@ study:
   execution_plan: docs/workflow_stages/execution_plans/2026-09-10-perception-imagery-latent-ablation-execution-plan.md
   plan_approved_at: "2026-09-10"
   s1_s4_implementation_plan: implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-implementation-plan.md
-  s1_s4_implementation_plan_status: ip4_s3_targets_in_progress
+  s1_s4_implementation_plan_status: ip4_s3_targets_complete
   ip3_end_sha: b9e2c7c
   ip3_git_commits: [2bc1ad6, b9e2c7c]
   ip4_s3_gpu_pytest:
@@ -50,16 +50,30 @@ study:
     logs: "~/scratch/comp30030-mirage-ablation/runs/slurm-logs/s3-26277909_{0,1,2,3}.out"
   ip4_s3_targets_array:
     job_id: 26278489
-    state: PENDING
+    state: COMPLETED
     submitted_at: "2026-12-10"
     partition: gpuL
     array: "0-3"
     walltime: "2-0"
     git_commit: "13984e3"
     prior_failed_job_ids: [26276516, 26277909]
-    monitor: "sacct -j 26278489 --format=JobID,State,ExitCode,Elapsed -P"
-    squeue: "squeue -j 26278489 -o '%.18i %.9P %.20j %.8u %.2t %.10M %.6D %R'"
-    note: "T-036 resubmit after UTF-8 provenance fix; sbatch uses --resume; heads 0-2 should skip encode"
+    task_outcomes:
+      "0_image_cls": {state: COMPLETED, exit_code: "0:0", elapsed: "00:07:46"}
+      "1_text": {state: COMPLETED, exit_code: "0:0", elapsed: "00:01:34"}
+      "2_retrieval_hidden": {state: OUT_OF_MEMORY, exit_code: "0:125", elapsed: "00:03:18", maxrss_kb: 82995268}
+      "3_vdvae": {state: COMPLETED, exit_code: "0:0", elapsed: "00:53:11"}
+    note: "Task 2 OOM on resume (embedder+d determinism despite encode complete); closed by 26281895 @ ebecb34"
+  ip4_s3_targets_retrieval_finalize:
+    job_id: 26281895
+    array_task: 2
+    head: retrieval_hidden
+    state: COMPLETED
+    exit_code: "0:0"
+    elapsed: "00:07:19"
+    maxrss_kb: 17123000
+    submitted_at: "2026-12-10"
+    git_commit: "ebecb34"
+    fix: "S3 CLI --resume skips MirageEmbedders when rows_done==N (finalize sha256 + targets_meta + run record)"
   ip1_git_commit: "0d6f984"
   ip1_csf_blockers: []
   ip1_format_probe:
@@ -440,11 +454,12 @@ pipeline_order:
     completed_at: "2026-12-10"
     git_commit: 0d6f984
   - id: IP-4_S3_targets
-    status: in_progress
+    status: complete
     depends_on: [T-031-M1, T-030, IP-2_S1_ingest]
     baseline_sha: 500d7f2
-    checkpoint_commit: 500d7f2
-    notes: "T-032 GPU PASS 26276444; T-036 26277909 post-encode UnicodeDecodeError fixed 13984e3; retry 26278489 PENDING"
+    checkpoint_commit: ebecb34
+    completed_at: "2026-12-10"
+    notes: "T-036 arrays 26278489 (3/4) + 26281895 retrieval_hidden finalize; T-034 real-data PASS (4 heads, N=69566, 6 D4 exceptions)"
     tasks: [T-030, T-031, T-032, T-033, T-034, T-035, T-036]
 
 provenance:

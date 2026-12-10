@@ -252,7 +252,7 @@ No experiment runs logged yet.
 
 ## 2026-12-10 — IP-4 S3 targets (T-036 production)
 
-**Status:** **IN PROGRESS** — encode complete for **image_cls / text / retrieval_hidden** on scratch (`69566/69566`); **`vdvae`** full encode pending after corrupt partial removed. Failures triaged: **26276516** git pull; **26277909** post-encode registry UTF-8 (**`13984e3`**). Retry array **26278489** @ **`13984e3`** (`--resume`) submitted; monitor `sacct -j 26278489`. RCA: `docs/analysis/2026-12-10-t036-s3-production-failures-investigation.md`. Detail: `runs/execution_log.md`, implementation execution log § IP-4.
+**Status:** **COMPLETE** — T-036 production targets on scratch: four heads **`69566/69566`**, `targets_meta.json` + run record **`20261210-s3-shared-train-only`**. Array **26278489** tasks 0/1/3 **`0:0`**; task 2 OOM → finalize job **26281895** @ **`ebecb34`**. Next: **implementation-quality-gate** (IP-4), then IP-5 / S4 per implementation plan. Detail: `runs/execution_log.md`, `runs/registry.yaml` → `ip4_s3_targets_*`.
 
 ---
 

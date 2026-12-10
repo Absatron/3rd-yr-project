@@ -693,13 +693,12 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 - **Status:** **PASS** — unit + CSF GPU Slurm **26276444** `COMPLETED 0:0` (`test_embedders_gpu` 1 passed)
 
 ### T-033 / T-034 / T-035
-- **Status:** PASS (laptop unit + CLI smoke/resume tests); T-034 real-data acceptance **OPEN** until T-036 array completes
+- **Status:** PASS (laptop + CSF real-data **2026-12-10**); `targets_meta.json` four heads, N=69566, 6 D4 exceptions
 
 ### T-036 — Production array
-- **Status:** **PENDING/RUNNING** — Slurm **26278489** array `0-3` @ **`13984e3`** (`gpuL`, 2d wall, `--resume`)
-- **Prior failures:** **26276516** git pull; **26277909** post-encode `UnicodeDecodeError` in `_load_registry` (fixed **`13984e3`**)
-- **Monitor:** `sacct -j 26278489 --format=JobID,State,ExitCode,Elapsed -P`
-- **Scratch encode:** image_cls/text/retrieval_hidden **69566/69566**; **vdvae.h5** corrupt — delete if resume open fails
+- **Status:** **PASS** — **26278489** tasks 0/1/3 `0:0`; task 2 OOM → **26281895** finalize @ **`ebecb34`** `0:0`
+- **Prior failures:** **26276516** git pull; **26277909** UTF-8; **26278489_2** OOM on embedder resume
+- **Checkpoint:** `ebecb34` (resume finalize short-circuit in S3 CLI)
 
 **Laptop:** `pytest tests/unit` **52 passed, 1 skipped** (2026-12-10)
 

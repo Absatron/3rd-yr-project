@@ -660,8 +660,8 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 | CSF `git pull` @ `500d7f2` + submodules + `setup_s3_submodules.sh` | PASS | Home HEAD `500d7f2`; MIRAGE/StableCascade SHAs per D7 |
 | track_b GPU env (`INSTALL_GPU=1`) | PASS | Slurm **26275146** `COMPLETED 0:0` |
 | **T-032** GPU integration | **PASS** | Slurm **26276444** `COMPLETED 0:0`; `test_embedders_four_images` 1 passed |
-| **T-036** `s3_targets.sbatch` | **PENDING** | Array **26278489** @ **`13984e3`**; **26277909** post-encode UTF-8 fail; **26276516** git pull |
-| T-034 acceptance (4× heads complete) | **OPEN** | Await array completion + `rows_done` / `targets_meta.json` |
+| **T-036** `s3_targets.sbatch` | **PASS** | Array **26278489** (tasks 0/1/3 `0:0`; task 2 OOM) + **26281895** finalize @ **`ebecb34`** |
+| T-034 acceptance (4× heads complete) | **PASS** | `targets_meta.json` 4 heads, N=69566, 6 D4 exceptions; all HDF5 `rows_done=69566` |
 
 **Blockers / follow-up:** None for git-pull fast-fail; optional formalize GPU env pins via `create_track_b_env` + `track_b.lock` commit.
 
@@ -685,6 +685,17 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 | Cancel | Tasks **2–3** scancel (avoid wasted GPU); **vdvae.h5** corrupt from mid-write cancel |
 | Fix | **`13984e3`** — explicit UTF-8 on registry/sidecar/run.json reads + unit test |
 | Resubmit | Array **26278489** @ **`13984e3`**, `--resume` |
+
+## 2026-12-10 — T-036 array 26278489 + retrieval finalize 26281895 (`ebecb34`)
+
+| Step | Result |
+|------|--------|
+| Array **26278489** | Tasks **0,1,3** **COMPLETED** `0:0`; task **2** **OUT_OF_MEMORY** `0:125` (~83GB RSS) — embedder load on fully encoded `retrieval_hidden.h5` |
+| Code fix | **`ebecb34`** — `finalize_complete_head`: skip `MirageEmbedders` when `--resume` and `rows_done==N`; chunked NaN scan |
+| Resubmit | **`sbatch --array=2`** → **26281895** **COMPLETED** `0:0` (~7m19s, ~17GB RSS) |
+| T-034 / T-036 | **PASS** — four heads in `targets_meta.json`; scratch run `20261210-s3-shared-train-only` |
+
+**IP-4 slice checkpoint:** `ebecb34` (`baseline_sha` `500d7f2`). Recommend **implementation-quality-gate** before PIR.
 
 ## Reconciliation Change Log
 
