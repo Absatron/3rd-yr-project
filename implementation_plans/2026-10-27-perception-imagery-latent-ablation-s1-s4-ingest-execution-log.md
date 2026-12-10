@@ -710,6 +710,9 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 | T-032 GPU gate | **26276444** `COMPLETED 0:0` |
 | T-036 production (failed) | **26276516** all tasks `1:0` ~1–4s — `git pull` + dirty `embedders.py` |
 | T-036 production (retry 1) | **26277909** @ **`0784c15`** — encode OK, provenance UTF-8 fail |
-| T-036 production (retry 2) | **26278489** @ **`13984e3`** |
+| T-036 production (retry 2) | **26278489** @ **`13984e3`** — 3/4 PASS, task 2 OOM |
+| T-036 retrieval finalize | **26281895** `array=2` @ **`ebecb34`** `COMPLETED 0:0` |
 
-**Commits:** **`876d9d9`** embedders float32 L2 norm; **`0784c15`** `s3_targets.sbatch` git sync; **`13984e3`** provenance UTF-8 reads.
+**Commits:** **`876d9d9`** embedders float32 L2 norm; **`0784c15`** `s3_targets.sbatch` git sync; **`13984e3`** provenance UTF-8; **`ebecb34`** S3 resume finalize.
+
+**IP-4 slice verdict:** **COMPLETE** — recommend **implementation-quality-gate** (`baseline_sha` `500d7f2`, `checkpoint_commit` `ebecb34`).
