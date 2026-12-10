@@ -105,6 +105,39 @@ def count_nan_h5(path: Path) -> int:
     return int(np.isnan(data).sum())
 
 
+def count_nan_h5_chunked(path: Path, *, row_chunk: int = 8) -> int:
+    total = 0
+    with h5py.File(path, "r") as f:
+        ds = f["targets"]
+        n_rows = int(ds.shape[0])
+        for start in range(0, n_rows, row_chunk):
+            end = min(start + row_chunk, n_rows)
+            total += int(np.isnan(ds[start:end]).sum())
+    return total
+
+
+def finalize_complete_head(
+    *,
+    head: str,
+    root: Path,
+    n_rows: int,
+    resume: bool,
+) -> WriteResult | None:
+    """When resume and HDF5 already has rows_done == n_rows, return checksums without encoding."""
+    path = head_path(root, head)
+    if not (resume and path.is_file()):
+        return None
+    with h5py.File(path, "r") as f:
+        rows_done = int(f.attrs.get("rows_done", 0))
+    if rows_done != n_rows:
+        return None
+    return WriteResult(
+        rows_done=rows_done,
+        nan_count=count_nan_h5_chunked(path),
+        file_sha256=_sha256_file(path),
+    )
+
+
 def run_head_encode(
     *,
     head: str,

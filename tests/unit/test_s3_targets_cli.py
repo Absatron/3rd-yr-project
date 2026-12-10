@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import shutil
 from pathlib import Path
 
@@ -138,6 +139,42 @@ def test_s3_smoke_all_heads(s3_layout):
     for head in ("image_cls", "text", "retrieval_hidden", "vdvae"):
         assert (troot / f"{head}.h5").is_file()
     assert (troot / "targets_meta.json").is_file()
+
+
+def test_s3_resume_finalize_skips_embedder(s3_layout, tmp_path, monkeypatch):
+    """Complete HDF5 on --resume should finalize without MirageEmbedders (OOM-safe path)."""
+    troot = s3_layout / "data" / "processed" / "_smoke" / "targets"
+    troot.mkdir(parents=True, exist_ok=True)
+    n = 2
+    shape = (n, *head_shape("image_cls"))
+    h5_path = troot / "image_cls.h5"
+    with h5py.File(h5_path, "w") as f:
+        f.create_dataset("targets", data=np.zeros(shape, dtype=np.float32))
+        f.attrs["rows_done"] = n
+
+    import mirage_ablation.mirage_compat.embedders as emb_mod
+
+    def _boom(**_kwargs):
+        raise AssertionError("MirageEmbedders must not load when head is complete")
+
+    monkeypatch.setattr(emb_mod, "MirageEmbedders", _boom)
+    code = main(
+        [
+            "--stage",
+            "S3",
+            "--train-only",
+            "--head",
+            "image_cls",
+            "--resume",
+            "--limit",
+            "2",
+            "--manifest",
+            str(s3_layout / "manifests" / "nsd_imagery_test_manifest_v1.json"),
+        ]
+    )
+    assert code == 0
+    meta = json.loads((troot / "targets_meta.json").read_text())
+    assert "image_cls" in meta["heads"]
 
 
 def test_writer_resume_matches_uninterrupted(s3_layout, tmp_path, monkeypatch):

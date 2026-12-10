@@ -36,6 +36,7 @@ from mirage_ablation.targets.heads import ALL_HEADS
 from mirage_ablation.targets.image_io import pil_from_hdf5_nsd_row
 from mirage_ablation.targets.writer import (
     build_h5_attrs,
+    finalize_complete_head,
     load_captions,
     run_head_encode,
     write_targets_meta,
@@ -98,18 +99,14 @@ def run_s3(args: argparse.Namespace) -> int:
             print("specify --head or --all-heads", file=sys.stderr)
             return 2
 
-    captions = load_captions()
-    coco_path = frozen_weights_dir() / "mindeyev2" / "coco_images_224_float16.hdf5"
-    if not coco_path.is_file():
-        print(f"missing {coco_path}", file=sys.stderr)
-        return 1
+    n_expected = args.limit if args.limit is not None else len(target_index)
+    finalize_only = args.resume and all(
+        finalize_complete_head(head=h, root=root, n_rows=n_expected, resume=True)
+        is not None
+        for h in heads
+    )
 
-    device = args.device or ("cuda:0" if _has_cuda() else "cpu")
-    from mirage_ablation.mirage_compat.embedders import MirageEmbedders
-
-    embedder = MirageEmbedders(device=device)
     determinism: dict[str, bool] | None = None
-
     weights_sha = _weight_sha_map()
     wmap = weights_sha
     caption_sha = wmap.get("mirage_hf/mid_length_captions_73K.npy")
@@ -120,45 +117,73 @@ def run_s3(args: argparse.Namespace) -> int:
     started = datetime.now(timezone.utc)
     run_id = make_run_id("S3", None, extra="train-only")
 
-    with h5py.File(coco_path, "r") as img_f:
-        images_ds = img_f["images"]
-        if args.determinism_probe and len(target_index) > 0:
-            row = target_index.iloc[0]
-            pil = pil_from_hdf5_nsd_row(images_ds, int(row["nsd_id"]))
-            cap = str(captions[int(row["nsd_id"])])
-            determinism = embedder.probe_determinism(pil, cap)
+    if finalize_only:
         for head in heads:
-            attrs = build_h5_attrs(
-                head=head,
-                git_commit=git_commit,
-                mirage_commit=mirage_fork_commit(),
-                stablecascade_commit=stablecascade_commit(),
-                weights_sha=wmap,
-                caption_sha=caption_sha,
-                image_sha=image_sha,
-                vdvae_seed_policy="torch.manual_seed(42) before each image (C10)",
+            result = finalize_complete_head(
+                head=head, root=root, n_rows=n_expected, resume=True
             )
-            result = run_head_encode(
-                head=head,
-                index=target_index,
-                root=root,
-                embedder=embedder,
-                images_ds=images_ds,
-                captions=captions,
-                attrs=attrs,
-                resume=args.resume,
-                limit=args.limit,
-            )
-            if result.rows_done != (args.limit or len(target_index)):
-                print(
-                    f"head {head}: rows_done {result.rows_done} != expected",
-                    file=sys.stderr,
-                )
-                return 1
+            assert result is not None
             if result.nan_count:
                 print(f"head {head}: NaN count {result.nan_count}", file=sys.stderr)
                 return 1
             head_shas[head] = result.file_sha256
+    else:
+        captions = load_captions()
+        coco_path = frozen_weights_dir() / "mindeyev2" / "coco_images_224_float16.hdf5"
+        if not coco_path.is_file():
+            print(f"missing {coco_path}", file=sys.stderr)
+            return 1
+
+        device = args.device or ("cuda:0" if _has_cuda() else "cpu")
+        from mirage_ablation.mirage_compat.embedders import MirageEmbedders
+
+        embedder = MirageEmbedders(device=device)
+
+        with h5py.File(coco_path, "r") as img_f:
+            images_ds = img_f["images"]
+            if args.determinism_probe and len(target_index) > 0:
+                row = target_index.iloc[0]
+                pil = pil_from_hdf5_nsd_row(images_ds, int(row["nsd_id"]))
+                cap = str(captions[int(row["nsd_id"])])
+                determinism = embedder.probe_determinism(pil, cap)
+            for head in heads:
+                done = finalize_complete_head(
+                    head=head, root=root, n_rows=n_expected, resume=args.resume
+                )
+                if done is not None:
+                    result = done
+                else:
+                    attrs = build_h5_attrs(
+                        head=head,
+                        git_commit=git_commit,
+                        mirage_commit=mirage_fork_commit(),
+                        stablecascade_commit=stablecascade_commit(),
+                        weights_sha=wmap,
+                        caption_sha=caption_sha,
+                        image_sha=image_sha,
+                        vdvae_seed_policy="torch.manual_seed(42) before each image (C10)",
+                    )
+                    result = run_head_encode(
+                        head=head,
+                        index=target_index,
+                        root=root,
+                        embedder=embedder,
+                        images_ds=images_ds,
+                        captions=captions,
+                        attrs=attrs,
+                        resume=args.resume,
+                        limit=args.limit,
+                    )
+                if result.rows_done != n_expected:
+                    print(
+                        f"head {head}: rows_done {result.rows_done} != expected",
+                        file=sys.stderr,
+                    )
+                    return 1
+                if result.nan_count:
+                    print(f"head {head}: NaN count {result.nan_count}", file=sys.stderr)
+                    return 1
+                head_shas[head] = result.file_sha256
 
     write_targets_meta(
         root,
