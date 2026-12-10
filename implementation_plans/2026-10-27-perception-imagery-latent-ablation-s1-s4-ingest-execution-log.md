@@ -1,7 +1,7 @@
 # Execution Log: M1 Shared Ingest Foundation (S1–S4, Track B) — IP-1 Foundation
 
 **Date started:** 2026-10-28
-**Date completed:** In progress — **IP-1 CSF complete**; **T-004b PASS**; v3 probe PASS; **T-015 PASS** (26202382); **T-014 pilot subj01 PASS** (26267574, git **80979ca**; parity fix after **26266949** parity FAIL)
+**Date completed:** In progress — **IP-1 CSF complete**; **T-004b PASS**; v3 probe PASS; **T-015 PASS** (26202382); **T-014 production S1 PASS** 8/8 (26268040 + 26268187 + **26269125_4**; git **0127fdf**)
 **Implementation Plan:** `implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-implementation-plan.md`
 **Executor:** AI-assisted (execute-implementation-plan)
 **Milestone scope:** IP-1 only (T-001, T-002, T-003, T-004, T-005, T-050; T-004b scripts)
@@ -514,3 +514,26 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 | **Docs** | `docs/execution/data-and-compute-prerequisites.md`, `docs/CSF/csf-environment.md` |
 | **Artifacts** | `scripts/csf/sync_m1_roi.sh`, `sync_m1_roi_array.sbatch`, `sync_m1_roi_subj.sbatch`; `s1_run.py` ROI preflight |
 | **T-014 poll (partial)** | subj01 **PASS** (26268040_1); subj03 **PASS** (26268187_3); subj02 retry running; subj04 **FAIL** git pull (26268187_4); 5–8 in flight |
+
+---
+
+## 2026-12-10 — T-014 production closeout (8/8 PASS)
+
+| Item | Detail |
+|------|--------|
+| **CSF git** | Home repo **`0127fdf`** (`git pull` after laptop push; fixes `s1_ingest.sbatch` git pull for array workers) |
+| **Poll** | **26268187** tasks 2,3,5–8 **COMPLETED** `0:0`; **26268187_4** **FAILED** `1:0` ~6s (no ref before push) |
+| **Resubmit** | **26269125** `--array=4` only (subj04); **26269125_4** **COMPLETED** `0:0` ~7:48 |
+| **Acceptance** | 8/8 `~/scratch/.../runs/20261210-s1-shared-subjNN/s1_report.json` **`pass: true`**; `data/processed/betas/subjNN/{perception,imagery}.h5` verified |
+| **Verdict** | **T-014 production S1 ingest PASS** — no full-array resubmit; subjects already PASS left untouched |
+
+| Subj | Slurm task | Exit | `s1_report.pass` |
+|------|------------|------|------------------|
+| 01 | 26268040_1 | `0:0` | true |
+| 02 | 26268187_2 | `0:0` | true |
+| 03 | 26268187_3 | `0:0` | true |
+| 04 | 26269125_4 | `0:0` | true |
+| 05 | 26268187_5 | `0:0` | true |
+| 06 | 26268187_6 | `0:0` | true |
+| 07 | 26268187_7 | `0:0` | true |
+| 08 | 26268187_8 | `0:0` | true |

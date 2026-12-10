@@ -489,4 +489,17 @@ Detail: `implementation_plans/2026-10-27-…-s1-s4-ingest-execution-log.md` § A
 
 \*Report path: `runs/20261210-s1-shared-subjNN/s1_report.json` on scratch (HDF5/parquet under `data/processed/betas/subjNN/`). **Blocker:** subj04 needs manual resubmit after `git pull` succeeds on CSF home; no new arrays submitted this session.
 
+**2026-12-10 — T-014 production closeout (execute-implementation-plan, git `0127fdf` on origin):** Polled **26268187** to terminal — tasks 2,3,5–8 **COMPLETED** `0:0`; **26268187_4** **FAILED** `1:0` ~6s (git pull; push was pending). CSF home **`git pull`** → **`0127fdf`**. Resubmit **subj04 only:** **26269125** `--array=4` → **26269125_4** **COMPLETED** `0:0` (~7:48). Scratch verification: 8/8 `runs/20261210-s1-shared-subjNN/s1_report.json` **`pass: true`**; `perception.h5` + `imagery.h5` present under `data/processed/betas/subjNN/`. **M1 T-014:** **COMPLETE** (S1 production ingest all subjects).
+
+| Subj | Job task | Slurm | `s1_report.pass` |
+|------|----------|-------|------------------|
+| 01 | 26268040_1 | COMPLETED `0:0` | **true** |
+| 02 | 26268187_2 | COMPLETED `0:0` | **true** |
+| 03 | 26268187_3 | COMPLETED `0:0` | **true** |
+| 04 | 26269125_4 | COMPLETED `0:0` | **true** |
+| 05 | 26268187_5 | COMPLETED `0:0` | **true** |
+| 06 | 26268187_6 | COMPLETED `0:0` | **true** |
+| 07 | 26268187_7 | COMPLETED `0:0` | **true** |
+| 08 | 26268187_8 | COMPLETED `0:0` | **true** |
+
 ---

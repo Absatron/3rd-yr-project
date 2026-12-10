@@ -8,7 +8,7 @@ study:
   execution_plan: docs/workflow_stages/execution_plans/2026-09-10-perception-imagery-latent-ablation-execution-plan.md
   plan_approved_at: "2026-09-10"
   s1_s4_implementation_plan: implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-implementation-plan.md
-  s1_s4_implementation_plan_status: ip2_t014_pilot_subj01_pass
+  s1_s4_implementation_plan_status: ip2_t014_production_8of8_pass
   ip1_git_commit: "3a09787"
   ip1_csf_blockers: []
   ip1_format_probe:
@@ -213,9 +213,9 @@ study:
     s1_ingest_production_array:
       job_id: 26268040
       array: "1-8%4"
-      state: PARTIAL
+      state: COMPLETED_PARTIAL_SUBJ01_ONLY
       submitted_at: "2026-12-10"
-      git_commit: "8cf8fe4"
+      git_commit: "0127fdf"
       beta_version: betas_fithrf_GLMdenoise_RR
       partition: multicore_small
       cpus: 4
@@ -231,21 +231,37 @@ study:
     s1_ingest_production_array_2_8:
       job_id: 26268187
       array: "2-8%4"
-      state: RUNNING
+      state: COMPLETED
       subj04_git_pull_failure:
         task_id: 26268187_4
         exit_code: "1:0"
-        note: "git pull in s1_ingest.sbatch — refs/heads/main not fetched; resubmit subj04 only after home repo pull OK"
-      acceptance_poll_at: "2026-12-10"
+        note: "git pull in s1_ingest.sbatch before origin had 0127fdf; fixed by laptop push + CSF pull + resubmit 26269125_4"
+      subj04_resubmit:
+        job_id: 26269125
+        array_task: 4
+        state: COMPLETED
+        exit_code: "0:0"
+        elapsed: "00:07:48"
+        git_commit: "0127fdf"
+      acceptance_completed_at: "2026-12-10"
       subject_pass:
-        "01": { job: "26268040_1", pass: true }
-        "03": { job: "26268187_3", pass: true }
+        "01": { job: "26268040_1", pass: true, elapsed: "00:09:28" }
+        "02": { job: "26268187_2", pass: true, elapsed: "00:14:16" }
+        "03": { job: "26268187_3", pass: true, elapsed: "00:07:27" }
+        "04": { job: "26269125_4", pass: true, elapsed: "00:07:48", prior_failed: "26268187_4" }
+        "05": { job: "26268187_5", pass: true, elapsed: "00:12:39" }
+        "06": { job: "26268187_6", pass: true, elapsed: "00:13:17" }
+        "07": { job: "26268187_7", pass: true, elapsed: "00:07:49" }
+        "08": { job: "26268187_8", pass: true, elapsed: "00:09:20" }
+      s1_report_pattern: "~/scratch/comp30030-mirage-ablation/runs/20261210-s1-shared-subjNN/s1_report.json"
+      processed_root: "~/scratch/comp30030-mirage-ablation/data/processed/betas/subjNN/"
       submitted_at: "2026-12-10"
       beta_version: betas_fithrf_GLMdenoise_RR
       partition: multicore_small
       prerequisite: "ROI sync subj02-08 complete"
-      monitor: "sacct -j 26268187 --format=JobID,State,ExitCode,Elapsed -P"
+      monitor: "sacct -j 26268187,26269125 --format=JobID,State,ExitCode,Elapsed -P"
       parent_job_id: 26268040
+      note: "T-014 production S1 8/8 PASS; subj04-only resubmit 26269125 after commit 0127fdf on origin"
   implementation_decisions:
     recorded_at: "2026-10-27"
     D1_beta_version: betas_fithrf_GLMdenoise_RR
@@ -263,7 +279,7 @@ study:
   manifest_version: "1.0.0"
 
 provenance:
-  git_commit: 80979ca
+  git_commit: 0127fdf
   mirage_fork_commit: null
   mirage_notebook_commit: null
   manifest_sha256: 4c6f3f8ea8db94aaa636248117a7ca41545e9be46bb3bc5acd4e1c790a69cfa8
@@ -376,7 +392,7 @@ data_access:
     ad_hoc_remediation_at: "2026-12-10"
     ad_hoc_note: "26268040_2 FAIL missing nsdgeneral; aws s3 sync subj02-08 on scratch before resubmit 26268187"
     subjects_on_scratch_verified: ["01", "02", "03", "04", "05", "06", "07", "08"]
-  notes: "M1: T-014 production 26268040+26268187; ROI prerequisite formalized 2026-12-10; pilot 26267574 PASS"
+  notes: "M1: T-014 production S1 complete 8/8 (26268040_1 + 26268187_2-8 + 26269125_4); git 0127fdf; ROI prerequisite formalized 2026-12-10"
 
 tracks:
   A:
@@ -389,7 +405,7 @@ tracks:
     status: not_started
     authoritative_for: [S8_decoder_metrics, S10_reconstruction, S11_statistics]
     artifact_root: artifacts/
-    package_status: ip2_s1_t014_production_array_running  # job 26268040 1-8%4; B14 approved 2026-12-10
+    package_status: ip2_s1_t014_production_pass  # 8/8 s1_report pass; jobs 26268040+26268187+26269125_4
 
 milestones:
   M0_manifest_frozen:
@@ -397,7 +413,7 @@ milestones:
     blocker: [clip_audit_pending_weights]
   M1_data_ready:
     status: in_progress
-    blocker: [S1_production_ingest_pending_T014_gate, mirage_hf_weights_incomplete]
+    blocker: [mirage_hf_weights_incomplete]
   M2_track_a_gate_pass:
     status: blocked
     blocker: [M0_manifest_frozen, M1_data_ready, track_a_not_vendored]
