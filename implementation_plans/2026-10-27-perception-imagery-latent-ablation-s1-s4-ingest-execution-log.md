@@ -564,7 +564,7 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 | `baseline_sha` | `e4a3648936aff067033e8467e5a9f245058ab898` |
 | `end_sha` | `b9e2c7c` (includes IQG fix; S2 feature checkpoint `2bc1ad6`) |
 | `checkpoint_commit` | `2bc1ad6` — S2 feature; `b9e2c7c` — IQG remediation |
-| `files_touched` | `mirage_ablation/ingest/preprocess.py`, `mirage_ablation/ingest/s2_run.py`, `mirage_ablation/ingest/cli.py`, `scripts/csf/s2_preprocess.sbatch`, `tests/unit/test_preprocess.py`, `tests/unit/test_preprocessing_no_imagery_leak.py`, `tests/unit/test_ingest_cli_s2.py`, `runs/registry.yaml`, `runs/execution_log.md` |
+| `files_touched` | `mirage_ablation/ingest/preprocess.py`, `mirage_ablation/ingest/s2_run.py`, `mirage_ablation/ingest/cli.py`, `scripts/csf/s2_preprocess.sbatch`, `tests/unit/test_preprocess.py`, `tests/unit/test_preprocessing_no_imagery_leak.py`, `tests/unit/test_ingest_cli_s2.py`, `docs/quality_gates/2026-12-10-ip3-s2-preprocess-implementation-quality-gate.md`, `docs/CSF/csf-environment.md`, `runs/registry.yaml`, `runs/execution_log.md` |
 
 ### T-020: Perception normalisation
 - **Status:** PASS
@@ -584,9 +584,12 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 - **Verification:** `tests/unit/test_ingest_cli_s2.py`; `--norm-setting B` exits 1 + `SettingBUnavailable` stderr
 
 ### T-024: S2 production jobscript and run
-- **Status:** PARTIAL (artefacts PASS; Slurm array FAILED)
-- **Verification:** `scripts/csf/s2_preprocess.sbatch` added; array **26271590** all tasks **FAILED** `1:0`/`128:0` (~5s, `git pull` in sbatch). **Remediation:** manual serial `python -m mirage_ablation.ingest.cli --stage S2 ...` subjects 1–8 on CSF → **8/8** `s2_report.json` **`pass: true`**. Code reached CSF via **scp** (no origin commit yet).
-- **Deviation (logged):** production not via green Slurm array; `s2_preprocess.sbatch` updated `git pull --ff-only` with continue-on-fail warning for retry after laptop push
+- **Status:** PARTIAL (artefacts PASS; Slurm plan checkbox **open** until green array)
+- **Verification:** `scripts/csf/s2_preprocess.sbatch` added (`--overwrite` on CLI); array **26271590** all tasks **FAILED** `1:0`/`128:0` (~5s, `git pull` in sbatch). **Remediation:** manual serial `python -m mirage_ablation.ingest.cli --stage S2 ...` subjects 1–8 on **CSF login nodes** → **8/8** `s2_report.json` **`pass: true`** (initial deploy via **scp**; commits **`2bc1ad6`** + IQG **`b9e2c7c`** now on `origin/main`).
+- **Production provenance:** scratch H5 attrs / reports likely stamped **`2bc1ad6`** short hash (manual run before IQG fix); **`b9e2c7c`** changes idempotency guards only — **full S2 re-run not required** unless attrs audit fails (spot-check one subject recommended).
+- **Slurm resubmit (optional, closes plan checkbox):** after CSF home `git reset --hard origin/main` (see `docs/CSF/csf-environment.md` § Home clone vs scratch):
+  `sbatch -D ~/scratch/comp30030-mirage-ablation --dependency=afterok:26268187 --export=ALL,BETA_VERSION=betas_fithrf_GLMdenoise_RR,NORM_SETTING=A ~/comp30030-mirage-ablation/scripts/csf/s2_preprocess.sbatch`
+- **Deviation (logged):** production not via green Slurm array; login-node serial CLI vs AGENTS “no compute on login nodes”; `s2_preprocess.sbatch` uses `git pull --ff-only` warn-continue
 
 ## Milestone Record — IP-3 S2 Preprocess
 
@@ -600,11 +603,13 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 |---|------|--------------|--------|-------------|
 | 1 | T-024 | CSF deploy via `scp`; manual CLI not sbatch array | Laptop slice uncommitted; `26271590` git pull failure | logged — investigator to commit/push |
 | 2 | T-024 | `s2_preprocess.sbatch` `git pull --ff-only` + warn continue | Avoid hard-fail when home diverges | operational fix in slice |
+| 3 | T-024 | Manual S2 on CSF **login nodes** (not `sbatch`) | Array failed; serial CLI remediation same session | logged — prefer green `s2_preprocess.sbatch` resubmit (PIR §5) |
 
 ## Summary (IP-3 Phase 2)
 
 - **Tasks completed:** 5 / 5 code tasks; T-024 Slurm acceptance **PARTIAL** (production outputs PASS via manual path)
-- **Recommendation:** **IMPLEMENTATION COMPLETE** for IP-3 code; recommend **slice checkpoint commit** + `git push` + resubmit `s2_preprocess.sbatch`; then **`implementation-quality-gate`** on this slice
+- **Checkpoint / gate:** slice commits **`2bc1ad6`** (S2 feature) + **`b9e2c7c`** (IQG) on `origin/main`; [IQG PASS](docs/quality_gates/2026-12-10-ip3-s2-preprocess-implementation-quality-gate.md) — prior “commit + IQG” recommendation **superseded**
+- **Open operational:** optional green `s2_preprocess.sbatch` array after home reconcile (T-024 plan checkbox)
 
 ## 2026-12-10 — IQG remediation (`s2_run.py`)
 
@@ -617,3 +622,9 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 | IQG re-run | [IQG re-run IP-3 S2](f2afeebc-ee01-4c0e-91c1-21eb8716a7cb) **PASS** (`2bc1ad6..b9e2c7c`, 16/16 pytest, 4b no open high/medium) |
 | PIR | `post_implementation_reviews/2026-12-10-perception-imagery-latent-ablation-s1-s4-ip3-s2-preprocess-review.md` (**`de8cae9`**) — acceptable with reconciliation |
 | IP-3 code `end_sha` | **`b9e2c7c`** (S2 **`2bc1ad6`** + IQG fix) |
+
+## Reconciliation Change Log
+
+| Version | Date | Change | Classification | Source |
+|---|---|---|---|---|
+| v1.1 | 2026-12-10 | IP-3 slice boundary, T-024 narrative, deviations, summary aligned to pushed SHAs and IQG PASS | Alignment | [Post-implementation review 2026-12-10](../post_implementation_reviews/2026-12-10-perception-imagery-latent-ablation-s1-s4-ip3-s2-preprocess-review.md), §8 |

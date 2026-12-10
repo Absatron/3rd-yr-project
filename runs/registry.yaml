@@ -9,6 +9,8 @@ study:
   plan_approved_at: "2026-09-10"
   s1_s4_implementation_plan: implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-implementation-plan.md
   s1_s4_implementation_plan_status: ip3_s2_t024_production_8of8_pass
+  ip3_end_sha: b9e2c7c
+  ip3_git_commits: [2bc1ad6, b9e2c7c]
   ip1_git_commit: "c2722a8"
   ip1_csf_blockers: []
   ip1_format_probe:
@@ -290,6 +292,9 @@ study:
       subject_pass: ["01", "02", "03", "04", "05", "06", "07", "08"]
       s2_report_pattern: "~/scratch/comp30030-mirage-ablation/runs/20261210-s2-setting_a-subjNN/s2_report.json"
       betas_masked_root: "~/scratch/comp30030-mirage-ablation/data/processed/betas_masked/subjNN/"
+      deploy: "scp then serial CLI on CSF login nodes (AGENTS deviation)"
+      production_code_sha: 2bc1ad6
+      note: "Scratch attrs likely 2bc1ad6 short hash; b9e2c7c IQG idempotency fix — spot-check attrs; full re-run optional"
   implementation_decisions:
     recorded_at: "2026-10-27"
     D1_beta_version: betas_fithrf_GLMdenoise_RR
@@ -371,7 +376,7 @@ pipeline_order:
     tasks: [T-030, T-031, T-032, T-033, T-034, T-035, T-036]
 
 provenance:
-  git_commit: c2722a8
+  git_commit: de8cae9
   mirage_fork_commit: null
   mirage_notebook_commit: null
   manifest_sha256: 4c6f3f8ea8db94aaa636248117a7ca41545e9be46bb3bc5acd4e1c790a69cfa8
@@ -508,7 +513,7 @@ milestones:
     blocker: [mirage_hf_weights_incomplete]
     scheduled_clearance: T-031-M1
     s1_neuro_ingest_complete: true
-    notes: "T-014 8/8 PASS 2026-12-10; HF selective production sync T-031-M1 pending"
+    notes: "T-014 S1 8/8 + IP-3 S2 Setting A 8/8 PASS 2026-12-10; T-024 Slurm partial; Setting B deferred B11; HF selective T-031-M1 pending"
   M2_track_a_gate_pass:
     status: blocked
     blocker: [M0_manifest_frozen, M1_data_ready, track_a_not_vendored]

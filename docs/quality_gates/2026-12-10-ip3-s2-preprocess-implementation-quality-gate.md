@@ -87,6 +87,12 @@ Parent pushed remediation to `origin`; gate agent re-ran **4a–4c** on range `2
 
 **N/A** — `b9e2c7c` does not touch `cli.py`, sbatch, secrets, or auth surfaces. Prior slice **4c PASS** (low defense-in-depth items on `cli.py`) remains authoritative.
 
+---
+
+## Documentation reconciliation (2026-12-10)
+
+Per [post-implementation review §8](../../post_implementation_reviews/2026-12-10-perception-imagery-latent-ablation-s1-s4-ip3-s2-preprocess-review.md): §4b row 34 correctly states `s2_preprocess.sbatch` **passes `--overwrite`** (since `2bc1ad6`); operational/idempotency authority includes remediation commit **`b9e2c7c`**. Gate diff ranges: initial `e4a3648..2bc1ad6`, remediation `2bc1ad6..b9e2c7c`.
+
 ## Recommendation
 
 **PIR:** `post_implementation_reviews/2026-12-10-perception-imagery-latent-ablation-s1-s4-ip3-s2-preprocess-review.md` (**`de8cae9`**) — acceptable with reconciliation → **`documentation-reconciliation`** per review §8.

@@ -244,6 +244,12 @@ No experiment runs logged yet.
 
 ---
 
+## 2026-12-10 — IP-3 S2 preprocess (Track B implementation)
+
+**Milestone:** **IP-3 S2 complete** — Setting A **8/8** `s2_report.json` **`pass: true`**; code **`b9e2c7c`** on `origin/main` (slice **`2bc1ad6`** + IQG fix). **T-024 Slurm** plan checkbox **PARTIAL** (array **26271590** FAILED; production via login-node serial CLI — see implementation execution log). **Setting B** perception norms **deferred** until B11 / `clip_audit_status` weights path. Detail: `implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-execution-log.md` § Slice boundary — IP-3; `runs/registry.yaml` → `pipeline_order.IP-3_S2_preprocess`.
+
+---
+
 ## Recommendations
 
 - Keep `ssh -Y csf3` master open when agents run remote commands.

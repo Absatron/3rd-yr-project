@@ -154,4 +154,19 @@ Smoke-tested 2026-10-21: `scripts/csf/slurm_smoke.sbatch` job `23495544` (serial
 | **Transient failures** | `AWS_IO_SOCKET_TIMEOUT` near end of sync → job **FAILED** with partial scratch; **re-sbatch same SUBJ** (sync resumes). Script retries up to 3 passes with adaptive AWS retries. |
 | **Queue diagnosis** | `scontrol show job JOBID` → `Reason=` and `StartTime=` (estimated). `Reason=Priority` on `multicore` ≠ script failure |
 
+### S2 production preprocess (`s2_preprocess.sbatch`, T-024)
+
+| Topic | Detail |
+|-------|--------|
+| **Prerequisite** | S1 complete for subject (`data/processed/betas/subjNN/` + trial tables); ROI on scratch; **D1** beta `betas_fithrf_GLMdenoise_RR` |
+| **Script** | `~/comp30030-mirage-ablation/scripts/csf/s2_preprocess.sbatch` (`#SBATCH -p serial`, `-a 1-8%4`, 1-day walltime) |
+| **Env vars** | `BETA_VERSION` (default `betas_fithrf_GLMdenoise_RR`), `NORM_SETTING` (`A` or `B`; Setting B blocked until CLIP audit) |
+| **Scratch roots** | `MIRAGE_ABLATION_DATA_ROOT=$SCRATCH/data`, `MIRAGE_ABLATION_RUNS_ROOT=$SCRATCH/runs`, conda env `$SCRATCH/envs/track_b` |
+| **Outputs** | `$SCRATCH/data/processed/betas_masked/subjNN/{perception_z_setting_a.h5,norm_stats_setting_a.npz,imagery_z.h5,imagery_mean16.npz}` (+ Setting B filenames when audit allows) |
+| **Run records** | `$SCRATCH/runs/YYYYMMDD-s2-setting_a-subjNN/s2_report.json` (`pass: true`) |
+| **Submit** | After home clone matches `origin/main`: `sbatch -D ~/scratch/comp30030-mirage-ablation --export=ALL,BETA_VERSION=betas_fithrf_GLMdenoise_RR,NORM_SETTING=A ~/comp30030-mirage-ablation/scripts/csf/s2_preprocess.sbatch` |
+| **S1 dependency (optional)** | `sbatch --dependency=afterok:<S1_ARRAY_JOBID> ...` (production S1 parent **26268187** / **26268040** — see `runs/registry.yaml` → `s1_ingest_production`) |
+| **CLI flags** | Jobscript passes `--overwrite` (since IP-3 commit `2bc1ad6`); idempotency requires all four artifacts before skip (`b9e2c7c`) |
+| **Known failure** | Array **26271590** failed when `git pull --ff-only` broke on divergent home after **scp** deploy — reset home per § Home clone vs scratch before retry |
+
 **Later stages** still use **`multicore`**, **high-memory**, or **GPU** partitions for ingest, ridge, and diffusion (see execution plan § CSF3).
