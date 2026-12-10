@@ -12,11 +12,30 @@ study:
   ip3_end_sha: b9e2c7c
   ip3_git_commits: [2bc1ad6, b9e2c7c]
   ip4_s3_gpu_pytest:
-    job_id: 26274607
-    state: FAILED
-    exit_code: "5:0"
+    job_id: 26276444
+    state: COMPLETED
+    exit_code: "0:0"
+    elapsed: "00:00:28"
     submitted_at: "2026-12-10"
-    note: "pytest_track_b git pull to origin/main without IP-4 code; test skipped; resubmit after slice push"
+    git_commit: "500d7f2"
+    checkpoint_commit: "500d7f2"
+    note: "tests/integration/test_embedders_gpu.py 1 passed; track_b INSTALL_GPU=1 job 26275146; CSF embedders.py float32 L2 norm fix (local, unpushed); prior 26274607 skipped pre-slice"
+  ip4_s3_track_b_gpu_env:
+    job_id: 26275146
+    state: COMPLETED
+    exit_code: "0:0"
+    elapsed: "00:06:49"
+    install_gpu: true
+    note: "torch 2.1.0+cu118 + StableCascade/MIRAGE import deps added manually on CSF env; requirements-track-b-gpu.txt updates on laptop unpushed"
+  ip4_s3_targets_array:
+    job_id: 26276516
+    state: PENDING
+    submitted_at: "2026-12-10"
+    partition: gpuL
+    array: "0-3"
+    walltime: "2-0"
+    monitor: "sacct -j 26276516 --format=JobID,State,ExitCode,Elapsed -P"
+    note: "T-036 production; HF CLIP caches rsynced home hub → scratch hf_hub_cache for HF_HUB_OFFLINE"
   ip1_git_commit: "0d6f984"
   ip1_csf_blockers: []
   ip1_format_probe:
@@ -399,8 +418,9 @@ pipeline_order:
   - id: IP-4_S3_targets
     status: in_progress
     depends_on: [T-031-M1, T-030, IP-2_S1_ingest]
-    baseline_sha: 33c02d5
-    notes: "Laptop T-030–T-035 + unit tests PASS; CSF gpu pytest + s3_targets array pending push/commit"
+    baseline_sha: 500d7f2
+    checkpoint_commit: 500d7f2
+    notes: "T-032 GPU PASS job 26276444; T-036 array 26276516 submitted (long); embedders+gpu requirements commit pending this push"
     tasks: [T-030, T-031, T-032, T-033, T-034, T-035, T-036]
 
 provenance:

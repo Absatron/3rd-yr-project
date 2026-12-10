@@ -8,9 +8,21 @@ accelerate==0.24.1
 safetensors
 einops>=0.7.0
 kornia==0.7.1
+opencv-python==4.8.1.78
+matplotlib>=3.7.4
+ipython>=8.0.0
 omegaconf==2.3.0
 ftfy
 regex
 # MIRAGE setup.sh uses plain git+ installs (package metadata names differ)
 git+https://github.com/ildoonet/pytorch-gradual-warmup-lr.git
 git+https://github.com/pabloppp/pytorch-tools
+# StableCascade / MIRAGE SC_Reconstructor import-time deps (third_party/StableCascade/requirements.txt)
+tqdm>=4.66.1
+webdataset>=0.2.79
+wandb>=0.16.2
+munch>=4.0.0
+onnxruntime>=1.16.3
+onnx2torch>=1.5.13
+insightface>=0.7.3
+scikit-learn>=1.3.0

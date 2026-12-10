@@ -683,19 +683,29 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 | `baseline_sha` | `33c02d514d3adda6f9fe4396ddf56999f4d7ffd5` |
 | `mirage_fork_commit` | `7dbc13fb888df0845ea40c4a8c7375cf0bce626f` |
 | `stablecascade_commit` | `7a7d341f729ccaa042920a1fac3e7b9326079aca` |
-| `checkpoint_commit` | waived (investigator slice commit pending) |
+| `checkpoint_commit` | `500d7f2913d1ffd3a4c2c9c388cf288753cd88c2` |
 
 ### T-030 — Submodule pins
-- **Status:** PASS (laptop `git submodule status`)
+- **Status:** PASS (laptop + CSF `git submodule status`)
 - **D7:** `runs/registry.yaml` → `implementation_decisions.D7_mirage_stablecascade_submodules`
 
 ### T-032 — Embedders
-- **Status:** PARTIAL — unit PASS; CSF `@pytest.mark.gpu` pending
+- **Status:** **PASS** — unit + CSF GPU Slurm **26276444** `COMPLETED 0:0` (`test_embedders_gpu` 1 passed)
 
 ### T-033 / T-034 / T-035
-- **Status:** PASS (laptop unit + CLI smoke/resume tests)
+- **Status:** PASS (laptop unit + CLI smoke/resume tests); T-034 real-data acceptance **OPEN** until T-036 array completes
 
 ### T-036 — Production array
-- **Status:** BLOCKED (requires CSF GPU gate + origin push)
+- **Status:** **SUBMITTED** — Slurm **26276516** array `0-3` (`gpuL`, 2d wall); monitor `sacct -j 26276516`
 
 **Laptop:** `pytest tests/unit` **52 passed, 1 skipped** (2026-12-10)
+
+## 2026-12-10 — IP-4 S3 CSF continuation
+
+| Item | Slurm / evidence |
+|------|------------------|
+| track_b GPU env (`INSTALL_GPU=1`) | **26275146** `COMPLETED 0:0` |
+| T-032 GPU gate | **26276444** `COMPLETED 0:0` |
+| T-036 production | **26276516** submitted; CLIP hub rsync → scratch `hf_hub_cache` for `HF_HUB_OFFLINE` |
+
+**Follow-up commit:** `embedders.retrieval_hidden` float32 L2 norm + expanded `requirements-track-b-gpu.txt` (matches CSF hotfix).

@@ -114,8 +114,9 @@ class MirageEmbedders:
         pil_list = self._pil_list(pil_list)
         with torch.no_grad(), self._mirage_cwd():
             out = self._sc.embed_image(pil_list, hidden=True)
-        out = torch.nn.functional.normalize(out, p=2, dim=2)
-        return out.detach().float().cpu().numpy().astype(np.float32)
+        # Normalize in float32 so CPU outputs are unit-norm within test tolerance (T-032).
+        out = torch.nn.functional.normalize(out.detach().float(), p=2, dim=2)
+        return out.cpu().numpy().astype(np.float32)
 
     def text(self, captions: list[str]) -> np.ndarray:
         import torch

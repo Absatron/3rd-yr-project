@@ -653,6 +653,20 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 | PIR | `post_implementation_reviews/2026-12-10-perception-imagery-latent-ablation-s1-s4-ip3-s2-preprocess-review.md` — acceptable with reconciliation |
 | IP-3 code `end_sha` | **`b9e2c7c`** (S2 **`2bc1ad6`** + IQG fix) |
 
+## 2026-12-10 — IP-4 S3 CSF (`checkpoint_commit: 500d7f2`)
+
+| Task | Status | Verification |
+|------|--------|----------------|
+| CSF `git pull` @ `500d7f2` + submodules + `setup_s3_submodules.sh` | PASS | Home HEAD `500d7f2`; MIRAGE/StableCascade SHAs per D7 |
+| track_b GPU env (`INSTALL_GPU=1`) | PASS | Slurm **26275146** `COMPLETED 0:0` |
+| **T-032** GPU integration | **PASS** | Slurm **26276444** `COMPLETED 0:0`; `test_embedders_four_images` 1 passed |
+| **T-036** `s3_targets.sbatch` | **SUBMITTED** | Array **26276516** `0-3` PENDING/RUNNING at handoff |
+| T-034 acceptance (4× heads complete) | **OPEN** | Await array completion + `rows_done` / `targets_meta.json` |
+
+**Blockers / follow-up:** Push laptop changes (`mirage_ablation/mirage_compat/embedders.py`, `requirements-track-b-gpu.txt`) so fresh clones match CSF; optional formalize GPU env pins via `create_track_b_env` + `track_b.lock` commit.
+
+**Deviations:** CSF `embedders.py` hotfix (float32 L2 norm) applied via scp before array; manual `pip install` / numpy-onnx pin on scratch env beyond frozen `track_b.lock`.
+
 ## Reconciliation Change Log
 
 | Version | Date | Change | Classification | Source |
