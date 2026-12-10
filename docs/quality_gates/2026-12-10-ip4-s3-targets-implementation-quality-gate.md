@@ -5,7 +5,7 @@
 **Execution log:** [implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-execution-log.md](../implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-execution-log.md) (§ IP-4 slice boundary, § 2026-12-10 IP-4 S3 CSF continuation)  
 **Diff mode:** range `500d7f2..ebecb34` (4b/4c via natural-language scope on slice files)  
 **Baseline / checkpoint SHAs:** `500d7f2913d1ffd3a4c2c9c388cf288753cd88c2` → `ebecb34` (`fix(s3): skip embedder load when resume head is complete`); docs-only follow-ups `d85fd98`, `9d475d7` on `main` are outside the code checkpoint  
-**Verdict:** **PASS** (4a green on laptop + CSF spot-check; T-036 **26281895** evidence matches log; core S3/provenance/embedder slice sound — one **open High** sbatch manifest-restore edge case, non-blocking for IP-4 acceptance per precedent [T-031-M1 IQG](./2026-12-10-t031-m1-frozen-weights-implementation-quality-gate.md))
+**Verdict:** **PASS** (4a green on laptop + CSF spot-check; T-036 **26281895** evidence matches log; core S3/provenance/embedder slice sound — **4b High closed** post-PIR: `s3_targets.sbatch` scratch manifest backup/restore per reconciliation commit)
 
 ## 4a Verification
 
@@ -18,7 +18,7 @@
 | Execution log alignment | IP-4 § verdict COMPLETE, job IDs, checkpoint `ebecb34` | **PASS** | Matches registry; Slurm **26276444** (T-032 GPU), **26281895** (retrieval finalize) documented |
 | CSF `targets_meta.json` (optional) | `ssh -o BatchMode=yes csf3` — list heads | **PASS** | `['text', 'image_cls', 'vdvae', 'retrieval_hidden']` (4 heads) |
 
-**Log hygiene note:** The IP-4 “Slice boundary” table in the execution log still lists an older `baseline_sha` / `checkpoint_commit` pair (`33c02d5` / `500d7f2`). **Authoritative slice boundary for this gate:** user request + `runs/registry.yaml` (`500d7f2` → `ebecb34`). Recommend reconciling the table in a docs-only edit during PIR.
+**Log hygiene note:** Resolved 2026-12-10 PIR reconciliation — canonical execution log v1.4 lists `baseline_sha` **`500d7f2`**, `checkpoint_commit` **`ebecb34`**.
 
 **Commits in range `500d7f2..ebecb34` (7):** all IP-4-related (embedders, provenance UTF-8, sbatch, S3 CLI/writer, tests, RCA/docs). No unrelated feature work in range.
 
@@ -28,7 +28,7 @@
 
 | Severity | Location | Finding | Status (open/fixed/waived) |
 |----------|----------|---------|----------------------------|
-| High | `scripts/csf/s3_targets.sbatch:45-48` | If `git stash pop` fails after stashing populated CSF `model_weights_manifest.json`, job warns and continues; working tree may hold empty git stub — weakens HG-0 manifest authority on home clone | **open** (harden: copy manifest to `$SCRATCH`/tmp before pull, restore unconditionally) |
+| High | `scripts/csf/s3_targets.sbatch` | If `git stash pop` fails after stashing populated CSF `model_weights_manifest.json`, job warns and continues; working tree may hold empty git stub — weakens HG-0 manifest authority on home clone | **fixed** (PIR §8 ops: copy manifest to `$SCRATCH/tmp/s3_targets_model_weights_manifest.backup` before pull; unconditional restore after git sync) |
 | — | `mirage_ablation/targets/cli.py`, `writer.py` | S3 finalize short-circuit / resume when head complete — no high-severity logic bugs | **PASS** |
 | — | `mirage_ablation/mirage_compat/embedders.py` | Float32 L2 norm on `dim=2` — parity OK | **PASS** |
 | — | `mirage_ablation/provenance.py` | UTF-8 `read_text` for registry/run records on ASCII CSF locale | **PASS** |
@@ -52,7 +52,7 @@
 
 **Recommended before next production Slurm array (IP-5 or re-run):**
 
-- Fix **4b High** sbatch manifest backup/restore (do not rely on stash pop alone).
+- ~~Fix **4b High** sbatch manifest backup/restore~~ **Done** (PIR living-docs + ops reconciliation).
 - Optional: address 4c Low items on caption pickle and fail-closed `git pull` policy.
 
 ## Recommendation

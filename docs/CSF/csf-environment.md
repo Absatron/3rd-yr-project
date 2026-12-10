@@ -197,4 +197,20 @@ Smoke-tested 2026-10-21: `scripts/csf/slurm_smoke.sbatch` job `23495544` (serial
 | **Log** | `$SCRATCH/runs/slurm-logs/hf-<JOBID>.out` |
 | **Registry** | `runs/registry.yaml` → `jobs.hf_selective_t031_m1` (`weights_manifest`, `frozen_weights_root`, job **26272242**) |
 
+### S3 production targets (`s3_targets.sbatch`, T-036)
+
+| Topic | Detail |
+|-------|--------|
+| **Prerequisite** | T-031-M1 weights on scratch + populated **`~/comp30030-mirage-ablation/manifests/model_weights_manifest.json`** (HG-0 authority); IP-2 trial tables; D7 submodules **`third_party/MIRAGE`**, **`third_party/StableCascade`** |
+| **Script** | `~/comp30030-mirage-ablation/scripts/csf/s3_targets.sbatch` (`#SBATCH -p gpuL`, `-G 1`, `--array=0-3`, 2-day walltime) |
+| **Array → head map** | `0` → `image_cls`, `1` → `text`, `2` → `retrieval_hidden`, `3` → `vdvae` |
+| **Env vars** | `MIRAGE_ABLATION_DATA_ROOT=$SCRATCH/data`, `MIRAGE_ABLATION_RUNS_ROOT=$SCRATCH/runs`, `HF_HUB_OFFLINE=1`, `HF_HUB_CACHE=$SCRATCH/data/frozen_weights/hf_hub_cache`, conda env `$SCRATCH/envs/track_b` (GPU / `INSTALL_GPU=1`) |
+| **Home-clone git sync** | Before encode: copy populated **`model_weights_manifest.json`** to **`$SCRATCH/tmp/s3_targets_model_weights_manifest.backup`**; stash manifest if dirty; checkout dirty `embedders.py` / `track_b.lock`; `git pull --ff-only` (warn-continue on failure); `stash pop` if stashed; **always** restore manifest from scratch backup when backup exists |
+| **Submit (full array)** | `sbatch -D ~/scratch/comp30030-mirage-ablation ~/comp30030-mirage-ablation/scripts/csf/s3_targets.sbatch` |
+| **Finalize-only (one head)** | After encode complete but provenance/finalize failed (e.g. OOM on task 2): `sbatch -D ~/scratch/comp30030-mirage-ablation --array=2 ~/comp30030-mirage-ablation/scripts/csf/s3_targets.sbatch` with **`--resume`** (job **26281895** pattern @ **`ebecb34`**) |
+| **CLI flags** | Production jobscript passes `--train-only`, `--resume`, `--determinism-probe` (high RSS on resume when encode already complete — prefer probe off for re-runs after T-032 gate) |
+| **Outputs** | `$SCRATCH/data/processed/targets/{image_cls,text,retrieval_hidden,vdvae}.h5`, `index.parquet`, `targets_meta.json`; run record `$SCRATCH/runs/YYYYMMDD-s3-shared-train-only/` |
+| **Recovery** | **Git pull fail:** reconcile home per stash/checkout pattern (**26276516**). **UTF-8 provenance fail after encode:** fix ≥ **`13984e3`**, resubmit with `--resume` (**26278489**). **Corrupt `vdvae.h5`:** remove partial file before resume if HDF5 open fails (**26277909** cancel). **OOM on finalize with full encode:** `--array=2` (or affected task id) only after **`ebecb34`** |
+| **Registry** | `runs/registry.yaml` → `ip4_s3_targets_*`, `pipeline_order.IP-4_S3_targets` (`baseline_sha` **`500d7f2`**, `checkpoint_commit` **`ebecb34`**) |
+
 **Later stages** still use **`multicore`**, **high-memory**, or **GPU** partitions for ingest, ridge, and diffusion (see execution plan § CSF3).

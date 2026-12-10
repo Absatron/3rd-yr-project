@@ -673,6 +673,7 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 | v1.1 | 2026-12-10 | IP-3 slice boundary, T-024 narrative, deviations, summary aligned to pushed SHAs and IQG PASS | Alignment | [Post-implementation review 2026-12-10](../post_implementation_reviews/2026-12-10-perception-imagery-latent-ablation-s1-s4-ip3-s2-preprocess-review.md), §8 |
 | v1.2 | 2026-12-10 | T-031-M1 slice boundary + completion amendment merged from `docs/implementation_plans/` mirror; `baseline_sha` = `c2722a8`; manifest authority on CSF home | Alignment, Correction | [PIR 2026-12-10 T-031-M1](../post_implementation_reviews/2026-12-10-perception-imagery-latent-ablation-s1-s4-t031-m1-frozen-weights-review.md), §8 |
 | v1.3 | 2026-12-10 | IP-4 S3 T-030–T-035 laptop PASS; T-036 / CSF GPU pending slice push | Evolution | This log § IP-4 slice |
+| v1.4 | 2026-12-10 | IP-4 remediation narrative merged; slice SHAs `500d7f2`/`ebecb34`; IQG PASS + PIR; IP-4 deviations register | Alignment, Correction | [PIR 2026-12-10 IP-4 S3](../post_implementation_reviews/2026-12-10-perception-imagery-latent-ablation-s1-s4-ip4-s3-targets-review.md), §8 |
 
 ---
 
@@ -680,10 +681,12 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 
 | Field | Value |
 |-------|--------|
-| `baseline_sha` | `33c02d514d3adda6f9fe4396ddf56999f4d7ffd5` |
+| `baseline_sha` | `500d7f2913d1ffd3a4c2c9c388cf288753cd88c2` |
 | `mirage_fork_commit` | `7dbc13fb888df0845ea40c4a8c7375cf0bce626f` |
 | `stablecascade_commit` | `7a7d341f729ccaa042920a1fac3e7b9326079aca` |
-| `checkpoint_commit` | `500d7f2913d1ffd3a4c2c9c388cf288753cd88c2` |
+| `checkpoint_commit` | `ebecb34` (T-036 finalize short-circuit; science authority for IP-5) |
+| `slice_commits` | `500d7f2` → `876d9d9`, `81054f6`, `0784c15`, `13984e3`, `f1b85c2`, `3f82ef2`, `ebecb34` |
+| `files_touched` | `third_party/*` (submodules D7), `mirage_ablation/mirage_compat/`, `mirage_ablation/targets/`, `mirage_ablation/provenance.py`, `scripts/csf/s3_targets.sbatch`, `setup_s3_submodules.sh`, `tests/unit/test_*`, `tests/integration/test_embedders_gpu.py` |
 
 ### T-030 — Submodule pins
 - **Status:** PASS (laptop + CSF `git submodule status`)
@@ -700,9 +703,69 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 - **Prior failures:** **26276516** git pull; **26277909** UTF-8; **26278489_2** OOM on embedder resume
 - **Checkpoint:** `ebecb34` (resume finalize short-circuit in S3 CLI)
 
-**Laptop:** `pytest tests/unit` **52 passed, 1 skipped** (2026-12-10)
+**Laptop:** `pytest tests/unit` **54 passed, 1 skipped** (2026-12-10 post-slice; IQG @ `9d475d7`)
 
-## 2026-12-10 — IP-4 S3 CSF continuation
+## Deviations Register (IP-4)
+
+| # | Task | What Changed | Reason | Approved By |
+|---|------|--------------|--------|-------------|
+| 1 | T-036 | Multiple Slurm arrays + **`sbatch --array=2`** finalize | Git dirty home (**26276516**), UTF-8 provenance (**26277909**), OOM on resume (**26278489_2**) | Accepted operational remediation — RCA + registry |
+| 2 | T-032 | CSF `embedders.py` scp hotfix before **`876d9d9`** push | GPU norm fix needed before production encode | Accepted ops (IP-3 class) — prefer push-then-pull |
+| 3 | T-032 / env | Manual GPU packages on scratch env beyond frozen `track_b.lock` | StableCascade import on **26275146** | Accepted technical debt until `create_track_b_env` + lock commit |
+| 4 | T-034 | `finalize_complete_head` skips embedder when `rows_done==N` | OOM loading embedder on complete `retrieval_hidden.h5` | Accepted intended behaviour (**`ebecb34`**) |
+| 5 | T-036 | `--determinism-probe` on production sbatch | Operational guard; contributed to high RSS on resume | Accepted — document prod vs smoke (drop on resume TBD) |
+| 6 | T-036 | `s3_targets.sbatch` stash/checkout/`pull --ff-only` warn-continue | Unblock dirty CSF home | Accepted; IQG 4b High manifest scratch backup **landed** post-PIR |
+
+## Summary (IP-4 Phase 3)
+
+- **Tasks completed:** T-030–T-035 laptop + CSF; T-036 production **PASS** (split finalize job)
+- **Checkpoint / gate:** [IQG PASS](../docs/quality_gates/2026-12-10-ip4-s3-targets-implementation-quality-gate.md) (2026-12-10; slice `500d7f2..ebecb34`) — prior “recommend IQG” **superseded**
+- **PIR:** [IP-4 S3 targets](../post_implementation_reviews/2026-12-10-perception-imagery-latent-ablation-s1-s4-ip4-s3-targets-review.md) — acceptable with reconciliation (this v1.4 entry)
+- **Open operational:** optional CSF `create_track_b_env` `INSTALL_GPU=1` to align scratch env with `requirements-track-b-gpu.txt` / `track_b.lock`
+
+## 2026-12-10 — IP-4 S3 CSF (`checkpoint_commit: 500d7f2`)
+
+| Task | Status | Verification |
+|------|--------|----------------|
+| CSF `git pull` @ `500d7f2` + submodules + `setup_s3_submodules.sh` | PASS | Home HEAD `500d7f2`; MIRAGE/StableCascade SHAs per D7 |
+| track_b GPU env (`INSTALL_GPU=1`) | PASS | Slurm **26275146** `COMPLETED 0:0` |
+| **T-032** GPU integration | **PASS** | Slurm **26276444** `COMPLETED 0:0`; `test_embedders_four_images` 1 passed |
+| **T-036** `s3_targets.sbatch` | **PASS** | Array **26278489** (tasks 0/1/3 `0:0`; task 2 OOM) + **26281895** finalize @ **`ebecb34`** |
+| T-034 acceptance (4× heads complete) | **PASS** | `targets_meta.json` 4 heads, N=69566, 6 D4 exceptions; all HDF5 `rows_done=69566` |
+
+**Blockers / follow-up:** None for git-pull fast-fail; optional formalize GPU env pins via `create_track_b_env` + `track_b.lock` commit.
+
+**Deviations:** CSF `embedders.py` hotfix was scp before **`876d9d9`**; **`0784c15`** hardens sbatch git sync; manual `pip install` / numpy-onnx pin on scratch env beyond frozen `track_b.lock`.
+
+## 2026-12-10 — T-036 array 26276516 remediation (`0784c15`)
+
+| Step | Result |
+|------|--------|
+| Root cause | `s3_targets.sbatch` bare `git pull` + `set -e`; dirty `embedders.py` on CSF home |
+| Sbatch fix | Stash `model_weights_manifest.json`; checkout `embedders.py` / `track_b.lock`; `pull --ff-only` warn-continue; `stash pop` manifest |
+| CSF home reconcile | Manual same pattern; HEAD **`0784c15`**; manifest hashes preserved (uncommitted) |
+| Resubmit | Array **26277909**; **26277909_0 RUNNING** past pull phase; **1–3 PENDING** `QOSGrpGRES` |
+
+## 2026-12-10 — T-036 array 26277909 post-encode UTF-8 (`13984e3`)
+
+| Step | Result |
+|------|--------|
+| Root cause | `_load_registry()` `Path.read_text()` without `encoding=utf-8`; CSF ASCII locale vs UTF-8 `registry.yaml` comment (em dash) |
+| Encode | **PASS** for **image_cls**, **text**, **retrieval_hidden** (`rows_done=69566`); failure at `new_run_record` after `write_targets_meta` |
+| Cancel | Tasks **2–3** scancel (avoid wasted GPU); **vdvae.h5** corrupt from mid-write cancel |
+| Fix | **`13984e3`** — explicit UTF-8 on registry/sidecar/run.json reads + unit test |
+| Resubmit | Array **26278489** @ **`13984e3`**, `--resume` |
+
+## 2026-12-10 — T-036 array 26278489 + retrieval finalize 26281895 (`ebecb34`)
+
+| Step | Result |
+|------|--------|
+| Array **26278489** | Tasks **0,1,3** **COMPLETED** `0:0`; task **2** **OUT_OF_MEMORY** `0:125` (~83GB RSS) — embedder load on fully encoded `retrieval_hidden.h5` |
+| Code fix | **`ebecb34`** — `finalize_complete_head`: skip `MirageEmbedders` when `--resume` and `rows_done==N`; chunked NaN scan |
+| Resubmit | **`sbatch --array=2`** → **26281895** **COMPLETED** `0:0` (~7m19s, ~17GB RSS) |
+| T-034 / T-036 | **PASS** — four heads in `targets_meta.json`; scratch run `20261210-s3-shared-train-only` |
+
+## 2026-12-10 — IP-4 S3 CSF continuation (summary table)
 
 | Item | Slurm / evidence |
 |------|------------------|
@@ -715,4 +778,4 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 
 **Commits:** **`876d9d9`** embedders float32 L2 norm; **`0784c15`** `s3_targets.sbatch` git sync; **`13984e3`** provenance UTF-8; **`ebecb34`** S3 resume finalize.
 
-**IP-4 slice verdict:** **COMPLETE** — recommend **implementation-quality-gate** (`baseline_sha` `500d7f2`, `checkpoint_commit` `ebecb34`).
+**IP-4 slice verdict:** **COMPLETE** — IQG **PASS** + PIR (**`baseline_sha` `500d7f2`**, **`checkpoint_commit` `ebecb34`**).

@@ -11,6 +11,8 @@ study:
   s1_s4_implementation_plan_status: ip4_s3_targets_complete
   ip3_end_sha: b9e2c7c
   ip3_git_commits: [2bc1ad6, b9e2c7c]
+  ip4_git_commits: [500d7f2, 876d9d9, 81054f6, 0784c15, 13984e3, f1b85c2, 3f82ef2, ebecb34]
+  ip4_pir: post_implementation_reviews/2026-12-10-perception-imagery-latent-ablation-s1-s4-ip4-s3-targets-review.md
   ip4_s3_gpu_pytest:
     job_id: 26276444
     state: COMPLETED
@@ -460,7 +462,8 @@ pipeline_order:
     checkpoint_commit: ebecb34
     completed_at: "2026-12-10"
     quality_gate: "PASS 2026-12-10 — docs/quality_gates/2026-12-10-ip4-s3-targets-implementation-quality-gate.md (e0db7bdb; 500d7f2..ebecb34)"
-    notes: "T-036 arrays 26278489 (3/4) + 26281895 retrieval_hidden finalize; T-034 real-data PASS (4 heads, N=69566, 6 D4 exceptions); IQG open High sbatch stash-pop hardening deferred"
+    post_implementation_review: post_implementation_reviews/2026-12-10-perception-imagery-latent-ablation-s1-s4-ip4-s3-targets-review.md
+    notes: "T-036 arrays 26278489 (3/4) + 26281895 retrieval_hidden finalize; T-034 real-data PASS (4 heads, N=69566, 6 D4 exceptions); s3_targets.sbatch $SCRATCH/tmp manifest backup+restore (IQG 4b High closed post-PIR reconciliation)"
     tasks: [T-030, T-031, T-032, T-033, T-034, T-035, T-036]
 
 provenance:

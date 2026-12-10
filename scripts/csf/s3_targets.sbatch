@@ -27,8 +27,13 @@ export MIRAGE_ABLATION_RUNS_ROOT="${SCRATCH}/runs"
 export HF_HUB_OFFLINE=1
 export HF_HUB_CACHE="${SCRATCH}/data/frozen_weights/hf_hub_cache"
 
-mkdir -p "${SCRATCH}/runs/slurm-logs"
+mkdir -p "${SCRATCH}/runs/slurm-logs" "${SCRATCH}/tmp"
 cd "${REPO}"
+_manifest_path="${REPO}/manifests/model_weights_manifest.json"
+_manifest_backup="${SCRATCH}/tmp/s3_targets_model_weights_manifest.backup"
+if [[ -f "${_manifest_path}" ]]; then
+  cp -f "${_manifest_path}" "${_manifest_backup}"
+fi
 _manifest_stashed=0
 if [[ -n "$(git status --porcelain -- manifests/model_weights_manifest.json)" ]]; then
   git stash push -m "s3_targets: preserve CSF weights manifest" -- manifests/model_weights_manifest.json
@@ -44,8 +49,11 @@ if ! git pull --ff-only; then
 fi
 if [[ "${_manifest_stashed}" -eq 1 ]]; then
   if ! git stash pop; then
-    echo "WARNING: stash pop for model_weights_manifest failed; CSF manifest may need manual restore" >&2
+    echo "WARNING: stash pop for model_weights_manifest failed; restoring from scratch backup" >&2
   fi
+fi
+if [[ -f "${_manifest_backup}" ]]; then
+  cp -f "${_manifest_backup}" "${_manifest_path}"
 fi
 git submodule update --init third_party/MIRAGE third_party/StableCascade
 bash "${REPO}/scripts/csf/setup_s3_submodules.sh"

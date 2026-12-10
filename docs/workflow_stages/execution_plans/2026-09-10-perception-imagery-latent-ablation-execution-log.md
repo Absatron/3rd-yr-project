@@ -252,7 +252,7 @@ No experiment runs logged yet.
 
 ## 2026-12-10 — IP-4 S3 targets (T-036 production)
 
-**Status:** **COMPLETE** — T-036 production targets on scratch: four heads **`69566/69566`**, `targets_meta.json` + run record **`20261210-s3-shared-train-only`**. Array **26278489** tasks 0/1/3 **`0:0`**; task 2 OOM → finalize job **26281895** @ **`ebecb34`**. Next: **implementation-quality-gate** (IP-4), then IP-5 / S4 per implementation plan. Detail: `runs/execution_log.md`, `runs/registry.yaml` → `ip4_s3_targets_*`.
+**Status:** **COMPLETE** — T-036 production targets on scratch: four heads **`69566/69566`**, `targets_meta.json` + run record **`20261210-s3-shared-train-only`**. Array **26278489** tasks 0/1/3 **`0:0`**; task 2 OOM → finalize job **26281895** @ **`ebecb34`**. [IQG PASS](../../../docs/quality_gates/2026-12-10-ip4-s3-targets-implementation-quality-gate.md) (`500d7f2..ebecb34`); [PIR IP-4 S3](../../../post_implementation_reviews/2026-12-10-perception-imagery-latent-ablation-s1-s4-ip4-s3-targets-review.md) (reconciliation applied). **Next:** IP-5 / S4 per implementation plan. Detail: `implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-execution-log.md` § IP-4; `runs/execution_log.md`; `runs/registry.yaml` → `ip4_s3_targets_*`.
 
 ---
 

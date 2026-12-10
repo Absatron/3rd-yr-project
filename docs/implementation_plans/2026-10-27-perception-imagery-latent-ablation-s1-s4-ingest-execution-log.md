@@ -6,7 +6,7 @@
 **Executor:** AI-assisted (execute-implementation-plan)
 **Milestone scope:** IP-1 only (T-001, T-002, T-003, T-004, T-005, T-050; T-004b scripts)
 
-**Execution log authority (2026-12-10):** Canonical log is [`implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-execution-log.md`](../../implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-execution-log.md). The **T-031-M1** slice boundary and completion amendment are merged there (doc reconciliation); sections below remain a historical mirror.
+**Mirror — do not edit IP-4 here.** Canonical authority: [`implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-execution-log.md`](../../implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-execution-log.md) (v1.4: IP-4 slice boundary, deviations register, T-036 remediation, IQG/PIR links). Duplicate IP-4 sections below are **historical** — edit canonical only.
 
 ---
 
@@ -653,19 +653,36 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 | PIR | `post_implementation_reviews/2026-12-10-perception-imagery-latent-ablation-s1-s4-ip3-s2-preprocess-review.md` — acceptable with reconciliation |
 | IP-3 code `end_sha` | **`b9e2c7c`** (S2 **`2bc1ad6`** + IQG fix) |
 
-## 2026-12-10 — IP-4 S3 CSF (`checkpoint_commit: 500d7f2`)
+> **Mirror notice (2026-12-10):** IP-4 S3 remediation narrative is **canonical** in [`implementation_plans/2026-10-27-…-s1-s4-ingest-execution-log.md`](../../implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-execution-log.md) § Slice boundary — IP-4 and § Deviations Register (IP-4). Do not edit duplicated sections here.
 
-| Task | Status | Verification |
-|------|--------|----------------|
-| CSF `git pull` @ `500d7f2` + submodules + `setup_s3_submodules.sh` | PASS | Home HEAD `500d7f2`; MIRAGE/StableCascade SHAs per D7 |
-| track_b GPU env (`INSTALL_GPU=1`) | PASS | Slurm **26275146** `COMPLETED 0:0` |
-| **T-032** GPU integration | **PASS** | Slurm **26276444** `COMPLETED 0:0`; `test_embedders_four_images` 1 passed |
-| **T-036** `s3_targets.sbatch` | **PASS** | Array **26278489** (tasks 0/1/3 `0:0`; task 2 OOM) + **26281895** finalize @ **`ebecb34`** |
-| T-034 acceptance (4× heads complete) | **PASS** | `targets_meta.json` 4 heads, N=69566, 6 D4 exceptions; all HDF5 `rows_done=69566` |
+## Slice boundary — IP-4 Phase 3 (S3 targets T-030–T-036)
 
-**Blockers / follow-up:** None for git-pull fast-fail; optional formalize GPU env pins via `create_track_b_env` + `track_b.lock` commit.
+| Field | Value |
+|-------|--------|
+| `baseline_sha` | `500d7f2913d1ffd3a4c2c9c388cf288753cd88c2` |
+| `checkpoint_commit` | `ebecb34` |
+| `commit_range` | `500d7f2` … `876d9d9`, `0784c15`, `13984e3`, `ebecb34` |
+| `mirage_fork_commit` | per D7 / `runs/registry.yaml` |
+| `pytest` (laptop) | **54 passed, 1 skipped** @ docs-only `9d475d7` (+2 tests after `ebecb34`) |
+| **IQG** | [PASS](../../docs/quality_gates/2026-12-10-ip4-s3-targets-implementation-quality-gate.md) 2026-12-10 (4b High manifest stash open — non-blocking) |
+| **PIR** | [IP-4 S3 targets review](../../post_implementation_reviews/2026-12-10-perception-imagery-latent-ablation-s1-s4-ip4-s3-targets-review.md) — acceptable with reconciliation |
 
-**Deviations:** CSF `embedders.py` hotfix was scp before **`876d9d9`**; **`0784c15`** hardens sbatch git sync; manual `pip install` / numpy-onnx pin on scratch env beyond frozen `track_b.lock`.
+| Task | Status | Notes |
+|------|--------|--------|
+| T-030–T-035 | PASS | Laptop + CSF; `setup_s3_submodules.sh` symlink layout |
+| T-032 GPU | PASS | **26276444** |
+| T-036 / T-034 real data | PASS | **26278489** + finalize **26281895**; N=69566, 6 D4 exceptions |
+
+### Deviations Register (IP-4)
+
+| # | Task | What changed | Reason |
+|---|------|--------------|--------|
+| 1 | T-036 | Multiple Slurm attempts + split `sbatch --array=2` finalize | git pull, UTF-8, OOM — see remediation sections below |
+| 2 | T-032/T-036 | `scp` hotfix before **`876d9d9`** push | Same class as IP-3 deploy |
+| 3 | T-036 | `s3_targets.sbatch` runs `--determinism-probe` on production | Ops — omit on full encode/resume per reconciled plan T-036 |
+| 4 | Env | Manual GPU pip beyond `track_b.lock` | **26275146**; debt until `create_track_b_env` + lock refresh |
+
+**Follow-up (ops, not blocking IP-4 acceptance):** IQG 4b High manifest backup before `git pull`; optional CSF GPU env re-freeze.
 
 ## 2026-12-10 — T-036 array 26276516 remediation (`0784c15`)
 
@@ -695,10 +712,21 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 | Resubmit | **`sbatch --array=2`** → **26281895** **COMPLETED** `0:0` (~7m19s, ~17GB RSS) |
 | T-034 / T-036 | **PASS** — four heads in `targets_meta.json`; scratch run `20261210-s3-shared-train-only` |
 
-**IP-4 slice checkpoint:** `ebecb34` (`baseline_sha` `500d7f2`). Recommend **implementation-quality-gate** before PIR.
+**IP-4 slice verdict:** **COMPLETE** — IQG PASS; PIR acceptable with reconciliation (`ebecb34`, `baseline_sha` `500d7f2`).
 
 ## Reconciliation Change Log
 
 | Version | Date | Change | Classification | Source |
 |---|---|---|---|---|
 | v1.1 | 2026-12-10 | IP-3 slice boundary, T-024 narrative, deviations, summary aligned to pushed SHAs and IQG PASS | Alignment | [Post-implementation review 2026-12-10](../../post_implementation_reviews/2026-12-10-perception-imagery-latent-ablation-s1-s4-ip3-s2-preprocess-review.md), §8 |
+| v1.2 | 2026-12-10 | IP-4 slice boundary SHAs, deviations register, mirror banner; deduped IP-4 summary table; IQG PASS supersedes gate recommendation | Alignment, Correction | [PIR 2026-12-10 IP-4 S3 targets](../../post_implementation_reviews/2026-12-10-perception-imagery-latent-ablation-s1-s4-ip4-s3-targets-review.md), §8 |
+| v1.4 | 2026-12-10 | PIR §8 reconciliation: canonical log merged; IQG 4b High `s3_targets.sbatch` manifest scratch backup; living docs (registry, CSF runbook, study log) | Alignment | PIR §8 + execute-implementation-plan ops |
+
+## 2026-12-10 — PIR §8 living-docs + IQG 4b High ops
+
+| Item | Result |
+|------|--------|
+| Canonical execution log | v1.4 — `baseline_sha` `500d7f2`, `checkpoint_commit` `ebecb34`, IP-4 deviations, merged T-036 remediation |
+| `s3_targets.sbatch` | Copy `model_weights_manifest.json` → `$SCRATCH/tmp/s3_targets_model_weights_manifest.backup` before git sync; restore unconditionally after pull/stash |
+| IQG 4b High | **Closed** in gate report |
+| pytest | **54 passed, 1 skipped** (unit; pre-push verification on laptop) |
