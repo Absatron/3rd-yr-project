@@ -119,7 +119,7 @@ def run_checklist(setting: str = "A") -> list[ChecklistItem]:
             if n_fit != len(subj_train):
                 norm_ok = False
             norm_evidence[f"subj{subject:02d}"] = {"n_fit": n_fit, "train_rows": len(subj_train)}
-        l1_pass = not leak_imagery.any() and norm_ok
+        l1_pass = (not leak_imagery) and norm_ok
         items.append(
             ChecklistItem(
                 id="L1",
