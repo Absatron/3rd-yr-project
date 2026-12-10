@@ -420,7 +420,7 @@ pipeline_order:
     depends_on: [T-031-M1, T-030, IP-2_S1_ingest]
     baseline_sha: 500d7f2
     checkpoint_commit: 500d7f2
-    notes: "T-032 GPU PASS job 26276444; T-036 array 26276516 submitted (long); embedders+gpu requirements commit pending this push"
+    notes: "T-032 GPU PASS 26276444; T-036 array 26276516 PENDING/RUNNING (long); laptop fix 876d9d9 pushed"
     tasks: [T-030, T-031, T-032, T-033, T-034, T-035, T-036]
 
 provenance:
