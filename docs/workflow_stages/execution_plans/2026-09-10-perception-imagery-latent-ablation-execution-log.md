@@ -42,10 +42,10 @@ Kickoff (2026-09-10) created docs and registry. **2026-10-03–05:** CSF home/sc
 | **B8** | `track_a/` + MIRAGE fork not vendored | Track A gate (M2) | Deferred post-M1 perception sync |
 | ~~B9~~ | ~~Slurm smoke not recorded~~ | — | **Resolved 2026-10-21** — job `23495544` |
 | ~~B10~~ | ~~M0 scratch sync in progress~~ | — | **Resolved 2026-10-21** — log `2026-10-21T16:15:38+01:00`; ~12G `data/raw` |
-| **B11** | CLIP semantic audit `pending_weights` | S0.2 incomplete | HF selective job delivered captions only; no `*clip*` paths on `reesekneeland/MIRAGE` dataset — need CLIP source per plan |
+| **B11** | CLIP semantic audit **not re-run** | Setting B / S0.2 | Weights on scratch (**T-031-M1** Hub CLIP); `clip_audit_status` still `pending_weights` until S0.2 audit re-executed — not an HF download blocker |
 | **B12** | ~~S1–S4 ingest CLIs not implemented~~ | — | **Resolved (code)** 2026-10-28 IP-2 — S1 CLI + tests on laptop |
 | ~~**B13**~~ | ~~T-011 imagery beta row mapper~~ | — | **Resolved 2026-12-09** — `e635c8a`; T-015 **26202382** PASS (8/8 behav after sync **26201734**) |
-| **B14** | T-014 production S1 ingest (`s1_ingest.sbatch`) | M1 completion | **Pilot subj01 approved** 2026-12-09 (replaces T-015 v2 smoke post–T-004b); full 1–8 after pilot PASS |
+| ~~**B14**~~ | ~~T-014 production S1 ingest~~ | — | **Resolved 2026-12-10** — 8/8 `s1_report` PASS; IQG + PIR + doc reconciliation on `origin/main` |
 
 ---
 
@@ -54,7 +54,7 @@ Kickoff (2026-09-10) created docs and registry. **2026-10-03–05:** CSF home/sc
 | Milestone | Target stages | Status | Notes |
 | --------- | ------------- | ------ | ----- |
 | **M0** — Manifest frozen | S0 | **COMPLETE** | HG-0 signed 2026-10-22; SHA256 in registry |
-| **M1** — Data ready | S1–S4 | **IN PROGRESS** | v3 betas 8/8; probe PASS; **T-015 PASS**; **T-014 pilot** **26207001** PENDING (retry after **26206673** OOM; full array after pilot PASS) |
+| **M1** — Data ready | S1–S4 | **COMPLETE** (neuro + weights) | T-014 8/8; IP-3 S2 Setting A 8/8; **T-031-M1** **26272242**; Setting B / full S4 splits deferred **B11** |
 | **M2** — Track A gate pass | TA.1–TA.5 | **BLOCKED** | Needs M0, M1, B8 |
 | M3 — Track B ridges fit | S5–S6 | NOT STARTED | — |
 | M4 — Latent cache complete | S7 | NOT STARTED | — |

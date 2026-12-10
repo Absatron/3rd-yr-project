@@ -563,7 +563,7 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 | **Sequence** | IP-2 S1 ✅ → **(IP-3 S2 ∥ T-031-M1)** → IP-4 S3 (blocked until T-031-M1 + T-030 + trial tables from IP-2) |
 | **Scope** | Profiles `s3_mirage` (stage C, effnet, previewer, VDVAE), `s3_mindeye`, Hub `s3_clip` (ViT-L/14 + bigG — **B11** audit path); partial job **23495715** superseded |
 | **Clears** | `mirage_hf_weights_incomplete`; enables B11 weights re-run and S3 offline CLIP probes |
-| **Status** | **scheduled** — route `execute-implementation-plan` for T-031 implementation/sbatch when investigator starts IP-4 prep |
+| **Status** | **COMPLETE** — [T-031-M1 HF job failure fix](1386577d-1880-40d6-92e7-eab0ca14640f); jobs **26271861** FAILED (transformers probe) → **26272242** PASS (`HF_SKIP_DOWNLOAD=1`, **11:58**); fix **`0d6f984`**, docs **`ba958da`**; manifest **63 files** populated |
 
 ---
 
