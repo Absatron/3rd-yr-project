@@ -357,7 +357,7 @@ pipeline_order:
     tasks: [T-030, T-031, T-032, T-033, T-034, T-035, T-036]
 
 provenance:
-  git_commit: 2780aa4
+  git_commit: 2bc1ad6
   mirage_fork_commit: null
   mirage_notebook_commit: null
   manifest_sha256: 4c6f3f8ea8db94aaa636248117a7ca41545e9be46bb3bc5acd4e1c790a69cfa8

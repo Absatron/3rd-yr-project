@@ -562,8 +562,8 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 | Field | Value |
 |-------|--------|
 | `baseline_sha` | `e4a3648936aff067033e8467e5a9f245058ab898` |
-| `end_sha` | `2780aa4` |
-| `checkpoint_commit` | `2780aa4` — IP-3 S2 slice checkpoint |
+| `end_sha` | `2bc1ad6` |
+| `checkpoint_commit` | `2bc1ad6` — IP-3 S2 slice checkpoint |
 | `files_touched` | `mirage_ablation/ingest/preprocess.py`, `mirage_ablation/ingest/s2_run.py`, `mirage_ablation/ingest/cli.py`, `scripts/csf/s2_preprocess.sbatch`, `tests/unit/test_preprocess.py`, `tests/unit/test_preprocessing_no_imagery_leak.py`, `tests/unit/test_ingest_cli_s2.py`, `runs/registry.yaml`, `runs/execution_log.md` |
 
 ### T-020: Perception normalisation
