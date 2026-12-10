@@ -210,6 +210,42 @@ study:
         failure: "parity_session1 false mismatch (NIfTI voxel_order bug)"
         git_commit: "10c7517"
       prior_cancelled_job_id: 26207001
+    s1_ingest_production_array:
+      job_id: 26268040
+      array: "1-8%4"
+      state: PARTIAL
+      submitted_at: "2026-12-10"
+      git_commit: "8cf8fe4"
+      beta_version: betas_fithrf_GLMdenoise_RR
+      partition: multicore_small
+      cpus: 4
+      memory_request: "16G"
+      walltime: "1-0"
+      submit_command: "sbatch -p multicore_small -n 4 --mem=16G -D ~/scratch/comp30030-mirage-ablation --export=ALL,BETA_VERSION=betas_fithrf_GLMdenoise_RR --array=1-8%4 ~/comp30030-mirage-ablation/scripts/csf/s1_ingest.sbatch"
+      log_pattern: "~/scratch/comp30030-mirage-ablation/runs/slurm-logs/s1-26268040_%a.out"
+      monitor: "sacct -j 26268040 --format=JobID,State,ExitCode,Elapsed,MaxRSS,End -P"
+      b14_approved_at: "2026-12-10"
+      b14_approved_by: investigator
+      note: "B14 full array; subj01 via _1; subj02 FAIL missing ROI; 3-8 cancelled; see s1_ingest_production_array_2_8"
+      subj02_failure: "missing nsdgeneral.nii.gz subj02-08 before ROI sync 2026-12-10"
+    s1_ingest_production_array_2_8:
+      job_id: 26268187
+      array: "2-8%4"
+      state: RUNNING
+      subj04_git_pull_failure:
+        task_id: 26268187_4
+        exit_code: "1:0"
+        note: "git pull in s1_ingest.sbatch — refs/heads/main not fetched; resubmit subj04 only after home repo pull OK"
+      acceptance_poll_at: "2026-12-10"
+      subject_pass:
+        "01": { job: "26268040_1", pass: true }
+        "03": { job: "26268187_3", pass: true }
+      submitted_at: "2026-12-10"
+      beta_version: betas_fithrf_GLMdenoise_RR
+      partition: multicore_small
+      prerequisite: "ROI sync subj02-08 complete"
+      monitor: "sacct -j 26268187 --format=JobID,State,ExitCode,Elapsed -P"
+      parent_job_id: 26268040
   implementation_decisions:
     recorded_at: "2026-10-27"
     D1_beta_version: betas_fithrf_GLMdenoise_RR
@@ -220,6 +256,10 @@ study:
       approved_at: "2026-12-09"
       approved_by: investigator
       note: "Trial tables PASS 26202382; T-014 array=1 v3 replaces test_s1_smoke (v2); see implementation execution log amendment"
+    D_B14_t014_full_array:
+      approved_at: "2026-12-10"
+      approved_by: investigator
+      note: "Full sbatch --array=1-8%4 production S1 after pilot 26267574 PASS; job 26268040"
   manifest_version: "1.0.0"
 
 provenance:
@@ -323,7 +363,20 @@ data_access:
     slurm_state: COMPLETE
     submit_command: "sbatch --export=SUBJ=NN scripts/csf/sync_m1_perception_subj.sbatch"
     cancelled_multicore_jobs: [23816141, 23824709, 23826369]
-  notes: "M1: T-015 PASS; T-014 pilot 26267574 subj01 PASS (parity_session1 OK); array 2–8 pending B14 approval"
+  m1_roi_sync:
+    formalized_at: "2026-12-10"
+    prerequisite_for: T-014
+    scripts:
+      - scripts/csf/sync_m1_roi.sh
+      - scripts/csf/sync_m1_roi_array.sbatch
+      - scripts/csf/sync_m1_roi_subj.sbatch
+    s3_prefix: "s3://natural-scenes-dataset/nsddata/ppdata/subjNN/func1pt8mm/roi/"
+    not_in_t004b: "perception beta sync uses nsddata_betas/ only"
+    submit_command: "sbatch -D ~/scratch/comp30030-mirage-ablation ~/comp30030-mirage-ablation/scripts/csf/sync_m1_roi_array.sbatch"
+    ad_hoc_remediation_at: "2026-12-10"
+    ad_hoc_note: "26268040_2 FAIL missing nsdgeneral; aws s3 sync subj02-08 on scratch before resubmit 26268187"
+    subjects_on_scratch_verified: ["01", "02", "03", "04", "05", "06", "07", "08"]
+  notes: "M1: T-014 production 26268040+26268187; ROI prerequisite formalized 2026-12-10; pilot 26267574 PASS"
 
 tracks:
   A:
@@ -336,7 +389,7 @@ tracks:
     status: not_started
     authoritative_for: [S8_decoder_metrics, S10_reconstruction, S11_statistics]
     artifact_root: artifacts/
-    package_status: ip2_s1_t014_pilot_subj01_pass  # pilot PASS 26267574; full array 2–8 needs B14 approval
+    package_status: ip2_s1_t014_production_array_running  # job 26268040 1-8%4; B14 approved 2026-12-10
 
 milestones:
   M0_manifest_frozen:

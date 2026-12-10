@@ -135,6 +135,7 @@ Smoke-tested 2026-10-21: `scripts/csf/slurm_smoke.sbatch` job `23495544` (serial
 | **Submit (one subject)** | `sbatch -D ~/scratch/comp30030-mirage-ablation --export=SUBJ=02,BETA_VERSION=betas_fithrf_GLMdenoise_RR ~/comp30030-mirage-ablation/scripts/csf/sync_m1_perception_subj.sbatch` |
 | **Submit (8 parallel, T-004b)** | `sbatch -D ~/scratch/comp30030-mirage-ablation ~/comp30030-mirage-ablation/scripts/csf/sync_m1_perception_array.sbatch` (`#SBATCH -a 1-8%8` → subj01…08) — investigator-approved deviation from sequential policy (2026-12-09) |
 | **Imagery v3 (T-004b)** | `sync_m1_imagery_array.sbatch` or per-subject `sync_m1_imagery_subj.sbatch` + `sync_m1_imagery_betas.sh` |
+| **ROI masks (before T-014)** | **Not** part of T-004b perception sync (`nsddata_betas/...` only). Required: `nsddata/ppdata/subjNN/func1pt8mm/roi/nsdgeneral.nii.gz` on scratch for all 8 subjects. **`sync_m1_roi_array.sbatch`** (`#SBATCH -a 1-8%8`, `serial`) or `sync_m1_roi_subj.sbatch` + `sync_m1_roi.sh`. Submit: `sbatch -D ~/scratch/comp30030-mirage-ablation ~/comp30030-mirage-ablation/scripts/csf/sync_m1_roi_array.sbatch` |
 | **Why not multicore** | On CSF3 (2026-10-26), `multicore` jobs sat **PENDING (Priority)** for days; **`serial`** started within ~1 minute |
 | **Runtime** | ~7–45 min active sync per subject once **RUNNING** (depends on subject size and retries) |
 | **Monitor** | `squeue -u $USER`; `sacct -j JOBID -X`; `tail slurm-m1-subj-JOBID.out`; `du -sh ~/scratch/.../data/raw/nsd/betas/subjNN` |

@@ -471,4 +471,22 @@ Detail: `implementation_plans/2026-10-27-…-s1-s4-ingest-execution-log.md` § A
 
 **2026-12-10 — Parity fix + T-014 pilot rerun (execute-implementation-plan):** Commit **80979ca** — `parity_check_session_trial` uses `_masked_nifti_native_vector` for NIfTI; HDF5 unchanged via `_masked_trial_vector`. Laptop `pytest tests/unit/test_betas_reader.py` **6 passed** (incl. NSD-axis fixture). CSF `git pull` → **80979ca**. Pilot **26267574** (`26267574_1`, `multicore_small -n 4 --mem=16G`, `--array=1`, `--overwrite`). **COMPLETED** `0:0` (~10:12); log `runs/slurm-logs/s1-26267574_1.out`. `s1_report.json` **`pass: true`**; `parity_session1.pass: true` trials **0/374/749**. **B14:** array 2–8 **not** submitted (await investigator approval).
 
+**2026-12-10 — T-014 full production array (investigator B14 approved):** Submitted **26268040** (`--array=1-8%4`, `multicore_small -n 4 --mem=16G`, `BETA_VERSION=betas_fithrf_GLMdenoise_RR`, `--overwrite` via sbatch). Monitor: `ssh -o BatchMode=yes csf3 'sacct -j 26268040 --format=JobID,State,ExitCode,Elapsed,MaxRSS,End -P'`. Logs: `~/scratch/comp30030-mirage-ablation/runs/slurm-logs/s1-26268040_{1..8}.out`. Acceptance: eight `data/processed/betas/subjNN/s1_report.json` with `pass: true`.
+
+**2026-12-10 — T-014 array data blocker (ROI):** **26268040_2** **FAILED** ~1 min — missing `ppdata/subj02/func1pt8mm/roi/nsdgeneral.nii.gz` (only subj01 ROI on scratch). Cancelled **26268040_[3-8]** to avoid repeat failures. **Remediation:** `aws s3 sync` ROI trees **subj02–08** from `nsddata/ppdata/…/roi/` (~1.7 MiB/subject); all eight subjects verified OK. **26268040_1** subj01 ingest continues on original job. **Resubmit:** **26268187** (`--array=2-8%4`, same partition/mem/v3). Monitor: `sacct -j 26268040,26268187 --format=JobID,State,ExitCode,Elapsed -P`.
+
+**2026-12-10 — M1 ROI prerequisite formalized (execute-implementation-plan):** Added `scripts/csf/sync_m1_roi.sh`, `sync_m1_roi_array.sbatch`, `sync_m1_roi_subj.sbatch`; `run_s1_subject` preflight for missing `nsdgeneral.nii.gz`; docs in `data-and-compute-prerequisites.md` + `csf-environment.md`. T-004b perception sync does **not** cover `nsddata/ppdata/.../roi/`.
+
+**2026-12-10 — T-014 sacct poll (26268040 + 26268187, partial ~25 min budget):**
+
+| Subj | Job task | Slurm | `s1_report` pass* |
+|------|----------|-------|-------------------|
+| 01 | 26268040_1 | COMPLETED `0:0` ~9:28 | **true** |
+| 02 | 26268040_2 → 26268187_2 | FAIL ROI ~1:01; retry **RUNNING** ~11+ min | pending |
+| 03 | 26268187_3 | COMPLETED `0:0` ~7:27 | **true** |
+| 04 | 26268187_4 | **FAILED** `1:0` ~6s — `git pull` in `s1_ingest.sbatch` (no `refs/heads/main` fetched) | — |
+| 05–08 | 26268187_5–8 | RUNNING / PENDING at poll end | pending |
+
+\*Report path: `runs/20261210-s1-shared-subjNN/s1_report.json` on scratch (HDF5/parquet under `data/processed/betas/subjNN/`). **Blocker:** subj04 needs manual resubmit after `git pull` succeeds on CSF home; no new arrays submitted this session.
+
 ---

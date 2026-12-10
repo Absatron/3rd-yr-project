@@ -15,7 +15,7 @@ import h5py
 import numpy as np
 import pandas as pd
 
-from mirage_ablation.config.paths import betas_dir, smoke_root
+from mirage_ablation.config.paths import betas_dir, nsdgeneral_roi, smoke_root
 from mirage_ablation.config.schema import NsdImageryTestManifest
 from mirage_ablation.config.subjects import SESSIONS, TRIALS_PER_SESSION
 from mirage_ablation.ingest.betas import (
@@ -101,6 +101,15 @@ def run_s1_subject(
     paths = resolve_s1_paths(subject, smoke=smoke)
     if s1_outputs_exist(paths) and not overwrite:
         raise FileExistsError(f"S1 outputs exist under {paths.out_dir} (use --overwrite)")
+
+    roi_path = nsdgeneral_roi(subject)
+    if not roi_path.is_file():
+        raise FileNotFoundError(
+            f"Missing NSD ROI mask required for S1 ingest: {roi_path}. "
+            "Run M1 ROI sync on CSF before T-014 "
+            "(scripts/csf/sync_m1_roi_array.sbatch or sync_m1_roi_subj.sbatch). "
+            "T-004b perception beta sync does not include nsddata/ppdata/.../roi/."
+        )
 
     n_sessions = SESSIONS[subject]
     if session_range is not None:

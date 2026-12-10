@@ -487,3 +487,30 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 
 **baseline_sha:** `80979ca`  
 **files_touched:** `mirage_ablation/ingest/betas.py`, `tests/unit/test_betas_reader.py`, `docs/analysis/2026-12-10-t014-s1-parity-session1-investigation.md`, `runs/registry.yaml`, `runs/execution_log.md`
+
+---
+
+## 2026-12-10 — T-014 production array 1–8 (B14 approved)
+
+| Item | Detail |
+|------|--------|
+| Approval | Investigator **B14** — full array **1–8** after pilot **26267574** PASS |
+| Job | **26268040** (`--array=1-8%4`, `multicore_small -n 4 --mem=16G`, v3, `--overwrite`) |
+| Monitor | `sacct -j 26268040 --format=JobID,State,ExitCode,Elapsed,MaxRSS,End -P` |
+| Acceptance (pending) | 8/8 `COMPLETED 0:0`; eight `data/processed/betas/subjNN/s1_report.json` `pass: true` |
+
+---
+
+## 2026-12-10 — T-014 ROI data blocker + M1 ROI prerequisite (formalized)
+
+| Item | Detail |
+|------|--------|
+| **Failure** | **26268040_2** **FAILED** ~1 min — `FileNotFoundError` / missing `ppdata/subj02/func1pt8mm/roi/nsdgeneral.nii.gz` (only subj01 ROI on scratch from earlier M0 work) |
+| **Scope** | **26268040_[3-8%4]** **CANCELLED** to avoid repeat failures; **26268040_1** subj01 continued |
+| **Ad-hoc remediation** | `aws s3 sync` ROI trees **subj02–08** from `s3://natural-scenes-dataset/nsddata/ppdata/subjNN/func1pt8mm/roi/` (~1.7 MiB/subject); all eight subjects verified |
+| **Resubmit** | **26268187** `--array=2-8%4` (same partition/mem/v3, parent **26268040**) |
+| **Prerequisite (ops)** | Before any full T-014 array: run **`scripts/csf/sync_m1_roi_array.sbatch`** (or per-subject `sync_m1_roi_subj.sbatch`). T-004b perception sync **does not** include `nsddata/ppdata/.../roi/`. |
+| **Code gate** | `run_s1_subject` in `s1_run.py` fails fast with clear error if `nsdgeneral.nii.gz` missing |
+| **Docs** | `docs/execution/data-and-compute-prerequisites.md`, `docs/CSF/csf-environment.md` |
+| **Artifacts** | `scripts/csf/sync_m1_roi.sh`, `sync_m1_roi_array.sbatch`, `sync_m1_roi_subj.sbatch`; `s1_run.py` ROI preflight |
+| **T-014 poll (partial)** | subj01 **PASS** (26268040_1); subj03 **PASS** (26268187_3); subj02 retry running; subj04 **FAIL** git pull (26268187_4); 5–8 in flight |

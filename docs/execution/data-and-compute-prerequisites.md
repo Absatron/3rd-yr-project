@@ -182,7 +182,9 @@ Inspect repo file trees on Hugging Face before syncing; pin exact filenames in `
 
 **Estimated download (M1):** ~50–120 GB (dominated by NSD betas for 8 subjects + encoder weights; **not** the full 300 GB HF bundle).
 
-**Perception betas on CSF:** v2 sync **complete** for subj01–08 (see `runs/registry.yaml` → `m1_perception_sync`). **v3 re-sync** is task **T-004b** in the S1–S4 implementation plan (update `sync_m1_perception_subj.sbatch` with `BETA_VERSION`, then `sbatch --export=SUBJ=NN` on **`serial`**, one subject at a time — same manual pattern as M1). Can run **in parallel with IP-1** code work; **must finish before production S1 (T-014)** on all subjects.
+**Perception betas on CSF:** v2 sync **complete** for subj01–08 (see `runs/registry.yaml` → `m1_perception_sync`). **v3 re-sync** is task **T-004b** in the S1–S4 implementation plan (`sync_m1_perception_array.sbatch` / `sync_m1_perception_subj.sbatch` on **`serial`**). Can run **in parallel with IP-1** code work; **must finish before production S1 (T-014)** on all subjects. **T-004b does not sync ROI masks** — it only pulls `nsddata_betas/...` perception betas, not `nsddata/ppdata/.../func1pt8mm/roi/`.
+
+**ROI masks (`nsdgeneral.nii.gz`) on CSF:** **Required before T-014** for **all 8 subjects** (S1 fails without `data/raw/nsd/ppdata/subjNN/func1pt8mm/roi/nsdgeneral.nii.gz`). Use `scripts/csf/sync_m1_roi_array.sbatch` (`sbatch -D ~/scratch/comp30030-mirage-ablation ~/comp30030-mirage-ablation/scripts/csf/sync_m1_roi_array.sbatch`) or per-subject `sync_m1_roi_subj.sbatch` + `sync_m1_roi.sh` (~1.7 MiB/subject). See `docs/CSF/csf-environment.md` § M1 ROI sync.
 
 **Blocks:** HG-1 (leakage checklist) → unblocks S5 ridge training and Track A.
 
@@ -316,7 +318,7 @@ aws s3 sync --dryrun --no-sign-request \
   s3://natural-scenes-dataset/nsddata/experiments/nsdimagery \
   "$PROJECT/data/raw/nsd_imagery/experiments/nsdimagery"
 
-# ROI masks (nsdgeneral) — all 8 subjects, tiny
+# ROI masks (nsdgeneral) — all 8 subjects, tiny (on CSF: scripts/csf/sync_m1_roi_array.sbatch)
 for s in 01 02 03 04 05 06 07 08; do
   aws s3 sync --dryrun --no-sign-request \
     s3://natural-scenes-dataset/nsddata/ppdata/subj${s}/func1pt8mm/roi/ \
