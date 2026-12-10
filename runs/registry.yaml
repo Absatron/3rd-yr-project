@@ -459,7 +459,8 @@ pipeline_order:
     baseline_sha: 500d7f2
     checkpoint_commit: ebecb34
     completed_at: "2026-12-10"
-    notes: "T-036 arrays 26278489 (3/4) + 26281895 retrieval_hidden finalize; T-034 real-data PASS (4 heads, N=69566, 6 D4 exceptions)"
+    quality_gate: "PASS 2026-12-10 — docs/quality_gates/2026-12-10-ip4-s3-targets-implementation-quality-gate.md (e0db7bdb; 500d7f2..ebecb34)"
+    notes: "T-036 arrays 26278489 (3/4) + 26281895 retrieval_hidden finalize; T-034 real-data PASS (4 heads, N=69566, 6 D4 exceptions); IQG open High sbatch stash-pop hardening deferred"
     tasks: [T-030, T-031, T-032, T-033, T-034, T-035, T-036]
 
 provenance:
