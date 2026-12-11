@@ -538,6 +538,8 @@ Detail: `implementation_plans/2026-10-27-…-s1-s4-ingest-execution-log.md` § A
 
 **2026-12-11 — IP-5 IQG re-gate:** `docs/quality_gates/2026-12-11-ip5-s4-splits-implementation-quality-gate-rerun.md` **PASS** (`fef1554`→`1dd94ad`); registry `study.ip5_iqg.remediation_checkpoint` = **`1dd94ad`**; authoritative overall IQG verdict is **PASS** via `rerun_report` (initial 2026-12-10 report remains historical FAIL on `fef1554` only).
 
+**2026-12-11 — HG-1 SIGNED (investigator):** `human_gates.HG-1_leakage_checklist` → **signed**; `milestones.M1_data_ready` → **complete**. Leakage packet `runs/20261210-s4-production/` (10 PASS, L3/L7 DEFERRED). **Next:** IP-5 post-implementation-review; **B8** Track A vendoring; Track B S5–6 after Track A S12 / **HG-2** per execution plan phase ordering.
+
 **2026-12-11 — HG-1 pre-sign housekeeping:** Merged remediation to `origin/main` (`df3c679` living-doc alignment); deleted branch `cursor/hg1-signoff-record-3844` (local + remote). Study execution log header + `docs/execution/*` status tables aligned to **M1 pending HG-1**; removed duplicate untracked copy under `docs/post_implementation_reviews/` (canonical PIRs remain in repo root `post_implementation_reviews/`).
 
 **2026-12-11 — Pre-HG-1 sign-off record (T-051 / registry):** `milestones.M1_data_ready` corrected to **`pending_hg1`** with blocker **`HG-1_leakage_checklist`** (was incorrectly `complete` — contradicts T-051). D2, D6, D8 recorded under `implementation_decisions`. HG-1 packet index `runs/20261210-s4-production/README.md` + `decisions_snapshot.yaml`. **HG-1 not signed; M1 not complete.**

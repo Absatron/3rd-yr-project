@@ -658,18 +658,21 @@ milestones:
     status: complete
     blocker: [clip_audit_pending_weights]
   M1_data_ready:
-    status: pending_hg1
-    blocker: [HG-1_leakage_checklist]
+    status: complete
+    signed_at: "2026-12-11"
+    blocker: []
     t031_m1_slurm_job_id: 26272242
     s1_s4_scratch_ingest_complete: true
     ip5_s4_job_id: 26285151
     hg1_packet_repo: runs/20261210-s4-production/
-    notes: "S1–S4 Setting A artefacts on scratch (job 26285151 @ fef1554); HG-1 packet assembled in repo; milestone completes only after HG-1 signed (T-051); Setting B deferred B11"
+    notes: "HG-1 signed 2026-12-11; S1–S4 Setting A on scratch @ fef1554; Setting B deferred B11"
   M2_track_a_gate_pass:
     status: blocked
-    blocker: [M0_manifest_frozen, M1_data_ready, track_a_not_vendored]
+    blocker: [track_a_not_vendored]
   M3_track_b_ridges_fit:
-    status: not_started
+    status: blocked
+    blocker: [M2_track_a_gate_pass, HG-2_track_a_s12_gate]
+    notes: "Per execution plan compute ordering phases 2–3 before Track B S5–6 production; pilot engineering only before HG-2 by investigator approval"
   M4_latent_cache_complete:
     status: not_started
   M5_decoder_metrics:
@@ -693,7 +696,13 @@ human_gates:
     signed_by: investigator
     statement: "Manifests and overlap audit reviewed; mirage_split_verification accepted for S12 reproduction."
   HG-1_leakage_checklist:
-    status: pending
+    status: signed
+    signed_at: "2026-12-11"
+    signed_by: investigator
+    statement: "Leakage checklist reviewed for Setting A at S4 boundary — 10 PASS, L3/L7 DEFERRED (B11/S0.3); HG-1 packet runs/20261210-s4-production/ accepted; M1_data_ready complete."
+    packet: runs/20261210-s4-production/
+    production_job_id: 26285151
+    production_git_commit: fef1554
   HG-2_track_a_s12_gate:
     status: pending
   HG-3_parity_audit:
