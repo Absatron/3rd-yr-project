@@ -658,8 +658,10 @@ tracks:
       initial_report: docs/quality_gates/2026-12-11-b8-track-a-vendoring-implementation-quality-gate.md
       initial_verdict: FAIL
       scaffold_checkpoint: e901de5b32267a61b0277643c4eeb3d956aef050
-      blockers: ["4b High verify-env post-freeze lock bypass", "4b High pip install order torch/xformers"]
-      remediation_commit: 28bbeccb8ca49fc30bbdfda4962c2aa6855cc4c1
+      remediation_commit: 28bbeccc11fe637036ea0dd8d78b97b93c74008a
+      rerun_report: docs/quality_gates/2026-12-11-b8-track-a-vendoring-implementation-quality-gate-rerun.md
+      overall_verdict: "PASS 2026-12-11 (4b High fixed @ 28bbecc)"
+      blockers: []
   B:
     scope: "S0-S11 modular ablation engine"
     status: not_started
