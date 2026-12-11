@@ -546,6 +546,8 @@ Detail: `implementation_plans/2026-10-27-…-s1-s4-ingest-execution-log.md` § A
 
 **2026-12-11 — B8 IQG FAIL + remediation:** IQG `docs/quality_gates/2026-12-11-b8-track-a-vendoring-implementation-quality-gate.md` **FAIL** (4b High verify-env lock bypass; pip torch/xformers order). Remediation commit **`28bbecc`** on `origin/main` (`e901de5..28bbecc` for re-gate).
 
+**2026-12-11 — B8 IQG re-gate PASS:** `docs/quality_gates/2026-12-11-b8-track-a-vendoring-implementation-quality-gate-rerun.md` **PASS** ([implementation-quality-gate](8fb0afad-f9f8-4395-aa65-7d26bb53c901)). **Next:** CSF `create_track_a_env.sbatch` + TA.1 `verify-env` ([execute-implementation-plan](b939defc-f7c5-43d7-9479-fd443ec89750)); B8 PIR ([post-implementation-review](7740d09c-c1ba-41c0-8fe9-2b46e24e6c3c)).
+
 **2026-12-11 — HG-1 pre-sign housekeeping (historical):** Merged remediation to `origin/main`; deleted branch `cursor/hg1-signoff-record-3844`. Superseded by HG-1 sign (`ec7a9cd`) and PIR reconciliation above.
 
 **2026-12-11 — Pre-HG-1 sign-off record (historical):** Corrected `M1_data_ready` to `pending_hg1` before investigator sign-off; superseded by HG-1 signed entry above.
