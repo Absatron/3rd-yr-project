@@ -433,10 +433,12 @@ study:
   manifest_version: "1.0.0"
   ip5_iqg:
     report: docs/quality_gates/2026-12-10-ip5-s4-splits-implementation-quality-gate.md
+    rerun_report: docs/quality_gates/2026-12-11-ip5-s4-splits-implementation-quality-gate-rerun.md
     initial_verdict: "FAIL (4b two High open on fef1554)"
-    remediation_checkpoint: 0b6c9fb
+    remediation_checkpoint: 1dd94ad
     remediation_status: committed
-    remediation_note: "4b High fixes committed; re-run implementation-quality-gate on remediation checkpoint"
+    rerun_verdict: "PASS 2026-12-11 (4b High fixed; branch cursor/hg1-signoff-record-3844 @ gate commit)"
+    remediation_note: "4b High fixes at 1dd94ad; IQG re-run PASS — see rerun_report"
 
 # Ordered pipeline gates (Track B implementation plan IP-* / Phase 2–3)
 pipeline_order:
@@ -513,7 +515,7 @@ pipeline_order:
     checkpoint_commit: fef1554
     completed_at: "2026-12-10"
     tasks: [T-040, T-041, T-042, T-043, T-044, T-051]
-    quality_gate: "FAIL 2026-12-10 — docs/quality_gates/2026-12-10-ip5-s4-splits-implementation-quality-gate.md (4b High ×2 on fef1554); 4b remediations on branch cursor/hg1-signoff-record-3844 — re-gate pending"
+    quality_gate: "PASS 2026-12-11 — docs/quality_gates/2026-12-11-ip5-s4-splits-implementation-quality-gate-rerun.md (fef1554→1dd94ad remediation; initial FAIL 2026-12-10 on fef1554)"
     notes: "Setting A splits 4c6f3f8ea8db/setting_a; train_rows=191882; test/tune 72 each; leakage 10 PASS + L3/L7 DEFERRED; Slurm 26285151; T-051 registry handoff partial — milestones.M1_data_ready pending HG-1 sign-off (not complete)"
 
 provenance:
