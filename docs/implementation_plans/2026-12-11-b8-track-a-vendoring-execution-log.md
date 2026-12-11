@@ -68,6 +68,6 @@
 
 **CSF `create_track_a_env.sbatch`:** not submitted this remediation turn (laptop-only verification).
 
-**Remediation commit:** (recorded in `runs/registry.yaml` → `tracks.A.b8_iqg.remediation_commit` after push).
+**Remediation commit:** `28bbecc` (`runs/registry.yaml` → `tracks.A.b8_iqg.remediation_commit`).
 
 **Next:** Re-run **`implementation-quality-gate`** on range `e901de5..<remediation_commit>`; then CSF env job + post-freeze `verify-env`.
