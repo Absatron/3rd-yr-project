@@ -5,4 +5,4 @@ torchvision==0.16.0
 xformers
 git+https://github.com/ildoonet/pytorch-gradual-warmup-lr.git
 git+https://github.com/pabloppp/pytorch-tools
-git+https://github.com/openai/CLIP.git@a1d071733d7111c9c014f024669f959182114e33 --no-deps
+# CLIP: pinned install via create_track_a_env.sbatch (--no-deps; pip -r cannot pass flags per line)
