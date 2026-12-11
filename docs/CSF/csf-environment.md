@@ -213,4 +213,18 @@ Smoke-tested 2026-10-21: `scripts/csf/slurm_smoke.sbatch` job `23495544` (serial
 | **Recovery** | **Git pull fail:** reconcile home per stash/checkout pattern (**26276516**). **UTF-8 provenance fail after encode:** fix ≥ **`13984e3`**, resubmit with `--resume` (**26278489**). **Corrupt `vdvae.h5`:** remove partial file before resume if HDF5 open fails (**26277909** cancel). **OOM on finalize with full encode:** `--array=2` (or affected task id) only after **`ebecb34`** |
 | **Registry** | `runs/registry.yaml` → `ip4_s3_targets_*`, `pipeline_order.IP-4_S3_targets` (`baseline_sha` **`500d7f2`**, `checkpoint_commit` **`ebecb34`**) |
 
+### S4 production splits (`s4_splits.sbatch`, T-044)
+
+| Topic | Detail |
+|-------|--------|
+| **Prerequisite** | IP-3 S2 Setting A + IP-4 S3 targets on scratch; populated weights manifest on home clone; HG-1 leakage review (investigator sign-off) before S5+ |
+| **Script** | `~/comp30030-mirage-ablation/scripts/csf/s4_splits.sbatch` (`#SBATCH -p serial`, ~5 min typical) |
+| **Env vars** | `MIRAGE_ABLATION_DATA_ROOT=$SCRATCH/data`, `MIRAGE_ABLATION_RUNS_ROOT=$SCRATCH/runs`; track_b env on scratch |
+| **Submit** | `sbatch -D ~/scratch/comp30030-mirage-ablation ~/comp30030-mirage-ablation/scripts/csf/s4_splits.sbatch` |
+| **Production job** | **26285151** `COMPLETED` `0:0` @ git **`fef1554`** (2026-12-10) |
+| **Outputs** | `$SCRATCH/data/processed/splits/4c6f3f8ea8db/setting_a/` (`train_indices`, `test_index`, `tune_imagery_index`, `split_meta.json`); leakage run `$SCRATCH/runs/20261210-hg1-leakage-setting_a/` |
+| **HG-1 packet (repo)** | `runs/20261210-s4-production/` |
+| **Recovery** | Prior fails **26284427**–**26284751** (checklist/L9 bugs) — fixed on `fef1554` slice before green **26285151** |
+| **Registry** | `runs/registry.yaml` → `ip5_s4_splits_production`, `pipeline_order.IP-5_S4_splits` (`checkpoint_commit` **`fef1554`**, remediation code **`1dd94ad`**) |
+
 **Later stages** still use **`multicore`**, **high-memory**, or **GPU** partitions for ingest, ridge, and diffusion (see execution plan § CSF3).

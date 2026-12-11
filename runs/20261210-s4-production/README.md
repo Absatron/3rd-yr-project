@@ -3,8 +3,9 @@
 **Study:** `perception-imagery-latent-ablation`  
 **Plan:** `implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-implementation-plan.md` §10  
 **Production job:** Slurm **26285151** (`COMPLETED` `0:0`, git **`fef1554`**)  
-**Human gate:** `HG-1_leakage_checklist` — **pending** (investigator sign-off not recorded)  
-**Milestone:** `M1_data_ready` — **pending_hg1** (completes only after HG-1 signed per T-051)
+**Human gate:** `HG-1_leakage_checklist` — **signed** 2026-12-11 (investigator)  
+**Milestone:** `M1_data_ready` — **complete** (HG-1 signed per T-051)  
+**Code authority:** production scratch artefacts stamped **`fef1554`**; B11/IQG remediations on **`1dd94ad`** (`origin/main`) — Setting A bytes unchanged (no CSF resubmit)
 
 This packet indexes evidence for HG-1 at the S4 boundary. Setting A splits and leakage results are authoritative on CSF scratch; copies in this directory are for repo review only.
 

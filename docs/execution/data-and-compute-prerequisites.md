@@ -190,7 +190,9 @@ Inspect repo file trees on Hugging Face before syncing; pin exact filenames in `
 
 **Frozen HF weights (S3 gate):** **`T-031-M1` COMPLETE** 2026-12-10 (Slurm **26272242**; selective MIRAGE/mindeye/Hub CLIP under `$SCRATCH/data/frozen_weights/`). **Manifest JSON authority:** `~/comp30030-mirage-ablation/manifests/model_weights_manifest.json` (hashes computed from scratch via `MIRAGE_ABLATION_DATA_ROOT=$SCRATCH/data` — **not** a scratch `manifests/` copy). **Never** run `s0_populate_manifests.py --weights-manifest` on laptop or CSF without `MIRAGE_ABLATION_DATA_ROOT` pointing at scratch weights (git-tracked laptop JSON may stay `empty`). **S3 production embedders (T-032/T-036)** still require **T-030** submodule pins. **B11** semantic audit may re-run now that ViT-L/14 is in `hf_hub_cache`. Partial jobs **23495715**, **26271861** superseded by **26272242**.
 
-**Blocks:** HG-1 (leakage checklist) → unblocks S5 ridge training and Track A.
+**Splits (S4):** Setting A indices on scratch under `data/processed/splits/4c6f3f8ea8db/setting_a/` (manifest short id **`4c6f3f8ea8db`**, job **26285151**). **HG-1 signed 2026-12-11** — M1 milestone complete; Setting B deferred **B11**.
+
+**Blocks:** Track A S12 / **HG-2** → unblocks Track B **production** S5–6 reporting per execution plan phase ordering; B8 Track A vendoring blocks **M2**.
 
 ### M2 — Track A gate pass (TA.1–TA.5)
 

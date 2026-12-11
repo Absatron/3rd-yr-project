@@ -704,7 +704,7 @@ Conventions for every task: Python 3.11; `from __future__ import annotations`; a
 
   It also updates the study execution log (B12 resolved; job IDs). The investigator owns HG-1 sign-off.
 - **Acceptance criteria:**
-  - [ ] The registry diff is committed; B12 is marked resolved with commit SHAs
+  - [x] The registry diff is committed; B12 is marked resolved with commit SHAs (HG-1 signed 2026-12-11; `runs:` index appended; PIR 2026-12-11)
 
 ---
 

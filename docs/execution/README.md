@@ -51,8 +51,9 @@ This directory collects **operational execution documentation** (data prerequisi
 | IP-4 S3 targets | **Complete** — 4 heads, N=69566 |
 | IP-5 S4 + IQG | **Complete** — Setting A splits; IQG **PASS** @ `1dd94ad` (re-gate 2026-12-11) |
 | T-031-M1 frozen weights | **Complete** — job **26272242** |
-| **M1 milestone** (`M1_data_ready`) | **Pending HG-1** — ingest done; sign-off required (T-051) |
-| HG-1 leakage checklist | **Pending** — review `runs/20261210-s4-production/` |
+| **M1 milestone** (`M1_data_ready`) | **Complete** — HG-1 signed 2026-12-11 |
+| HG-1 leakage checklist | **Signed** 2026-12-11 |
+| IP-5 PIR | **Acceptable with reconciliation** — `post_implementation_reviews/2026-12-11-…-ip5-s4-splits-review.md` |
 | GPU training / S5+ | **Not started** (blocked until HG-1 signed) |
 | `track_a/` MIRAGE gate | Not vendored (B8) |
 

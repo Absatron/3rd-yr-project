@@ -10,6 +10,8 @@
 **Production evidence (unchanged):** Slurm **26285151**; HG-1 packet `runs/20261210-s4-production/` (@ production git `fef1554`)  
 **Verdict:** **PASS** (4a **PASS**; 4b **PASS** — prior **High ×2 fixed** at `1dd94ad`, no new **High** on remediation slice; 4c **N/A** on remediation diff, prior slice **PASS** unchanged)
 
+*Post-gate (2026-12-11):* Investigator signed **HG-1** and `milestones.M1_data_ready` → **complete** after this re-gate; 4a registry rows in this report snapshot **pre-sign-off** — authoritative gate outcome unchanged (**PASS**).
+
 ## 4a Verification
 
 | Check | Command / criterion | Result | Notes |

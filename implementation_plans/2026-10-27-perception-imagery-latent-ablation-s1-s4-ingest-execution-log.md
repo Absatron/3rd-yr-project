@@ -787,8 +787,9 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 | Field | Value |
 |-------|--------|
 | `baseline_sha` | `d30adb2` |
-| `checkpoint_commit` | `fef1554` |
-| `end_sha` | `fef1554` |
+| `checkpoint_commit` | `fef1554` (production Slurm **26285151**) |
+| `remediation_checkpoint` | `1dd94ad` (IQG 4b High; no CSF S4 resubmit) |
+| `end_sha` | `1dd94ad` (code); production artefact remains `fef1554` |
 | `files_touched` | `mirage_ablation/splits/*`, `scripts/preflight.py`, `scripts/csf/s4_splits.sbatch`, `tests/unit/test_splits.py`, `tests/unit/test_leakage_checklist.py`, `runs/20261210-s4-production/*`, `runs/registry.yaml` |
 
 ### T-040 — Split index builder
@@ -809,7 +810,7 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 - **Status:** PASS — Slurm **26285151** **COMPLETED** `0:0` (~4m33s); prior fails **26284427**, **26284481**, **26284603**, **26284751**
 
 ### T-051 — Registry / logs
-- **Status:** PARTIAL — S1–S4 scratch handoff + HG-1 packet indexed; `milestones.M1_data_ready` **not** complete until HG-1 signed (T-051); D2/D6/D8 recorded 2026-12-11
+- **Status:** PASS — HG-1 signed **2026-12-11**; `milestones.M1_data_ready` **complete**; `tracks.B.package_status: s1_s4_implemented`; D2/D6/D8 recorded; `runs.registry.yaml` → `runs:` index for S4 + leakage run IDs (scratch authority); IP-5 PIR **2026-12-11** acceptable with reconciliation
 
 ### HG-1 review packet (plan §10)
 
@@ -835,7 +836,7 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 
 ### Summary (IP-5)
 
-- **Recommendation:** **IMPLEMENTATION COMPLETE** — recommend **`implementation-quality-gate`** on slice `d30adb2..fef1554`; HG-1 investigator sign-off pending (do not start S5+ / Track B training).
+- **Status:** **IMPLEMENTATION COMPLETE** — IQG **PASS** (`docs/quality_gates/2026-12-11-ip5-s4-splits-implementation-quality-gate-rerun.md`, `fef1554`→`1dd94ad`); HG-1 **signed 2026-12-11**; PIR `post_implementation_reviews/2026-12-11-perception-imagery-latent-ablation-s1-s4-ip5-s4-splits-review.md`. Track B S5+ production per study execution plan **after** Track A S12 / **HG-2**.
 
 ---
 

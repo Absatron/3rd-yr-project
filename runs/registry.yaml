@@ -8,7 +8,8 @@ study:
   execution_plan: docs/workflow_stages/execution_plans/2026-09-10-perception-imagery-latent-ablation-execution-plan.md
   plan_approved_at: "2026-09-10"
   s1_s4_implementation_plan: implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-implementation-plan.md
-  s1_s4_implementation_plan_status: ip5_s4_hg1_packet_ready
+  s1_s4_implementation_plan_status: ip5_s4_complete_hg1_signed
+  ip5_pir: post_implementation_reviews/2026-12-11-perception-imagery-latent-ablation-s1-s4-ip5-s4-splits-review.md
   ip5_git_commits: [28e9ddf, abf5c9c, 9f5905f, ea989b6, fef1554, 1dd94ad]
   ip3_end_sha: b9e2c7c
   ip3_git_commits: [2bc1ad6, b9e2c7c]
@@ -518,7 +519,9 @@ pipeline_order:
     completed_at: "2026-12-10"
     tasks: [T-040, T-041, T-042, T-043, T-044, T-051]
     quality_gate: "PASS 2026-12-11 — docs/quality_gates/2026-12-11-ip5-s4-splits-implementation-quality-gate-rerun.md (fef1554→1dd94ad remediation; initial FAIL 2026-12-10 on fef1554)"
-    notes: "Setting A splits 4c6f3f8ea8db/setting_a; train_rows=191882; test/tune 72 each; leakage 10 PASS + L3/L7 DEFERRED; Slurm 26285151; T-051 registry handoff partial — milestones.M1_data_ready pending HG-1 sign-off (not complete)"
+    remediation_checkpoint: 1dd94ad
+    post_implementation_review: post_implementation_reviews/2026-12-11-perception-imagery-latent-ablation-s1-s4-ip5-s4-splits-review.md
+    notes: "Setting A splits 4c6f3f8ea8db/setting_a; train_rows=191882; test/tune 72 each; leakage 10 PASS + L3/L7 DEFERRED; Slurm 26285151 @ fef1554; HG-1 signed 2026-12-11; M1 complete; code B11 fixes @ 1dd94ad"
 
 provenance:
   git_commit: 0d6f984
@@ -725,4 +728,16 @@ environment_pins:
   diffusion_seeds: [42, 123, 456]
   reconstructions_per_seed: 10
 
-runs: []  # append run_id entries as jobs execute; full records in runs/{run_id}/run.json
+runs:
+  - run_id: 20261210-s4-production-setting_a
+    stage: S4
+    setting: A
+    slurm_job_id: 26285151
+    git_commit: fef1554
+    note: "Scratch authority; repo HG-1 packet runs/20261210-s4-production/"
+  - run_id: 20261210-hg1-leakage-setting_a
+    stage: leakage_checklist
+    setting: A
+    slurm_job_id: 26285151
+    git_commit: fef1554
+    scratch_path: "~/scratch/comp30030-mirage-ablation/runs/20261210-hg1-leakage-setting_a/"
