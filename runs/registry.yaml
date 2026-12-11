@@ -412,7 +412,30 @@ study:
       mirage_fork_commit: 7dbc13fb888df0845ea40c4a8c7375cf0bce626f
       stablecascade_commit: 7a7d341f729ccaa042920a1fac3e7b9326079aca
       note: "T-030; third_party/MIRAGE + StableCascade at HEAD 2026-12-10; src/StableCascade symlink via scripts/csf/setup_s3_submodules.sh"
+    D2_setting_specific_normalisation:
+      approved_at: "2026-12-11"
+      approved_by: investigator
+      choice: "Per-voxel mean/std (ddof=1, pooled sessions) on that setting's training trials only; Setting A matches MIRAGE (R3); Setting B stats only when B buildable (B11)"
+      plan_anchor: C4
+      note: "Plan default; investigator pre-HG-1 record alignment 2026-12-11; S2 production used norm_setting=A"
+    D6_three_source_trial_reconciliation:
+      approved_at: "2026-12-11"
+      approved_by: investigator
+      choice: "Reconcile nsd_stim_info_merged.csv rep columns, nsd_expdesign.mat (masterordering, subjectim), ppdata/subjNN/behav/responses.tsv + HDF5 trial dim; RUN from responses.tsv; BIDS nsddata_rawdata not required"
+      plan_anchor: C5
+      note: "S1 production ingest (T-014) used this reconciliation; trial tables PASS job 26202382"
+    D8_setting_b_audit_complete_gate:
+      approved_at: "2026-12-11"
+      approved_by: investigator
+      choice: "S4 --setting B refuses unless clip_audit_status==complete and per-subject audit entries for all 8 subjects; tune subjects {3,4,6,8} not in audit until B11"
+      plan_anchor: C9
+      note: "Production S4 Setting B exit 2 (pending_weights); aligns with L3/L7 DEFERRED at HG-1 boundary"
   manifest_version: "1.0.0"
+  ip5_iqg:
+    report: docs/quality_gates/2026-12-10-ip5-s4-splits-implementation-quality-gate.md
+    initial_verdict: "FAIL (4b two High open on fef1554)"
+    remediation_status: pending_commit
+    remediation_note: "4b High fixes in branch cursor/hg1-signoff-record-3844; re-gate after checkpoint SHA recorded"
 
 # Ordered pipeline gates (Track B implementation plan IP-* / Phase 2–3)
 pipeline_order:
@@ -489,7 +512,8 @@ pipeline_order:
     checkpoint_commit: fef1554
     completed_at: "2026-12-10"
     tasks: [T-040, T-041, T-042, T-043, T-044, T-051]
-    notes: "Setting A splits 4c6f3f8ea8db/setting_a; train_rows=191882; test/tune 72 each; leakage 10 PASS + L3/L7 DEFERRED; Slurm 26285151"
+    quality_gate: "FAIL 2026-12-10 — docs/quality_gates/2026-12-10-ip5-s4-splits-implementation-quality-gate.md (4b High ×2 on fef1554); 4b remediations on branch cursor/hg1-signoff-record-3844 — re-gate pending"
+    notes: "Setting A splits 4c6f3f8ea8db/setting_a; train_rows=191882; test/tune 72 each; leakage 10 PASS + L3/L7 DEFERRED; Slurm 26285151; T-051 registry handoff partial — milestones.M1_data_ready pending HG-1 sign-off (not complete)"
 
 provenance:
   git_commit: 0d6f984
@@ -629,12 +653,13 @@ milestones:
     status: complete
     blocker: [clip_audit_pending_weights]
   M1_data_ready:
-    status: complete
-    blocker: []
-    cleared_at: "2026-12-10"
+    status: pending_hg1
+    blocker: [HG-1_leakage_checklist]
     t031_m1_slurm_job_id: 26272242
-    s1_neuro_ingest_complete: true
-    notes: "S1–S4 ingest complete on scratch (IP-5 S4 splits job 26285151); HG-1 packet in runs/20261210-s4-production/ — investigator sign-off pending; Setting B deferred B11"
+    s1_s4_scratch_ingest_complete: true
+    ip5_s4_job_id: 26285151
+    hg1_packet_repo: runs/20261210-s4-production/
+    notes: "S1–S4 Setting A artefacts on scratch (job 26285151 @ fef1554); HG-1 packet assembled in repo; milestone completes only after HG-1 signed (T-051); Setting B deferred B11"
   M2_track_a_gate_pass:
     status: blocked
     blocker: [M0_manifest_frozen, M1_data_ready, track_a_not_vendored]

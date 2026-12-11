@@ -809,19 +809,22 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 - **Status:** PASS — Slurm **26285151** **COMPLETED** `0:0` (~4m33s); prior fails **26284427**, **26284481**, **26284603**, **26284751**
 
 ### T-051 — Registry / logs
-- **Status:** PASS — `runs/registry.yaml`, `runs/execution_log.md`, study execution log B12; HG-1 packet below
+- **Status:** PARTIAL — S1–S4 scratch handoff + HG-1 packet indexed; `milestones.M1_data_ready` **not** complete until HG-1 signed (T-051); D2/D6/D8 recorded 2026-12-11
 
 ### HG-1 review packet (plan §10)
 
+**Index:** `runs/20261210-s4-production/README.md` (§10 checklist). **Decisions snapshot:** `runs/20261210-s4-production/decisions_snapshot.yaml`.
+
 | Artifact | Location |
 |----------|----------|
-| `leakage_checklist.json` | `runs/20261210-s4-production/leakage_checklist.json` (+ scratch `runs/20261210-hg1-leakage-setting_a/`) |
-| pytest JUnit XML | `runs/20261210-s4-production/pytest.xml` |
-| `split_meta.json` | `runs/20261210-s4-production/split_meta.json` (+ scratch `.../splits/4c6f3f8ea8db/setting_a/`) |
-| `s1_report.json` ×8 | `~/scratch/.../runs/20261210-s1-shared-subjNN/` (on CSF) |
-| `s2_report.json` ×8 | `~/scratch/.../runs/20261210-s2-setting_a-subjNN/` |
-| `targets_meta.json` | `~/scratch/.../data/processed/targets/targets_meta.json` |
-| Decisions D1–D8 | `runs/registry.yaml` → `implementation_decisions` |
+| Packet index | `runs/20261210-s4-production/README.md` |
+| `leakage_checklist.json` | Repo: `runs/20261210-s4-production/leakage_checklist.json`; CSF scratch: `/net/scratch/z29707aj/comp30030-mirage-ablation/runs/20261210-hg1-leakage-setting_a/leakage_checklist.json` |
+| pytest JUnit XML | `runs/20261210-s4-production/pytest.xml` (CSF unit suite from job **26285151**) |
+| `split_meta.json` | Repo: `runs/20261210-s4-production/split_meta.json`; scratch splits: `/net/scratch/z29707aj/comp30030-mirage-ablation/data/processed/splits/4c6f3f8ea8db/setting_a/split_meta.json` (+ parquets alongside) |
+| `s1_report.json` ×8 | `/net/scratch/z29707aj/comp30030-mirage-ablation/runs/20261210-s1-shared-subjNN/s1_report.json` (`NN` = 01–08) |
+| `s2_report.json` ×8 | `/net/scratch/z29707aj/comp30030-mirage-ablation/runs/20261210-s2-setting_a-subjNN/s2_report.json` (`NN` = 01–08) |
+| `targets_meta.json` | `/net/scratch/z29707aj/comp30030-mirage-ablation/data/processed/targets/targets_meta.json` |
+| Decisions D1–D8 | `runs/registry.yaml` → `implementation_decisions`; snapshot in packet `decisions_snapshot.yaml` |
 
 ### Deviations (IP-5)
 
@@ -833,3 +836,19 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 ### Summary (IP-5)
 
 - **Recommendation:** **IMPLEMENTATION COMPLETE** — recommend **`implementation-quality-gate`** on slice `d30adb2..fef1554`; HG-1 investigator sign-off pending (do not start S5+ / Track B training).
+
+---
+
+## Ad-hoc — IQG remediation IP-5 S4 (2026-12-11)
+
+**Authority:** `docs/quality_gates/2026-12-10-ip5-s4-splits-implementation-quality-gate.md` blockers 1–2 (4b High). **Checkpoint context:** `fef1554`; baseline `d30adb2`. **Uncommitted** workspace @ `7843b4b` (docs-only on `main` before remediation).
+
+| Fix | File(s) | Change |
+|-----|---------|--------|
+| 4b High #1 — T-040 | `mirage_ablation/splits/cli.py` | `verify_mirage_train_parity()` runs **Setting A only**; Setting B records `mirage_parity.skipped` (R4 scope unchanged). |
+| 4b High #2 — T-043 L3 | `mirage_ablation/splits/leakage.py` | `l3_setting_b_holdout()` validates B holdout when `train_indices.parquet` exists under `setting_b` and `clip_audit_status == complete`, **independent of** `--setting`; incomplete audit + B artefact → **FAIL**; else **DEFERRED** `setting_b_unavailable:B11`. |
+| Tests | `tests/unit/test_splits.py`, `tests/unit/test_leakage_checklist.py` | Setting B skips parity in `run_s4`; L3 PASS/DEFERRED/FAIL matrix. |
+
+**Verification (2026-12-11):** `python3 -m pytest tests/unit/test_splits.py tests/unit/test_leakage_checklist.py -q` → **18 passed** (was 13). **No CSF `s4_splits.sbatch` resubmit** (Setting A production artefact unchanged; fixes affect Setting B CLI post-B11 and L3 when B splits exist).
+
+**Verdict:** **COMPLETE** (remediation slice) — re-run **`implementation-quality-gate`** after remediation checkpoint committed on `cursor/hg1-signoff-record-3844`.

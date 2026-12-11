@@ -84,6 +84,65 @@ def _audit_exclusion_cocos(audit: dict, subject: int) -> set[int]:
     return cocos
 
 
+def l3_setting_b_holdout(audit: dict[str, Any], manifest_sha: str) -> ChecklistItem:
+    """L3 control: Setting B train rows disjoint from audit exclusions (T-043)."""
+    sha_short = manifest_sha_short(manifest_sha)
+    b_train = splits_dir(sha_short, "B") / "train_indices.parquet"
+    audit_complete = audit.get("clip_audit_status") == "complete"
+
+    if b_train.is_file() and audit_complete:
+        bdf = pd.read_parquet(b_train)
+        overlap = False
+        for subject in SESSIONS:
+            excl = _audit_exclusion_cocos(audit, subject)
+            sub = bdf[bdf["subject_id"].astype(int) == subject]
+            cocos = set(sub["coco_image_id"].astype(int))
+            if cocos & excl:
+                overlap = True
+                break
+        return ChecklistItem(
+            id="L3",
+            description="Strict holdout excluded (Setting B)",
+            status="PASS" if not overlap else "FAIL",
+            reason="train_B disjoint from audit exclusions"
+            if not overlap
+            else "audit exclusion in Setting B train",
+            evidence={"setting_b_built": True},
+        )
+
+    if b_train.is_file():
+        return ChecklistItem(
+            id="L3",
+            description="Strict holdout excluded (Setting B)",
+            status="FAIL",
+            reason="Setting B artefact with incomplete audit",
+            evidence={
+                "clip_audit_status": audit.get("clip_audit_status"),
+                "setting_b_artifact_exists": True,
+            },
+        )
+
+    if not audit_complete:
+        return ChecklistItem(
+            id="L3",
+            description="Strict holdout excluded (Setting B)",
+            status="DEFERRED",
+            reason="setting_b_unavailable:B11",
+            evidence={
+                "clip_audit_status": audit.get("clip_audit_status"),
+                "setting_b_artifact_exists": False,
+            },
+        )
+
+    return ChecklistItem(
+        id="L3",
+        description="Strict holdout excluded (Setting B)",
+        status="DEFERRED",
+        reason="setting_b_unavailable:B11",
+        evidence={"clip_audit_status": audit.get("clip_audit_status")},
+    )
+
+
 def run_checklist(setting: str = "A") -> list[ChecklistItem]:
     """Run all 12 leakage controls at the S4 boundary."""
     setting = setting.upper()
@@ -167,54 +226,8 @@ def run_checklist(setting: str = "A") -> list[ChecklistItem]:
             )
         )
 
-    # L3 — Setting B holdout
-    b_dir = splits_dir(sha_short, "B")
-    b_train = b_dir / "train_indices.parquet"
-    if setting == "B" and b_train.is_file():
-        bdf = pd.read_parquet(b_train)
-        overlap = False
-        for subject in SESSIONS:
-            excl = _audit_exclusion_cocos(audit, subject)
-            sub = bdf[bdf["subject_id"].astype(int) == subject]
-            cocos = set(sub["coco_image_id"].astype(int))
-            if cocos & excl:
-                overlap = True
-                break
-        items.append(
-            ChecklistItem(
-                id="L3",
-                description="Strict holdout excluded (Setting B)",
-                status="PASS" if not overlap else "FAIL",
-                reason="train_B disjoint from audit exclusions"
-                if not overlap
-                else "audit exclusion in Setting B train",
-                evidence={"setting_b_built": True},
-            )
-        )
-    elif audit.get("clip_audit_status") != "complete":
-        stale = b_train.is_file()
-        items.append(
-            ChecklistItem(
-                id="L3",
-                description="Strict holdout excluded (Setting B)",
-                status="FAIL" if stale else "DEFERRED",
-                reason="setting_b_unavailable:B11" if not stale else "Setting B artefact with incomplete audit",
-                evidence={
-                    "clip_audit_status": audit.get("clip_audit_status"),
-                    "setting_b_artifact_exists": stale,
-                },
-            )
-        )
-    else:
-        items.append(
-            ChecklistItem(
-                id="L3",
-                description="Strict holdout excluded (Setting B)",
-                status="DEFERRED",
-                reason="setting_b_unavailable:B11",
-                evidence={"clip_audit_status": audit.get("clip_audit_status")},
-            )
-        )
+    # L3 — Setting B holdout (independent of checklist --setting; T-043)
+    items.append(l3_setting_b_holdout(audit, manifest_sha))
 
     # L4 — lambda subjects
     try:

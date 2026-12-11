@@ -318,3 +318,63 @@ def test_setting_b_unavailable_on_pending_audit(splits_fixture):
             splits_fixture["target_index"],
             audit,
         )
+
+
+def test_setting_b_does_not_satisfy_mirage_parity(splits_fixture):
+    train_b = build_setting_b(
+        splits_fixture["trial_tables"],
+        splits_fixture["target_index"],
+        splits_fixture["audit"],
+    )
+    parity = verify_mirage_train_parity(
+        train_b, splits_fixture["stim_csv"], subjects=(1, 3)
+    )
+    assert parity["all_subjects_match"] is False
+
+
+def test_run_s4_setting_b_skips_mirage_parity(splits_fixture, monkeypatch, tmp_path):
+    from argparse import Namespace
+
+    from mirage_ablation.splits import cli
+
+    parity_calls: list[int] = []
+
+    def track_parity(*_args, **_kwargs):
+        parity_calls.append(1)
+        return {"all_subjects_match": False}
+
+    monkeypatch.setattr(cli, "verify_mirage_train_parity", track_parity)
+    monkeypatch.setattr(
+        cli,
+        "verify_manifest_hashes",
+        lambda: {
+            "nsd_imagery_test_manifest_v1.json": "a" * 64,
+            "stimulus_overlap_audit.json": "b" * 64,
+        },
+    )
+    monkeypatch.setenv("BETA_VERSION", "betas_fithrf_GLMdenoise_RR")
+    monkeypatch.setattr(cli, "verify_upstream_stages", lambda _beta: [])
+    monkeypatch.setattr(cli, "_load_manifest", lambda _p: splits_fixture["manifest"])
+    monkeypatch.setattr(cli, "load_overlap_audit", lambda: splits_fixture["audit"])
+    monkeypatch.setattr(cli, "load_trial_tables_from_s1", lambda: splits_fixture["trial_tables"])
+    monkeypatch.setattr(cli, "build_target_index", lambda *_a, **_k: splits_fixture["target_index"])
+    eval_stub = pd.DataFrame({"subject_id": [1], "stimulus_id": ["x"], "type": ["simple"], "imagery_mean_row": [0]})
+    eval72 = pd.concat([eval_stub] * 72, ignore_index=True)
+    monkeypatch.setattr(cli, "build_test_index", lambda *_a, **_k: eval72)
+    monkeypatch.setattr(cli, "build_tune_imagery_index", lambda *_a, **_k: eval72)
+    monkeypatch.setattr(cli, "write_split_outputs", lambda **_k: tmp_path)
+    monkeypatch.setattr(cli, "write_run_record", lambda *_a, **_k: None)
+
+    args = Namespace(setting="B", manifest=None, overwrite=True)
+    assert cli.run_s4(args) == 0
+    assert parity_calls == []
+
+    parity_calls.clear()
+    args_a = Namespace(setting="A", manifest=None, overwrite=True)
+    monkeypatch.setattr(
+        cli,
+        "verify_mirage_train_parity",
+        lambda *_a, **_k: parity_calls.append(1) or {"all_subjects_match": True},
+    )
+    assert cli.run_s4(args_a) == 0
+    assert parity_calls == [1]

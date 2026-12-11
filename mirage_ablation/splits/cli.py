@@ -173,10 +173,17 @@ def run_s4(args: argparse.Namespace) -> int:
         print(f"SettingBUnavailable: {exc}", file=sys.stderr)
         return 2
 
-    parity = verify_mirage_train_parity(train_indices)
-    if not parity.get("all_subjects_match"):
-        print(f"MIRAGE parity failed: {parity}", file=sys.stderr)
-        return 1
+    if setting == "A":
+        parity = verify_mirage_train_parity(train_indices)
+        if not parity.get("all_subjects_match"):
+            print(f"MIRAGE parity failed: {parity}", file=sys.stderr)
+            return 1
+    else:
+        parity = {
+            "all_subjects_match": None,
+            "skipped": True,
+            "reason": "R4 MIRAGE load_nsd parity applies to Setting A test subjects only (T-040)",
+        }
 
     test_index = build_test_index(manifest)
     tune_index = build_tune_imagery_index(manifest)

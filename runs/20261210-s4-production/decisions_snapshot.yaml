@@ -1,0 +1,37 @@
+# Compact D1–D8 snapshot for HG-1 packet (authority: runs/registry.yaml → implementation_decisions)
+# Generated 2026-12-11 — pre-HG-1 sign-off record alignment; do not edit without updating registry.
+
+D1_beta_version:
+  value: betas_fithrf_GLMdenoise_RR
+  action: resync_all_subjects
+
+D2_setting_specific_normalisation:
+  approved_at: "2026-12-11"
+  approved_by: investigator
+  summary: "Per-voxel mean/std on that setting's training trials only; Setting A matches MIRAGE; Setting B when B11 buildable"
+
+D3_storage:
+  value: hdf5_per_subject_plus_parquet_index
+
+D4_s3_targets:
+  value: audited_imagery_exceptions
+
+D5_leakage_checklist_hg1:
+  approved_at: "2026-12-10"
+  approved_by: investigator
+  summary: "S4 boundary; exit 0 with L3/L7 DEFERRED allow-list only; job 26285151"
+
+D6_three_source_trial_reconciliation:
+  approved_at: "2026-12-11"
+  approved_by: investigator
+  summary: "CSV + nsd_expdesign.mat + responses.tsv + HDF5 dim; RUN from responses.tsv; no BIDS rawdata"
+
+D7_mirage_stablecascade_submodules:
+  approved_at: "2026-12-10"
+  mirage_fork_commit: 7dbc13fb888df0845ea40c4a8c7375cf0bce626f
+  stablecascade_commit: 7a7d341f729ccaa042920a1fac3e7b9326079aca
+
+D8_setting_b_audit_complete_gate:
+  approved_at: "2026-12-11"
+  approved_by: investigator
+  summary: "Setting B build refused unless clip_audit_status complete and all 8 subjects in audit; tune {3,4,6,8} pending B11"

@@ -9,10 +9,12 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from mirage_ablation.config.paths import manifest_sha_short, splits_dir
 from mirage_ablation.splits.leakage import (
     ALLOWED_DEFERRED,
     ChecklistItem,
     checklist_exit_code,
+    l3_setting_b_holdout,
     run_checklist,
 )
 
@@ -99,3 +101,65 @@ def test_checklist_exit_with_overrides(monkeypatch, tmp_path, l3_status, l7_stat
     monkeypatch.setattr("mirage_ablation.splits.leakage.run_checklist", fake_run)
     items = fake_run()
     assert checklist_exit_code(items) == expect
+
+
+def _audit_complete() -> dict:
+    return {
+        "clip_audit_status": "complete",
+        "per_subject": {
+            "3": {
+                "exact_seen": [{"coco_id": 353830}],
+                "semantic_neighbours": [],
+                "conceptual_lemma_caption_matches": [],
+                "setting_b_excluded_image_ids": [],
+            }
+        },
+    }
+
+
+def _write_setting_b_train(repo_root: Path, manifest_sha: str, coco_ids: list[int]) -> None:
+    sha_short = manifest_sha_short(manifest_sha)
+    split_dir = splits_dir(sha_short, "B")
+    split_dir.mkdir(parents=True, exist_ok=True)
+    rows = [
+        {
+            "subject_id": np.int8(3),
+            "role": "train",
+            "global_trial_index": np.int32(i),
+            "session_id": np.int16(1),
+            "run_id": np.int8(1),
+            "trial_in_session": np.int16(i + 1),
+            "nsd_id": np.int32(100 + i),
+            "coco_image_id": np.int64(coco_ids[i]),
+            "rep_index": np.int8(0),
+            "target_row": np.int32(0),
+        }
+        for i in range(len(coco_ids))
+    ]
+    pd.DataFrame(rows).to_parquet(split_dir / "train_indices.parquet", index=False)
+
+
+def test_l3_pass_under_setting_a_when_b_built(repo_layout):
+    manifest_sha = "c" * 64
+    audit = _audit_complete()
+    _write_setting_b_train(repo_layout, manifest_sha, [50, 60])
+    item = l3_setting_b_holdout(audit, manifest_sha)
+    assert item.status == "PASS"
+    assert item.reason == "train_B disjoint from audit exclusions"
+
+
+def test_l3_deferred_when_audit_incomplete(repo_layout):
+    manifest_sha = "d" * 64
+    audit = {"clip_audit_status": "pending_weights", "per_subject": {}}
+    item = l3_setting_b_holdout(audit, manifest_sha)
+    assert item.status == "DEFERRED"
+    assert item.reason == "setting_b_unavailable:B11"
+
+
+def test_l3_fail_when_b_artifact_and_audit_incomplete(repo_layout):
+    manifest_sha = "e" * 64
+    audit = {"clip_audit_status": "pending_weights", "per_subject": {}}
+    _write_setting_b_train(repo_layout, manifest_sha, [50])
+    item = l3_setting_b_holdout(audit, manifest_sha)
+    assert item.status == "FAIL"
+    assert item.reason == "Setting B artefact with incomplete audit"
