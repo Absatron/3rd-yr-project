@@ -40,6 +40,8 @@ pip install --upgrade pip
 pip install "numpy>=1.23.2,<2"
 # GPU / torch tranche first (xformers needs pinned torch — MIRAGE src/setup.sh)
 pip install -r "${REPO}/requirements-track-a-gpu.txt"
+# CLIP setup.py imports pkg_resources; conda-forge setuptools 84+ no longer exposes it
+pip install 'setuptools<81'
 pip install --no-deps --no-build-isolation "git+https://github.com/openai/CLIP.git@a1d071733d7111c9c014f024669f959182114e33"
 pip install -r "${REPO}/requirements-track-a.txt"
 
