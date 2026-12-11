@@ -9,6 +9,8 @@
 **Authority:** `AGENTS.md`; `runs/registry.yaml` → `tracks.A`, `provenance.mirage_notebook_commit`  
 **Verdict:** **PASS**
 
+*Registry hygiene (post-gate):* `tracks.A.b8_iqg.blockers` cleared and `overall_verdict` recorded in commits `8664f1f` / `d1370a8` / `f368bd3` on `origin/main`.
+
 ## Remediation closure (prior 4b High)
 
 | Prior finding | Remediation | Re-verification |

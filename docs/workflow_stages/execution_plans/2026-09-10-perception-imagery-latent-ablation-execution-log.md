@@ -4,7 +4,7 @@
 **Slug:** `perception-imagery-latent-ablation`  
 **Model design:** Option 3 (dual-track hybrid)  
 **Started:** 2026-09-10  
-**Overall status:** **IN PROGRESS** — HG-0 signed; **M1 complete** (HG-1 signed 2026-12-11); IP-5 PIR **acceptable with reconciliation**; **B8** Track A vendoring scaffold **2026-12-11**; **next:** CSF `create_track_a_env.sbatch` → TA.1 `verify-env` → TA.2–TA.5 (**M2** / **HG-2**); Track B **S5+** reporting after HG-2 per phase ordering.
+**Overall status:** **IN PROGRESS** — HG-0 signed; **M1 complete**; IP-5 PIR + **B8 PIR** acceptable with reconciliation (`post_implementation_reviews/2026-12-11-perception-imagery-latent-ablation-b8-track-a-vendoring-review.md`); B8 IQG **PASS** @ `28bbecc`; **next:** CSF track_a env → TA.1 → TA.2–TA.5 (**M2** / **HG-2**); Track B **S5+** after HG-2.
 **Verdict:** N/A (no training yet)
 
 ---

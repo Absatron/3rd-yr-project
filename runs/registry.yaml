@@ -10,6 +10,8 @@ study:
   s1_s4_implementation_plan: implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-implementation-plan.md
   s1_s4_implementation_plan_status: ip5_s4_complete_hg1_signed
   ip5_pir: post_implementation_reviews/2026-12-11-perception-imagery-latent-ablation-s1-s4-ip5-s4-splits-review.md
+  b8_pir: post_implementation_reviews/2026-12-11-perception-imagery-latent-ablation-b8-track-a-vendoring-review.md
+  b8_git_commits: [e901de5, 28bbecc, 8664f1f, f368bd3]
   ip5_git_commits: [28e9ddf, abf5c9c, 9f5905f, ea989b6, fef1554, 1dd94ad]
   ip3_end_sha: b9e2c7c
   ip3_git_commits: [2bc1ad6, b9e2c7c]
@@ -654,6 +656,9 @@ tracks:
     notebooks: [Train.ipynb, recon_inference_mi.ipynb, final_evaluations_multi_mi.ipynb]
     authoritative_for: S12_reconstruction_metrics
     artifact_root: artifacts/reproduction_gate/mirage_notebook/
+    b8_scaffold_checkpoint: e901de5b32267a61b0277643c4eeb3d956aef050
+    b8_remediation_checkpoint: 28bbeccc11fe637036ea0dd8d78b97b93c74008a
+    post_implementation_review: post_implementation_reviews/2026-12-11-perception-imagery-latent-ablation-b8-track-a-vendoring-review.md
     b8_iqg:
       initial_report: docs/quality_gates/2026-12-11-b8-track-a-vendoring-implementation-quality-gate.md
       initial_verdict: FAIL

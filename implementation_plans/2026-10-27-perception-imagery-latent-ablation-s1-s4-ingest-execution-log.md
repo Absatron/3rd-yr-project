@@ -870,4 +870,4 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 
 **Files touched:** `track_a/`, `configs/track_a/`, `configs/environments/track_a.lock`, `requirements-track-a*.txt`, `scripts/track_a_gate.sh`, `scripts/csf/create_track_a_env.sbatch`, `artifacts/reproduction_gate/mirage_notebook/.gitkeep`, `runs/registry.yaml`, `runs/execution_log.md`, study execution log.
 
-**Next:** `implementation-quality-gate` on B8 slice → CSF `create_track_a_env.sbatch` → `execute-experiment` TA.2+.
+**IQG:** initial FAIL → remediation `28bbecc` → re-gate **PASS** (`docs/quality_gates/2026-12-11-b8-track-a-vendoring-implementation-quality-gate-rerun.md`). **PIR:** `post_implementation_reviews/2026-12-11-perception-imagery-latent-ablation-b8-track-a-vendoring-review.md`. **Next:** CSF `create_track_a_env.sbatch` → TA.1 `verify-env` → `execute-experiment` TA.2+.

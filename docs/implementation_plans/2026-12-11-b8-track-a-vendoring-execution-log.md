@@ -3,8 +3,9 @@
 **Study:** `perception-imagery-latent-ablation`  
 **Authority:** execution plan TA.1 scaffold + study execution log item B8  
 **Started:** 2026-12-11  
-**Verdict:** **COMPLETE** (scaffold; M2 gate not run)  
-**Checkpoint commit:** `e901de5` (pushed `origin/main`)
+**Verdict:** **COMPLETE** (scaffold + IQG remediation; M2 / full TA.1 still pending CSF env)  
+**Checkpoint commits:** scaffold `e901de5`; remediation `28bbecc`; IQG re-gate **PASS** (`docs/quality_gates/2026-12-11-b8-track-a-vendoring-implementation-quality-gate-rerun.md`)  
+**Post-implementation review:** `post_implementation_reviews/2026-12-11-perception-imagery-latent-ablation-b8-track-a-vendoring-review.md` (acceptable with reconciliation)
 
 ## Slice boundary
 
@@ -52,9 +53,9 @@
 
 ## Recommended next steps
 
-1. Commit + push B8 slice to `origin/main`
-2. **`implementation-quality-gate`** (4a–4c) on B8 file list
-3. CSF: `sbatch create_track_a_env.sbatch` → TA.1 PASS → route **`execute-experiment`** for TA.2–TA.5
+1. ~~IQG scaffold + remediation~~ — **PASS** (2026-12-11)
+2. CSF: `sbatch create_track_a_env.sbatch` → commit post-freeze `track_a.lock` → `verify-env` PASS on CSF
+3. Route **`execute-experiment`** for TA.2–TA.5 (**M2** / **HG-2**)
 
 ## Ad-hoc IQG remediation (2026-12-11)
 
@@ -70,4 +71,4 @@
 
 **Remediation commit:** `28bbecc` (`runs/registry.yaml` → `tracks.A.b8_iqg.remediation_commit`).
 
-**Next:** Re-run **`implementation-quality-gate`** on range `e901de5..<remediation_commit>`; then CSF env job + post-freeze `verify-env`.
+**IQG re-gate:** **PASS** — `docs/quality_gates/2026-12-11-b8-track-a-vendoring-implementation-quality-gate-rerun.md` (`e901de5..28bbecc`). **Next:** CSF env job + post-freeze `verify-env`.
