@@ -851,4 +851,4 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 
 **Verification (2026-12-11):** `python3 -m pytest tests/unit/test_splits.py tests/unit/test_leakage_checklist.py -q` → **18 passed** (was 13). **No CSF `s4_splits.sbatch` resubmit** (Setting A production artefact unchanged; fixes affect Setting B CLI post-B11 and L3 when B splits exist).
 
-**Verdict:** **COMPLETE** (remediation slice) — committed **`1dd94ad`** on `cursor/hg1-signoff-record-3844` (+ SHA metadata **`097b0ac`**); re-run **`implementation-quality-gate`** on remediation checkpoint.
+**Verdict:** **COMPLETE** (remediation slice) — committed **`1dd94ad`** on `origin/main` (merged 2026-12-11; doc follow-ups **`097b0ac`**, **`0306c66`**, IQG re-gate **`dff74dd`**). Re-run **`implementation-quality-gate`** **PASS** — `docs/quality_gates/2026-12-11-ip5-s4-splits-implementation-quality-gate-rerun.md`.

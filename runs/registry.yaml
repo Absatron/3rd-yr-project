@@ -9,7 +9,7 @@ study:
   plan_approved_at: "2026-09-10"
   s1_s4_implementation_plan: implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-implementation-plan.md
   s1_s4_implementation_plan_status: ip5_s4_hg1_packet_ready
-  ip5_git_commits: [28e9ddf, abf5c9c, 9f5905f, ea989b6, fef1554]
+  ip5_git_commits: [28e9ddf, abf5c9c, 9f5905f, ea989b6, fef1554, 1dd94ad]
   ip3_end_sha: b9e2c7c
   ip3_git_commits: [2bc1ad6, b9e2c7c]
   ip4_git_commits: [500d7f2, 876d9d9, 81054f6, 0784c15, 13984e3, f1b85c2, 3f82ef2, ebecb34]
@@ -436,9 +436,11 @@ study:
     rerun_report: docs/quality_gates/2026-12-11-ip5-s4-splits-implementation-quality-gate-rerun.md
     initial_verdict: "FAIL (4b two High open on fef1554)"
     remediation_checkpoint: 1dd94ad
-    remediation_status: committed
-    rerun_verdict: "PASS 2026-12-11 (4b High fixed; branch cursor/hg1-signoff-record-3844 @ gate commit)"
-    remediation_note: "4b High fixes at 1dd94ad; IQG re-run PASS — see rerun_report"
+    remediation_status: merged_main
+    remediation_merged_at: "2026-12-11"
+    overall_verdict: "PASS 2026-12-11 (authoritative: rerun_report)"
+    rerun_verdict: "PASS 2026-12-11 (4b High fixed @ 1dd94ad; re-gate dff74dd on origin/main)"
+    remediation_note: "4b High fixes at 1dd94ad; IQG re-run PASS — see rerun_report; stale remediation_checkpoint 0b6c9fb superseded by 1dd94ad"
 
 # Ordered pipeline gates (Track B implementation plan IP-* / Phase 2–3)
 pipeline_order:

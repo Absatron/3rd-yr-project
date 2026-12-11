@@ -28,6 +28,6 @@ This packet indexes evidence for HG-1 at the S4 boundary. Setting A splits and l
 
 ## Related docs
 
-- IQG: `docs/quality_gates/2026-12-10-ip5-s4-splits-implementation-quality-gate.md` (initial **FAIL** on 4b High; 4b remediations committed on branch `cursor/hg1-signoff-record-3844` — re-gate recommended)
+- IQG: initial `docs/quality_gates/2026-12-10-ip5-s4-splits-implementation-quality-gate.md` (**FAIL** on `fef1554` only); authoritative **PASS** — `docs/quality_gates/2026-12-11-ip5-s4-splits-implementation-quality-gate-rerun.md` (remediation **`1dd94ad`** on `origin/main`)
 - Implementation execution log: § Slice boundary — IP-5 S4 splits + HG-1
 - Registry: `runs/registry.yaml` → `ip5_s4_splits_production`, `milestones.M1_data_ready`, `human_gates.HG-1_leakage_checklist`

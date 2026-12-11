@@ -54,7 +54,7 @@ Kickoff (2026-09-10) created docs and registry. **2026-10-03–05:** CSF home/sc
 | Milestone | Target stages | Status | Notes |
 | --------- | ------------- | ------ | ----- |
 | **M0** — Manifest frozen | S0 | **COMPLETE** | HG-0 signed 2026-10-22; SHA256 in registry |
-| **M1** — Data ready | S1–S4 | **COMPLETE** (neuro + weights) | T-014 8/8; IP-3 S2 Setting A 8/8; **T-031-M1** **26272242**; Setting B / full S4 splits deferred **B11** |
+| **M1** — Data ready | S1–S4 | **PENDING HG-1** | S1–S4 Setting A artefacts on scratch (IP-5 **26285151** @ `fef1554`); T-014 8/8; IP-3 S2 Setting A 8/8; **T-031-M1** **26272242**; IP-5 IQG **PASS** @ remediation `1dd94ad`; completes on HG-1 sign-off (T-051); Setting B deferred **B11** |
 | **M2** — Track A gate pass | TA.1–TA.5 | **BLOCKED** | Needs M0, M1, B8 |
 | M3 — Track B ridges fit | S5–S6 | NOT STARTED | — |
 | M4 — Latent cache complete | S7 | NOT STARTED | — |

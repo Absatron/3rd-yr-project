@@ -4,9 +4,9 @@
 **Plan:** [implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-implementation-plan.md](../implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-implementation-plan.md) (Phase 4, T-040–T-044; remediation under ad-hoc IQG slice)  
 **Execution log:** [implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-execution-log.md](../implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-execution-log.md) (§ IP-5 + Ad-hoc IQG remediation)  
 **Prior gate:** [2026-12-10-ip5-s4-splits-implementation-quality-gate.md](./2026-12-10-ip5-s4-splits-implementation-quality-gate.md) (**FAIL** on `fef1554`)  
-**Branch reviewed:** `cursor/hg1-signoff-record-3844` @ `0306c66` (docs follow-ups after primary remediation)  
-**Diff mode:** range `fef1554..1dd94ad` (4b/4c code + tests); living-docs on branch include registry D2/D6/D8, HG-1 packet README (4a only)  
-**Baseline / checkpoint SHAs:** IP-5 code checkpoint `fef1554a8f98c4245a8770556469ea418acadd09` → remediation **`1dd94ad80e145a5f25175b1ddcffac76c00f4c63`**; doc commits `097b0ac`, `0306c66`  
+**Branch reviewed:** `origin/main` @ **`dff74dd`** (remediation `1dd94ad` + doc follow-ups merged)  
+**Diff mode:** range `fef1554..1dd94ad` (4b/4c code + tests); living-docs include registry D2/D6/D8, HG-1 packet README (4a only)  
+**Baseline / checkpoint SHAs:** IP-5 production checkpoint `fef1554a8f98c4245a8770556469ea418acadd09` → remediation code **`1dd94ad80e145a5f25175b1ddcffac76c00f4c63`**; doc commits `097b0ac`, `0306c66`, `dff74dd`  
 **Production evidence (unchanged):** Slurm **26285151**; HG-1 packet `runs/20261210-s4-production/` (@ production git `fef1554`)  
 **Verdict:** **PASS** (4a **PASS**; 4b **PASS** — prior **High ×2 fixed** at `1dd94ad`, no new **High** on remediation slice; 4c **N/A** on remediation diff, prior slice **PASS** unchanged)
 

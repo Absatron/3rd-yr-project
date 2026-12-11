@@ -5,7 +5,7 @@
 **Execution log:** [implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-execution-log.md](../implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-execution-log.md) (§ Slice boundary — IP-5)  
 **Diff mode:** range `d30adb2..fef1554` (4b/4c via natural-language scope on slice files)  
 **Baseline / checkpoint SHAs:** `d30adb2b043f9f1ee4d9d5b3a00360742c4bdd32` → `fef1554a8f98c4245a8770556469ea418acadd09` (`fix(s4): L9 caption manifest match exact npy path only`); docs/HG-1 packet follow-up **`7843b4b`** on `main` (outside code checkpoint)  
-**Verdict:** **FAIL** (4a **PASS**; 4b **FAIL** — two open **High** adversarial findings on Setting B / L3 paths; 4c **PASS**)
+**Verdict:** **FAIL** at checkpoint `fef1554` (4a **PASS**; 4b **FAIL** — two open **High** on Setting B / L3; 4c **PASS**). **Superseded for IP-5 overall:** [2026-12-11 re-run](./2026-12-11-ip5-s4-splits-implementation-quality-gate-rerun.md) **PASS** after remediation **`1dd94ad`** on `origin/main`.
 
 ## 4a Verification
 
@@ -74,7 +74,7 @@ Re-run **implementation-quality-gate** after parity/L3 patches (target checkpoin
 
 ## Remediation follow-up (2026-12-11)
 
-**4b High remediations** (Setting B MIRAGE parity skip in `cli.py`; L3 holdout when Setting B splits on disk under `leakage.py`) are committed on branch `cursor/hg1-signoff-record-3844` together with unit test updates (`test_splits.py`, `test_leakage_checklist.py`). Laptop verification: **18 passed** (`python3 -m pytest tests/unit/test_splits.py tests/unit/test_leakage_checklist.py -q`).
+**4b High remediations** (Setting B MIRAGE parity skip in `cli.py`; L3 holdout when Setting B splits on disk under `leakage.py`) are committed on **`origin/main`** @ **`1dd94ad`** with unit test updates (`test_splits.py`, `test_leakage_checklist.py`). Laptop verification: **18 passed** (`python3 -m pytest tests/unit/test_splits.py tests/unit/test_leakage_checklist.py -q`).
 
 **Commit SHA:** `1dd94ad` (`runs/registry.yaml` → `study.ip5_iqg.remediation_checkpoint`)
 
