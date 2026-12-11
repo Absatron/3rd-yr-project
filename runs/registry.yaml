@@ -654,6 +654,12 @@ tracks:
     notebooks: [Train.ipynb, recon_inference_mi.ipynb, final_evaluations_multi_mi.ipynb]
     authoritative_for: S12_reconstruction_metrics
     artifact_root: artifacts/reproduction_gate/mirage_notebook/
+    b8_iqg:
+      initial_report: docs/quality_gates/2026-12-11-b8-track-a-vendoring-implementation-quality-gate.md
+      initial_verdict: FAIL
+      scaffold_checkpoint: e901de5b32267a61b0277643c4eeb3d956aef050
+      blockers: ["4b High verify-env post-freeze lock bypass", "4b High pip install order torch/xformers"]
+      remediation_commit: pending
   B:
     scope: "S0-S11 modular ablation engine"
     status: not_started

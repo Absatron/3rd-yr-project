@@ -3,7 +3,8 @@
 **Study:** `perception-imagery-latent-ablation`  
 **Authority:** execution plan TA.1 scaffold + study execution log item B8  
 **Started:** 2026-12-11  
-**Verdict:** **COMPLETE** (scaffold; M2 gate not run)
+**Verdict:** **COMPLETE** (scaffold; M2 gate not run)  
+**Checkpoint commit:** `e901de5` (pushed `origin/main`)
 
 ## Slice boundary
 
@@ -54,3 +55,19 @@
 1. Commit + push B8 slice to `origin/main`
 2. **`implementation-quality-gate`** (4a–4c) on B8 file list
 3. CSF: `sbatch create_track_a_env.sbatch` → TA.1 PASS → route **`execute-experiment`** for TA.2–TA.5
+
+## Ad-hoc IQG remediation (2026-12-11)
+
+**Trigger:** `docs/quality_gates/2026-12-11-b8-track-a-vendoring-implementation-quality-gate.md` **FAIL** (4b High ×2).
+
+| Fix | Artifact | Verification |
+|-----|----------|--------------|
+| High #1 post-freeze `track_a.lock` enforcement | `scripts/track_a_lock_verify.py`, `scripts/track_a_gate.sh` | `pytest tests/unit/test_track_a_lock_verify.py` **3 passed**; laptop `verify-env` exit **2** `MISSING_ENV` (unchanged) |
+| High #2 torch/xformers install order | `scripts/csf/create_track_a_env.sbatch`, `requirements-track-a*.txt` | GPU tranche before CPU reqs; `xformers` moved to GPU file after pinned `torch==2.1.0` |
+| Recommended VCS pin | `requirements-track-a-gpu.txt` | CLIP `@a1d071733d7111c9c014f024669f959182114e33` (MIRAGE `src/requirements.txt`) |
+
+**CSF `create_track_a_env.sbatch`:** not submitted this remediation turn (laptop-only verification).
+
+**Remediation commit:** (recorded in `runs/registry.yaml` → `tracks.A.b8_iqg.remediation_commit` after push).
+
+**Next:** Re-run **`implementation-quality-gate`** on range `e901de5..<remediation_commit>`; then CSF env job + post-freeze `verify-env`.

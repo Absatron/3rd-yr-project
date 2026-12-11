@@ -17,7 +17,7 @@ kornia==0.7.1
 h5py==3.10.0
 open_clip_torch
 transformers==4.37.2
-xformers
+# xformers: install only after pinned torch (see requirements-track-a-gpu.txt)
 torchmetrics==1.3.0.post0
 diffusers==0.30.3
 deepspeed==0.13.1

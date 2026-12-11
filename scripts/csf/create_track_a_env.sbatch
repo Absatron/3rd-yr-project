@@ -38,8 +38,9 @@ conda activate "${ENV}"
 python --version
 pip install --upgrade pip
 pip install "numpy>=1.23.2,<2"
-pip install -r "${REPO}/requirements-track-a.txt"
+# GPU / torch tranche first (xformers needs pinned torch — MIRAGE src/setup.sh)
 pip install -r "${REPO}/requirements-track-a-gpu.txt"
+pip install -r "${REPO}/requirements-track-a.txt"
 
 pip freeze > "${SCRATCH}/runs/env/track_a.freeze.txt"
 {

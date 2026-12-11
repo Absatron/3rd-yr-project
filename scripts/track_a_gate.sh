@@ -120,52 +120,7 @@ source "$(conda info --base)/etc/profile.d/conda.sh"
 conda activate "${TRACK_A_ENV}"
 
 LOCK="${REPO_ROOT}/configs/environments/track_a.lock"
-python3 - <<'PY'
-import re
-import subprocess
-import sys
-from pathlib import Path
-
-lock = Path("configs/environments/track_a.lock").read_text()
-pins = {}
-for line in lock.splitlines():
-    m = re.match(r"^#\s*([A-Za-z0-9_.+-]+)==(.+)$", line.strip())
-    if m:
-        pins[m.group(1).lower()] = m.group(2)
-
-if not pins:
-    print("WARN: track_a.lock not frozen yet; skipping pip pin matrix (run create_track_a_env.sbatch)")
-    sys.exit(0)
-
-def pkg_version(name: str) -> str:
-    try:
-        out = subprocess.check_output(
-            [sys.executable, "-m", "pip", "show", name],
-            text=True,
-            stderr=subprocess.DEVNULL,
-        )
-    except subprocess.CalledProcessError:
-        return ""
-    for line in out.splitlines():
-        if line.startswith("Version:"):
-            return line.split(":", 1)[1].strip()
-    return ""
-
-fail = False
-for name, want in sorted(pins.items()):
-    got = pkg_version(name)
-    if not got:
-        print(f"FAIL: package {name} not installed in track_a env")
-        fail = True
-        continue
-    if got != want:
-        print(f"FAIL: {name} want=={want} got=={got}")
-        fail = True
-    else:
-        print(f"OK: {name}=={got}")
-if fail:
-    sys.exit(1)
-PY
+python3 "${REPO_ROOT}/scripts/track_a_lock_verify.py"
 
 python3 - <<'PY'
 import sys

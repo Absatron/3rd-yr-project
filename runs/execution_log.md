@@ -544,6 +544,8 @@ Detail: `implementation_plans/2026-10-27-…-s1-s4-ingest-execution-log.md` § A
 
 **2026-12-11 — B8 Track A vendoring scaffold:** Vendored MIRAGE gate notebooks to `track_a/` (byte-identical @ `7dbc13f`, `track_a/VENDORED.json`); added `configs/track_a/paths.yaml`, `scripts/track_a_gate.sh` (`--step verify-env`), `requirements-track-a*.txt`, `scripts/csf/create_track_a_env.sbatch`, `configs/environments/track_a.lock` (pre-freeze). Laptop `verify-env`: exit **2** `MISSING_ENV` (expected). Registry: `tracks.A.status=vendored_scaffold`; **B8** resolved; `M2` blocker → env + TA.2–TA.5. **Next:** CSF env job → TA.1 PASS on GPU node → `execute-experiment` TA.2+.
 
+**2026-12-11 — B8 IQG FAIL + remediation:** IQG `docs/quality_gates/2026-12-11-b8-track-a-vendoring-implementation-quality-gate.md` **FAIL** (4b High verify-env lock bypass; pip torch/xformers order). Ad-hoc fix @ checkpoint `e901de5` — remediation commit **(see `tracks.A.b8_iqg.remediation_commit`)**.
+
 **2026-12-11 — HG-1 pre-sign housekeeping (historical):** Merged remediation to `origin/main`; deleted branch `cursor/hg1-signoff-record-3844`. Superseded by HG-1 sign (`ec7a9cd`) and PIR reconciliation above.
 
 **2026-12-11 — Pre-HG-1 sign-off record (historical):** Corrected `M1_data_ready` to `pending_hg1` before investigator sign-off; superseded by HG-1 signed entry above.
