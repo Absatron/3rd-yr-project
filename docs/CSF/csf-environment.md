@@ -238,5 +238,9 @@ Smoke-tested 2026-10-21: `scripts/csf/slurm_smoke.sbatch` job `23495544` (serial
 | **TA.1** | `bash scripts/track_a_gate.sh --step verify-env` (checks `mirage_fork_commit`, notebook sha256, env imports; **GPU** via `nvidia-smi` on GPU steps) |
 | **Paths** | `configs/track_a/paths.yaml` — scratch S1–S4 roots + `artifacts/reproduction_gate/mirage_notebook/` |
 | **Notebooks** | `track_a/{Train,recon_inference_mi,final_evaluations_multi_mi}.ipynb` — logic frozen; path overrides only |
+| **Production env job** | **26336152** `COMPLETED` `0:0` (~8m02s) @ git **`1d3ccab`** (2026-12-11); prior fails **26335044**–**26335921** (CLIP/setuptools/umap — fixed **`20cfb40`–`1d3ccab`**) |
+| **Post-freeze lock** | Commit **`b78bd4e`** on `origin/main` |
+| **TA.1 verify-env (CSF)** | **PASS** exit **0** — `runs/track_a_gate/verify-env-20261211T184547Z` |
+| **Registry** | `runs/registry.yaml` → `tracks.A.track_a_env`, `milestones.M2_track_a_gate_pass` (blocked on TA.2–TA.5) |
 
 **Later stages** still use **`multicore`**, **high-memory**, or **GPU** partitions for ingest, ridge, and diffusion (see execution plan § CSF3).

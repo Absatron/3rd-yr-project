@@ -17,8 +17,8 @@
 
 | Item | Owner |
 |------|--------|
-| `docs/CSF/csf-environment.md` track_a job id + freeze SHA | After first `create_track_a_env.sbatch` COMPLETED |
+| ~~`docs/CSF/csf-environment.md` track_a job id~~ | **Done** — job **26336152**, lock **`b78bd4e`** (2026-12-11) |
 
 ## Verdict
 
-**Aligned** for B8 closure narrative; **M2** remains blocked until CSF TA.1 PASS.
+**Aligned** for B8 closure narrative; **M2** remains blocked until TA.2–TA.5 complete.
