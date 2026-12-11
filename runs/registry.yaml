@@ -434,8 +434,9 @@ study:
   ip5_iqg:
     report: docs/quality_gates/2026-12-10-ip5-s4-splits-implementation-quality-gate.md
     initial_verdict: "FAIL (4b two High open on fef1554)"
-    remediation_status: pending_commit
-    remediation_note: "4b High fixes in branch cursor/hg1-signoff-record-3844; re-gate after checkpoint SHA recorded"
+    remediation_checkpoint: 0b6c9fb
+    remediation_status: committed
+    remediation_note: "4b High fixes committed; re-run implementation-quality-gate on remediation checkpoint"
 
 # Ordered pipeline gates (Track B implementation plan IP-* / Phase 2–3)
 pipeline_order:

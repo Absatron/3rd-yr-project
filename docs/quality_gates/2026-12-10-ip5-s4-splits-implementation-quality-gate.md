@@ -76,6 +76,6 @@ Re-run **implementation-quality-gate** after parity/L3 patches (target checkpoin
 
 **4b High remediations** (Setting B MIRAGE parity skip in `cli.py`; L3 holdout when Setting B splits on disk under `leakage.py`) are committed on branch `cursor/hg1-signoff-record-3844` together with unit test updates (`test_splits.py`, `test_leakage_checklist.py`). Laptop verification: **18 passed** (`python3 -m pytest tests/unit/test_splits.py tests/unit/test_leakage_checklist.py -q`).
 
-**Commit SHA:** _(recorded at commit time in `runs/registry.yaml` → `study.ip5_iqg.remediation_checkpoint`)_
+**Commit SHA:** `0b6c9fb` (`runs/registry.yaml` → `study.ip5_iqg.remediation_checkpoint`)
 
 **4a verdict unchanged.** Overall IQG **FAIL** until re-gate confirms 4b High items **fixed** (or investigator WAIVED). Orchestrator should re-run **implementation-quality-gate** on the remediation checkpoint. HG-1 investigator sign-off remains **pending**; `M1_data_ready` **not** complete per T-051.
