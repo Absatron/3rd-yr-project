@@ -1,0 +1,48 @@
+# Track A notebook path overrides (exec plan § Track A TA.2+)
+# Notebook logic unchanged; operators pass data_path / PYTHONPATH per this file on CSF.
+schema_version: "1"
+study_slug: perception-imagery-latent-ablation
+
+mirage_fork_commit: "7dbc13fb888df0845ea40c4a8c7375cf0bce626f"
+stablecascade_commit: "7a7d341f729ccaa042920a1fac3e7b9326079aca"
+
+# Log-only at TA.2+ (preflight enforces on-disk == registry)
+manifest_hashes:
+  manifest_sha256: "4c6f3f8ea8db94aaa636248117a7ca41545e9be46bb3bc5acd4e1c790a69cfa8"
+  audit_sha256: "890c94bfb3f7cdb4e7a603594365e8b65db459d54325ec6ee2c59a14223b1fc8"
+  manifest_short_id: "4c6f3f8ea8db"
+
+csf:
+  scratch_root: "/net/scratch/z29707aj/comp30030-mirage-ablation"
+  home_repo: "/mnt/iusers01/fse-ugpgt01/compsci01/z29707aj/comp30030-mirage-ablation"
+
+# Track B shared S1–S4 outputs (Setting A production @ HG-1)
+data:
+  processed_root: "{scratch_root}/data/processed"
+  betas: "{scratch_root}/data/processed/betas"
+  betas_masked: "{scratch_root}/data/processed/betas_masked"
+  targets: "{scratch_root}/data/processed/targets"
+  splits_setting_a: "{scratch_root}/data/processed/splits/4c6f3f8ea8db/setting_a"
+  frozen_weights_root: "{scratch_root}/data/frozen_weights"
+  raw_nsd: "{scratch_root}/data/raw/nsd"
+
+# MIRAGE notebooks expect HF-style dataset layout (betas_all_*, preprocessed_data/, nsddata/).
+# Point notebooks --data_path here when that tree is materialised on scratch (TA.2+).
+mirage_notebook_data_path: "{scratch_root}/data/mirage_dataset"
+
+third_party:
+  mirage_src: "{home_repo}/third_party/MIRAGE/src"
+  stable_cascade: "{home_repo}/third_party/MIRAGE/src/StableCascade"
+
+environment:
+  track_a_env: "{scratch_root}/envs/track_a"
+  track_a_lock: "{home_repo}/configs/environments/track_a.lock"
+
+artifacts:
+  reproduction_gate_root: "{scratch_root}/artifacts/reproduction_gate/mirage_notebook"
+  repo_relative_gate_root: "artifacts/reproduction_gate/mirage_notebook"
+
+gate_scope:
+  setting: A
+  condition: combined
+  subjects: [1, 2, 5, 7]

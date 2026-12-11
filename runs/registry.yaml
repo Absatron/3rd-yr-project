@@ -529,7 +529,7 @@ provenance:
   t014_note: "CSF HEAD at 8/8 S1 closeout; attrs in perception.h5 may cite short hash from each job; use t014_production_git_commit for IP-2 ingest slice authority (PIR 2026-12-10)"
   mirage_fork_commit: 7dbc13fb888df0845ea40c4a8c7375cf0bce626f
   stablecascade_commit: 7a7d341f729ccaa042920a1fac3e7b9326079aca
-  mirage_notebook_commit: null
+  mirage_notebook_commit: 7dbc13fb888df0845ea40c4a8c7375cf0bce626f
   manifest_sha256: 4c6f3f8ea8db94aaa636248117a7ca41545e9be46bb3bc5acd4e1c790a69cfa8
   audit_sha256: 890c94bfb3f7cdb4e7a603594365e8b65db459d54325ec6ee2c59a14223b1fc8
   manifest_frozen_at: "2026-10-22"
@@ -646,7 +646,12 @@ data_access:
 tracks:
   A:
     scope: "S12 reproduction gate only — combined, Setting A, subjects {1,2,5,7}"
-    status: not_started
+    status: vendored_scaffold
+    vendored_at: "2026-12-11"
+    gate_driver: scripts/track_a_gate.sh
+    paths_config: configs/track_a/paths.yaml
+    vendored_provenance: track_a/VENDORED.json
+    notebooks: [Train.ipynb, recon_inference_mi.ipynb, final_evaluations_multi_mi.ipynb]
     authoritative_for: S12_reconstruction_metrics
     artifact_root: artifacts/reproduction_gate/mirage_notebook/
   B:
@@ -671,7 +676,9 @@ milestones:
     notes: "HG-1 signed 2026-12-11; S1–S4 Setting A on scratch @ fef1554; Setting B deferred B11"
   M2_track_a_gate_pass:
     status: blocked
-    blocker: [track_a_not_vendored]
+    blocker: [track_a_env_and_ta2_ta5_not_run]
+    b8_vendoring_complete_at: "2026-12-11"
+    notes: "B8 scaffold on main; run create_track_a_env.sbatch then TA.1 verify-env on CSF before TA.2–TA.5"
   M3_track_b_ridges_fit:
     status: blocked
     blocker: [M2_track_a_gate_pass, HG-2_track_a_s12_gate]
@@ -716,7 +723,11 @@ human_gates:
     status: pending
 
 environment_pins:
-  track_a_python: null
+  track_a_python: "3.10"
+  track_a_lock: configs/environments/track_a.lock
+  track_a_env_path: "~/scratch/comp30030-mirage-ablation/envs/track_a"
+  track_a_requirements: [requirements-track-a.txt, requirements-track-a-gpu.txt]
+  track_a_env_sbatch: scripts/csf/create_track_a_env.sbatch
   track_b_python: "3.11.5"
   track_b_lock: configs/environments/track_b.lock
   track_b_env_path: "~/scratch/comp30030-mirage-ablation/envs/track_b"

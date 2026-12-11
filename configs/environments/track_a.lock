@@ -1,0 +1,20 @@
+# B8 scaffold — authoritative freeze written by create_track_a_env.sbatch on CSF.
+# Until first CSF freeze, verify-env checks MIRAGE setup.sh pins below (not full pip freeze).
+#
+# third_party/MIRAGE @ 7dbc13fb888df0845ea40c4a8c7375cf0bce626f (D7)
+# Source: third_party/MIRAGE/src/setup.sh + requirements-track-a.txt
+#
+# Expected core pins (pre-freeze):
+# torch==2.1.0
+# torchvision==0.16.0
+# transformers==4.37.2
+# accelerate==0.24.1
+# h5py==3.10.0
+# nibabel==5.2.1
+# pandas==2.2.0
+# matplotlib==3.8.2
+# scikit-image==0.22.0
+# omegaconf==2.3.0
+# diffusers==0.30.3
+#
+# Populate: sbatch ~/comp30030-mirage-ablation/scripts/csf/create_track_a_env.sbatch

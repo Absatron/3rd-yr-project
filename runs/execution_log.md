@@ -542,6 +542,8 @@ Detail: `implementation_plans/2026-10-27-…-s1-s4-ingest-execution-log.md` § A
 
 **2026-12-11 — IP-5 PIR + §8 living-doc reconciliation:** [PIR IP-5 S4 splits](post_implementation_reviews/2026-12-11-perception-imagery-latent-ablation-s1-s4-ip5-s4-splits-review.md) **acceptable with reconciliation** ([post-implementation-review](3fbeedf3-783f-4489-a932-601a87f30cf1)). Applied §8: T-051 PASS in implementation execution log; HG-1 packet README; `pipeline_order.IP-5_S4_splits` + `study.ip5_pir`; `runs:` index entries; IQG re-gate footnote; `docs/CSF/csf-environment.md` S4 section.
 
+**2026-12-11 — B8 Track A vendoring scaffold:** Vendored MIRAGE gate notebooks to `track_a/` (byte-identical @ `7dbc13f`, `track_a/VENDORED.json`); added `configs/track_a/paths.yaml`, `scripts/track_a_gate.sh` (`--step verify-env`), `requirements-track-a*.txt`, `scripts/csf/create_track_a_env.sbatch`, `configs/environments/track_a.lock` (pre-freeze). Laptop `verify-env`: exit **2** `MISSING_ENV` (expected). Registry: `tracks.A.status=vendored_scaffold`; **B8** resolved; `M2` blocker → env + TA.2–TA.5. **Next:** CSF env job → TA.1 PASS on GPU node → `execute-experiment` TA.2+.
+
 **2026-12-11 — HG-1 pre-sign housekeeping (historical):** Merged remediation to `origin/main`; deleted branch `cursor/hg1-signoff-record-3844`. Superseded by HG-1 sign (`ec7a9cd`) and PIR reconciliation above.
 
 **2026-12-11 — Pre-HG-1 sign-off record (historical):** Corrected `M1_data_ready` to `pending_hg1` before investigator sign-off; superseded by HG-1 signed entry above.

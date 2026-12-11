@@ -4,7 +4,7 @@
 **Slug:** `perception-imagery-latent-ablation`  
 **Model design:** Option 3 (dual-track hybrid)  
 **Started:** 2026-09-10  
-**Overall status:** **IN PROGRESS** — HG-0 signed; **M1 complete** (HG-1 signed 2026-12-11); IP-5 PIR **acceptable with reconciliation** (`post_implementation_reviews/2026-12-11-perception-imagery-latent-ablation-s1-s4-ip5-s4-splits-review.md`); **next:** **B8** Track A vendoring → Track A S12 (**M2** / **HG-2**); Track B **S5+** production after HG-2 per phase ordering.
+**Overall status:** **IN PROGRESS** — HG-0 signed; **M1 complete** (HG-1 signed 2026-12-11); IP-5 PIR **acceptable with reconciliation**; **B8** Track A vendoring scaffold **2026-12-11**; **next:** CSF `create_track_a_env.sbatch` → TA.1 `verify-env` → TA.2–TA.5 (**M2** / **HG-2**); Track B **S5+** reporting after HG-2 per phase ordering.
 **Verdict:** N/A (no training yet)
 
 ---
@@ -39,7 +39,7 @@ Kickoff (2026-09-10) created docs and registry. **2026-10-03–05:** CSF home/sc
 | ~~B5~~ | ~~CSF access~~ | — | **Resolved 2026-10-02** |
 | ~~B6~~ | ~~CSF repo/scratch layout~~ | — | **Resolved 2026-10-03** |
 | ~~B7~~ | ~~HG-0 investigator sign-off~~ | — | **Resolved 2026-10-22** — manifest `1.0.0` frozen |
-| **B8** | `track_a/` + MIRAGE fork not vendored | Track A gate (M2) | Deferred post-M1 perception sync |
+| ~~**B8**~~ | ~~`track_a/` + MIRAGE env not vendored~~ | — | **Resolved 2026-12-11** — notebooks @ D7 `7dbc13f`; `scripts/track_a_gate.sh`, `configs/track_a/paths.yaml`, `create_track_a_env.sbatch` |
 | ~~B9~~ | ~~Slurm smoke not recorded~~ | — | **Resolved 2026-10-21** — job `23495544` |
 | ~~B10~~ | ~~M0 scratch sync in progress~~ | — | **Resolved 2026-10-21** — log `2026-10-21T16:15:38+01:00`; ~12G `data/raw` |
 | **B11** | CLIP semantic audit **not re-run** | Setting B / S0.2 | Weights on scratch (**T-031-M1** Hub CLIP); `clip_audit_status` still `pending_weights` until S0.2 audit re-executed — not an HF download blocker |
@@ -55,7 +55,7 @@ Kickoff (2026-09-10) created docs and registry. **2026-10-03–05:** CSF home/sc
 | --------- | ------------- | ------ | ----- |
 | **M0** — Manifest frozen | S0 | **COMPLETE** | HG-0 signed 2026-10-22; SHA256 in registry |
 | **M1** — Data ready | S1–S4 | **COMPLETE** | HG-1 signed **2026-12-11**; packet `runs/20261210-s4-production/`; IP-5 **26285151** @ `fef1554`; Setting B deferred **B11** |
-| **M2** — Track A gate pass | TA.1–TA.5 | **BLOCKED** | Needs M0, M1, B8 |
+| **M2** — Track A gate pass | TA.1–TA.5 | **BLOCKED** | B8 vendored; pending CSF track_a env + TA.2–TA.5 GPU runs |
 | M3 — Track B ridges fit | S5–S6 | NOT STARTED | — |
 | M4 — Latent cache complete | S7 | NOT STARTED | — |
 | M5 — Decoder metrics | S8 | BLOCKED | Requires M2 for reporting |
@@ -214,8 +214,8 @@ ssh -o BatchMode=yes csf3 'du -sh ~/scratch/comp30030-mirage-ablation/data/raw/n
 1. **Investigator:** Approve `implementation_plans/2026-10-27-perception-imagery-latent-ablation-s1-s4-ingest-implementation-plan.md` and record decisions **D1–D8** (especially **D1** beta version, **D3** storage layout, **D4** S3 target exceptions).
 2. Route **`execute-implementation-plan`** on that document (B12); production S1 runs blocked until **D1** is recorded.
 3. Resolve B11 — CLIP checkpoint source; unblocks Setting B (D8) and leakage items L3/L7 at HG-1.
-4. Vendor `track_a/` + MIRAGE env (B8); align with S3 submodule pins (D7).
-5. After S4 on scratch: HG-1 leakage checklist, then Track A gate (M2) when B8 ready.
+4. ~~Vendor `track_a/` + MIRAGE env (B8)~~ — **done 2026-12-11** (@ D7 `7dbc13f`).
+5. CSF `create_track_a_env.sbatch` → `bash scripts/track_a_gate.sh --step verify-env` → TA.2–TA.5 (**M2** / **HG-2**).
 
 ---
 

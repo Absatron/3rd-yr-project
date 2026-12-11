@@ -1,0 +1,22 @@
+{
+  "vendored_at": "2026-12-11",
+  "mirage_fork_commit": "7dbc13fb888df0845ea40c4a8c7375cf0bce626f",
+  "note": "Byte-identical copies from third_party/MIRAGE/src; final_evaluations_multi_mi.ipynb sourced from final_evaluations_mi_multi.ipynb",
+  "notebooks": [
+    {
+      "dest": "track_a/Train.ipynb",
+      "source": "third_party/MIRAGE/src/Train.ipynb",
+      "sha256": "915f3ada3f2855e7652f699e3bc82997fab548d9cb3d238b7a2d53dae9e88e68"
+    },
+    {
+      "dest": "track_a/recon_inference_mi.ipynb",
+      "source": "third_party/MIRAGE/src/recon_inference_mi.ipynb",
+      "sha256": "69d0927fe32f02e1464baa09a1b09ca041f05b60a32e197fabaaa17db31ed5dd"
+    },
+    {
+      "dest": "track_a/final_evaluations_multi_mi.ipynb",
+      "source": "third_party/MIRAGE/src/final_evaluations_mi_multi.ipynb",
+      "sha256": "779fc3d5400f6bf5391fe74b725240567eb2182018157825b9f16ea60a2ed2b5"
+    }
+  ]
+}

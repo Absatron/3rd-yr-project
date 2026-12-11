@@ -853,3 +853,21 @@ Monitor: `sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS`
 **Verification (2026-12-11):** `python3 -m pytest tests/unit/test_splits.py tests/unit/test_leakage_checklist.py -q` → **18 passed** (was 13). **No CSF `s4_splits.sbatch` resubmit** (Setting A production artefact unchanged; fixes affect Setting B CLI post-B11 and L3 when B splits exist).
 
 **Verdict:** **COMPLETE** (remediation slice) — committed **`1dd94ad`** on `origin/main` (merged 2026-12-11; doc follow-ups **`097b0ac`**, **`0306c66`**, IQG re-gate **`dff74dd`**). Re-run **`implementation-quality-gate`** **PASS** — `docs/quality_gates/2026-12-11-ip5-s4-splits-implementation-quality-gate-rerun.md`.
+
+---
+
+## B8 — Track A vendoring (operational follow-on, 2026-12-11)
+
+**Scope:** Execution plan B8 / TA.1 scaffold only (not IP-6 ingest; not TA.2–TA.5 GPU). **Baseline SHA:** `a86fbd3`.
+
+| Deliverable | Status | Verification |
+|-------------|--------|----------------|
+| `track_a/*.ipynb` vendored @ D7 `7dbc13fb888df0845ea40c4a8c7375cf0bce626f` | PASS | sha256 match `track_a/VENDORED.json` vs `third_party/MIRAGE/src` |
+| `configs/track_a/paths.yaml` | PASS | CSF scratch S1–S4 paths + manifest hash log |
+| `scripts/track_a_gate.sh --step verify-env` | PASS (scaffold) | Laptop exit **2** `MISSING_ENV` with CSF submit hint |
+| `configs/environments/track_a.lock` + `create_track_a_env.sbatch` | PASS | Pre-freeze pins; full freeze on CSF job COMPLETE |
+| Living docs (`registry`, execution logs, `csf-environment.md`) | PASS | B8 blocker cleared; M2 pending TA runs |
+
+**Files touched:** `track_a/`, `configs/track_a/`, `configs/environments/track_a.lock`, `requirements-track-a*.txt`, `scripts/track_a_gate.sh`, `scripts/csf/create_track_a_env.sbatch`, `artifacts/reproduction_gate/mirage_notebook/.gitkeep`, `runs/registry.yaml`, `runs/execution_log.md`, study execution log.
+
+**Next:** `implementation-quality-gate` on B8 slice → CSF `create_track_a_env.sbatch` → `execute-experiment` TA.2+.

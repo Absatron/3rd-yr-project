@@ -31,7 +31,7 @@ This directory collects **operational execution documentation** (data prerequisi
 | `data/raw/` | NSD and NSD-Imagery after AWS sync |
 | `data/frozen_weights/` | Selective MIRAGE HF checkpoints |
 | `artifacts/` | Model outputs (ridge, latents, reconstructions, metrics) |
-| `track_a/` | MIRAGE notebooks for S12 gate (not yet vendored) |
+| `track_a/` | MIRAGE notebooks for S12 gate (vendored 2026-12-11 @ D7 `7dbc13f`) |
 | `mirage_ablation/` | Track B package — S1–S4 ingest implemented (IP-5); HG-1 packet under `runs/20261210-s4-production/` |
 
 ---
@@ -55,7 +55,7 @@ This directory collects **operational execution documentation** (data prerequisi
 | HG-1 leakage checklist | **Signed** 2026-12-11 |
 | IP-5 PIR | **Acceptable with reconciliation** — `post_implementation_reviews/2026-12-11-…-ip5-s4-splits-review.md` |
 | GPU training / S5+ | **Not started** (blocked until HG-1 signed) |
-| `track_a/` MIRAGE gate | Not vendored (B8) |
+| `track_a/` MIRAGE gate | Vendored; CSF `create_track_a_env.sbatch` + TA.1 verify-env next |
 
 **Immediate next step:** Investigator **HG-1** sign-off on leakage packet; then record in `runs/registry.yaml` and proceed toward Track A vendoring (B8) / post-IP-5 PIR as planned.
 

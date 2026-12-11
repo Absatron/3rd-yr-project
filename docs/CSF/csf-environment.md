@@ -227,4 +227,16 @@ Smoke-tested 2026-10-21: `scripts/csf/slurm_smoke.sbatch` job `23495544` (serial
 | **Recovery** | Prior fails **26284427**–**26284751** (checklist/L9 bugs) — fixed on `fef1554` slice before green **26285151** |
 | **Registry** | `runs/registry.yaml` → `ip5_s4_splits_production`, `pipeline_order.IP-5_S4_splits` (`checkpoint_commit` **`fef1554`**, remediation code **`1dd94ad`**) |
 
+### Track A env + TA.1 verify-env (B8, M2 gate)
+
+| Topic | Detail |
+|-------|--------|
+| **Env path** | `$SCRATCH/envs/track_a` (separate from `track_b`; Python **3.10** per MIRAGE `setup.sh`) |
+| **Create env** | `sbatch -D ~/scratch/comp30030-mirage-ablation ~/comp30030-mirage-ablation/scripts/csf/create_track_a_env.sbatch` (`serial`, ~6 h walltime) |
+| **Requirements** | `requirements-track-a.txt` + `requirements-track-a-gpu.txt` (pins from `third_party/MIRAGE/src/setup.sh` @ D7) |
+| **Freeze** | Job writes `configs/environments/track_a.lock` on home clone — commit after COMPLETED |
+| **TA.1** | `bash scripts/track_a_gate.sh --step verify-env` (checks `mirage_fork_commit`, notebook sha256, env imports; **GPU** via `nvidia-smi` on GPU steps) |
+| **Paths** | `configs/track_a/paths.yaml` — scratch S1–S4 roots + `artifacts/reproduction_gate/mirage_notebook/` |
+| **Notebooks** | `track_a/{Train,recon_inference_mi,final_evaluations_multi_mi}.ipynb` — logic frozen; path overrides only |
+
 **Later stages** still use **`multicore`**, **high-memory**, or **GPU** partitions for ingest, ridge, and diffusion (see execution plan § CSF3).
