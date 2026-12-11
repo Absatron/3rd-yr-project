@@ -550,6 +550,8 @@ Detail: `implementation_plans/2026-10-27-…-s1-s4-ingest-execution-log.md` § A
 
 **2026-12-11 — B8 IQG re-gate PASS:** `docs/quality_gates/2026-12-11-b8-track-a-vendoring-implementation-quality-gate-rerun.md` **PASS** ([implementation-quality-gate](8fb0afad-f9f8-4395-aa65-7d26bb53c901)). **Next:** CSF `create_track_a_env.sbatch` + TA.1 `verify-env` ([execute-implementation-plan](b939defc-f7c5-43d7-9479-fd443ec89750)); B8 PIR ([post-implementation-review](7740d09c-c1ba-41c0-8fe9-2b46e24e6c3c)).
 
+**2026-12-11 — B8 CSF Track A env + TA.1:** CSF home `git pull` @ **`1d3ccab`** (after moving untracked HG-1 packet files blocking merge). Slurm **`create_track_a_env.sbatch`** job **26336152** **COMPLETED** `0:0` (~8m; prior fails **26335044**, **26335181**, **26335696**, **26335921** — CLIP/setuptools/umap PyPI fixes **`20cfb40`–`1d3ccab`**). Post-freeze **`configs/environments/track_a.lock`** commit **`b78bd4e`**. CSF `bash scripts/track_a_gate.sh --step verify-env` → **PASS** exit **0** (`verify-env-20261211T184547Z`). Registry `tracks.A.status=env_ready`; `M2` blocker → TA.2–TA.5 only. **Next:** **`execute-experiment`** notebook gate (TA.2–TA.5) for **HG-2** / **M2**.
+
 **2026-12-11 — HG-1 pre-sign housekeeping (historical):** Merged remediation to `origin/main`; deleted branch `cursor/hg1-signoff-record-3844`. Superseded by HG-1 sign (`ec7a9cd`) and PIR reconciliation above.
 
 **2026-12-11 — Pre-HG-1 sign-off record (historical):** Corrected `M1_data_ready` to `pending_hg1` before investigator sign-off; superseded by HG-1 signed entry above.

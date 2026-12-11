@@ -648,8 +648,24 @@ data_access:
 tracks:
   A:
     scope: "S12 reproduction gate only — combined, Setting A, subjects {1,2,5,7}"
-    status: vendored_scaffold
+    status: env_ready
     vendored_at: "2026-12-11"
+    track_a_env:
+      job_id: 26336152
+      state: COMPLETED
+      exit_code: "0:0"
+      elapsed: "00:08:02"
+      submitted_at: "2026-12-11"
+      git_commit: 1d3ccab
+      prior_failed_job_ids: [26335044, 26335181, 26335696, 26335921]
+      verify_env:
+        step: verify-env
+        status: pass
+        exit_code: 0
+        run_id: verify-env-20261211T184547Z
+        executed_at: "2026-12-11"
+        git_commit_at_run: 1d3ccab
+      lock_freeze_commit: b78bd4e
     gate_driver: scripts/track_a_gate.sh
     paths_config: configs/track_a/paths.yaml
     vendored_provenance: track_a/VENDORED.json
@@ -689,9 +705,11 @@ milestones:
     notes: "HG-1 signed 2026-12-11; S1–S4 Setting A on scratch @ fef1554; Setting B deferred B11"
   M2_track_a_gate_pass:
     status: blocked
-    blocker: [track_a_env_and_ta2_ta5_not_run]
+    blocker: [ta2_ta5_notebook_gate_not_run]
     b8_vendoring_complete_at: "2026-12-11"
-    notes: "B8 scaffold on main; run create_track_a_env.sbatch then TA.1 verify-env on CSF before TA.2–TA.5"
+    ta1_verify_env_at: "2026-12-11"
+    track_a_env_job_id: 26336152
+    notes: "TA.1 verify-env PASS on CSF @ 1d3ccab; lock freeze b78bd4e; route execute-experiment TA.2–TA.5 for S12 gate"
   M3_track_b_ridges_fit:
     status: blocked
     blocker: [M2_track_a_gate_pass, HG-2_track_a_s12_gate]
@@ -738,6 +756,7 @@ human_gates:
 environment_pins:
   track_a_python: "3.10"
   track_a_lock: configs/environments/track_a.lock
+  track_a_lock_git_commit: b78bd4e
   track_a_env_path: "~/scratch/comp30030-mirage-ablation/envs/track_a"
   track_a_requirements: [requirements-track-a.txt, requirements-track-a-gpu.txt]
   track_a_env_sbatch: scripts/csf/create_track_a_env.sbatch

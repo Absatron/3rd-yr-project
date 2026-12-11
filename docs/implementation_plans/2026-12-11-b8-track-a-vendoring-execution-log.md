@@ -3,8 +3,8 @@
 **Study:** `perception-imagery-latent-ablation`  
 **Authority:** execution plan TA.1 scaffold + study execution log item B8  
 **Started:** 2026-12-11  
-**Verdict:** **COMPLETE** (scaffold + IQG remediation; M2 / full TA.1 still pending CSF env)  
-**Checkpoint commits:** scaffold `e901de5`; remediation `28bbecc`; IQG re-gate **PASS** (`docs/quality_gates/2026-12-11-b8-track-a-vendoring-implementation-quality-gate-rerun.md`)  
+**Verdict:** **COMPLETE** (B8 scaffold + CSF TA.1 env; M2 notebook gate TA.2–TA.5 pending)  
+**Checkpoint commits:** scaffold `e901de5`; remediation `28bbecc`; env fixes `20cfb40`–`1d3ccab`; lock freeze `b78bd4e`; IQG re-gate **PASS** (`docs/quality_gates/2026-12-11-b8-track-a-vendoring-implementation-quality-gate-rerun.md`)  
 **Post-implementation review:** `post_implementation_reviews/2026-12-11-perception-imagery-latent-ablation-b8-track-a-vendoring-review.md` (acceptable with reconciliation)
 
 ## Slice boundary
@@ -29,8 +29,8 @@
 
 ### T-B8-3 — track_a_gate.sh verify-env
 
-- **Status:** PASS (expected laptop outcome: missing env)
-- **Evidence:** `runs/track_a_gate/verify-env-*.log`; exit code **2** `MISSING_ENV`
+- **Status:** PASS (laptop **2** `MISSING_ENV`; CSF **0** post-env)
+- **Evidence:** laptop `runs/track_a_gate/`; CSF `verify-env-20261211T184547Z` + `runs/track_a_gate/verify_env_latest.json`
 
 ### T-B8-4 — Track A env scaffold
 
@@ -71,4 +71,24 @@
 
 **Remediation commit:** `28bbecc` (`runs/registry.yaml` → `tracks.A.b8_iqg.remediation_commit`).
 
-**IQG re-gate:** **PASS** — `docs/quality_gates/2026-12-11-b8-track-a-vendoring-implementation-quality-gate-rerun.md` (`e901de5..28bbecc`). **Next:** CSF env job + post-freeze `verify-env`.
+**IQG re-gate:** **PASS** — `docs/quality_gates/2026-12-11-b8-track-a-vendoring-implementation-quality-gate-rerun.md` (`e901de5..28bbecc`).
+
+## CSF TA.1 env + verify-env (2026-12-11)
+
+| Item | Outcome |
+|------|---------|
+| CSF `git pull` | **PASS** through `1d3ccab` (HG-1 packet untracked files moved aside) |
+| `create_track_a_env.sbatch` | **26336152** **COMPLETED** `0:0` (~8m02s) |
+| Prior failed jobs | 26335044, 26335181, 26335696, 26335921 (see deviations) |
+| Post-freeze lock | commit **`b78bd4e`** |
+| CSF `verify-env` | **PASS** exit **0** |
+
+### Deviations register (env bootstrap)
+
+| Change | Rationale |
+|--------|-----------|
+| CLIP install in sbatch (`--no-deps`, `--no-build-isolation`) | `pip install -r` cannot attach `--no-deps` per line |
+| `setuptools<81` before CLIP | conda-forge setuptools 84 drops `pkg_resources` required by CLIP `setup.py` |
+| `umap-learn==0.5.6` vs `umap==0.1.1` | PyPI removed hijacked `umap` name; gate notebooks do not import umap |
+
+**Next:** **`execute-experiment`** TA.2–TA.5 for **M2** / **HG-2**.
