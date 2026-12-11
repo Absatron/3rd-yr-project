@@ -4,7 +4,7 @@
 **Slug:** `perception-imagery-latent-ablation`  
 **Model design:** Option 3 (dual-track hybrid)  
 **Started:** 2026-09-10  
-**Overall status:** **IN PROGRESS** — HG-0 signed; M0 complete; **M1 v3 betas 8/8 (T-004b PASS)**; v3 probe **26197737** PASS; **T-015 PASS** job **26202382**; **T-014 pilot** **26207001** (subj01 retry; serial **26206673** **OOM**).
+**Overall status:** **IN PROGRESS** — HG-0 signed; M0 complete; S1–S4 Setting A on scratch (IP-5 **26285151** @ `fef1554`); IP-5 IQG **PASS** @ remediation `1dd94ad`; **M1 pending HG-1 sign-off** (packet `runs/20261210-s4-production/`); **HG-1** human gate outstanding; **M2** blocked (B8 Track A vendoring). No ridge training / S5+ until HG-1 signed.
 **Verdict:** N/A (no training yet)
 
 ---

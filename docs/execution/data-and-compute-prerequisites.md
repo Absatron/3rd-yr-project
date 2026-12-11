@@ -2,7 +2,7 @@
 
 **Study:** Perception-to-Imagery Latent-Target Ablation (Option 3 — Dual-Track Hybrid)  
 **Date:** 2026-09-10  
-**Status:** CSF bootstrap complete; HG-0 signed (2026-10-22); M0 on scratch (~12G). **M1 complete (2026-12-10):** v3 betas 8/8; **T-014** S1 8/8; **IP-3** S2 Setting A 8/8; **T-031-M1** selective HF weights on **scratch** + populated `model_weights_manifest.json` on **CSF home clone** (job **26272242**). Legacy v2 trees on scratch until deletion approved. **IP-4 S3:** unblocked for weights; **T-030** MIRAGE submodules still required before GPU embedders.
+**Status:** CSF bootstrap complete; HG-0 signed (2026-10-22); M0 on scratch (~12G). **M1 artefact ingest complete, milestone pending HG-1 (2026-12-11):** v3 betas 8/8; **T-014** S1 8/8; **IP-3** S2 Setting A 8/8; **IP-4** S3 targets; **IP-5** Setting A splits + leakage (job **26285151**); **T-031-M1** weights on **scratch** + populated `model_weights_manifest.json` on **CSF home clone** (job **26272242**). Registry `milestones.M1_data_ready` remains **`pending_hg1`** until investigator signs **HG-1** (T-051). Legacy v2 trees on scratch until deletion approved.
 **Execution plan:** `docs/workflow_stages/execution_plans/2026-09-10-perception-imagery-latent-ablation-execution-plan.md`
 
 This document clarifies what must be downloaded, from where, and what compute is required **before** GPU training or large Hugging Face syncs. It addresses the common confusion between the MIRAGE README's ~300 GB Hugging Face bundle and the actual NSD/NSD-Imagery neuroimaging requirements for this study.
@@ -171,6 +171,8 @@ Inspect repo file trees on Hugging Face before syncing; pin exact filenames in `
 ### M1 — Data ready (S1–S4)
 
 **Goal:** Ingested betas, preprocessed masked vectors, frozen training targets, train/tune split indices for Setting A.
+
+**Milestone vs ingest (2026-12-11):** Scratch ingest for Setting A is **complete** (S1–S4 through IP-5 job **26285151**). Registry `milestones.M1_data_ready` stays **`pending_hg1`** until investigator **HG-1** sign-off (`runs/20261210-s4-production/`).
 
 | Source | Required now? | Artifacts |
 | ------ | ------------- | --------- |

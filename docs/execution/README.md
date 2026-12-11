@@ -32,7 +32,7 @@ This directory collects **operational execution documentation** (data prerequisi
 | `data/frozen_weights/` | Selective MIRAGE HF checkpoints |
 | `artifacts/` | Model outputs (ridge, latents, reconstructions, metrics) |
 | `track_a/` | MIRAGE notebooks for S12 gate (not yet vendored) |
-| `mirage_ablation/` | Track B package — IP-1 CSF + IP-2 S1 ingest code (T-014 production pending) |
+| `mirage_ablation/` | Track B package — S1–S4 ingest implemented (IP-5); HG-1 packet under `runs/20261210-s4-production/` |
 
 ---
 
@@ -46,14 +46,17 @@ This directory collects **operational execution documentation** (data prerequisi
 | NSD DUA | **Confirmed** (investigator, 2026-10-21) |
 | HG-0 manifest freeze | **Signed** 2026-10-22 (`manifest 1.0.0` in registry) |
 | M1 v3 betas (T-004b) | **PASS** 2026-12-09 — arrays 26187311 / 26187312 |
-| IP-1 CSF (env, probe v2, pytest) | **Complete** |
-| IP-2 S1 ingest code | **Laptop verified**; T-014 production **not run** |
-| v3 format probe | **PASS** (job 26197737) |
-| T-015 CSF integration | **PASS** (job **26202382**, 2026-12-09; behav resync **26201734**) |
-| GPU training | **Not started** |
+| IP-1 / IP-2 S1 (T-014) | **Complete** — 8/8 `s1_report` PASS (2026-12-10) |
+| IP-3 S2 Setting A | **Complete** — 8/8 subjects |
+| IP-4 S3 targets | **Complete** — 4 heads, N=69566 |
+| IP-5 S4 + IQG | **Complete** — Setting A splits; IQG **PASS** @ `1dd94ad` (re-gate 2026-12-11) |
+| T-031-M1 frozen weights | **Complete** — job **26272242** |
+| **M1 milestone** (`M1_data_ready`) | **Pending HG-1** — ingest done; sign-off required (T-051) |
+| HG-1 leakage checklist | **Pending** — review `runs/20261210-s4-production/` |
+| GPU training / S5+ | **Not started** (blocked until HG-1 signed) |
 | `track_a/` MIRAGE gate | Not vendored (B8) |
 
-**Immediate next step:** Investigator gate for **T-014** `s1_ingest.sbatch` (T-015 PASS on `e635c8a`; no production S1 submitted).
+**Immediate next step:** Investigator **HG-1** sign-off on leakage packet; then record in `runs/registry.yaml` and proceed toward Track A vendoring (B8) / post-IP-5 PIR as planned.
 
 ---
 
