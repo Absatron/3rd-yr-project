@@ -697,7 +697,7 @@ tracks:
       smoke_git_commit: ba33483
       block_gpu_until_smoke: true
       train_resource_tier: gpuL_2gpu_240G
-      pilot_train_job_id: null
+      pilot_train_job_id: 26421326
       pilot_train_array: "0-0"
       pilot_train_prior_oom_job_id: 26419488
       pilot_train_outcome: null
