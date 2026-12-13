@@ -17,7 +17,10 @@ from mirage_ablation.track_a.notebook_runner import (
     prepare_stage_notebook,
 )
 from mirage_ablation.track_a.paths import load_track_a_paths
-from mirage_ablation.track_a.slurm_resources import check_slurm_train_resources
+from mirage_ablation.track_a.slurm_resources import (
+    check_slurm_train_resources,
+    check_slurm_train_resources_offline,
+)
 
 _IMPORT_MODULES = [
     "mirage_ablation.track_a.gate_env",
@@ -127,6 +130,14 @@ def verify_runtime(
             return 1
         if os.environ.get("SLURM_JOB_ID"):
             print("OK: slurm train memory policy")
+
+    off_errors, off_warnings = check_slurm_train_resources_offline()
+    for msg in off_warnings:
+        print(f"WARN: {msg}", file=sys.stderr)
+    for msg in off_errors:
+        print(f"FAIL: {msg}", file=sys.stderr)
+    if check_train_slurm_mem and off_errors:
+        return 1
 
     print("=== verify-runtime phase: requirements / lock ===")
     errors = check_papermill_requirements_lock_parity()

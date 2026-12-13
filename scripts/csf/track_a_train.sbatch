@@ -1,14 +1,15 @@
 #!/bin/bash --login
 # Track A TA.2 ridge training (one subject per array task)
-# MIRAGE paper ~512 GB host RAM; CSF gpuL caps at ~125 GB per GPU (nvidia_gpu_jobs.md).
-# Request --mem=120G (pilot 26419488 OOM @ default ~10.7G on Train cell 9/17).
+# MIRAGE paper ~512 GB host RAM; CSF Slurm caps host RAM at ~125 GB/GPU (nvidia_gpu_jobs.md).
+# Pilot 26419888 OOM @ 1×gpuL --mem=120G (MaxRSS ~110GB). B16.2: 2×GPU + --mem=240G unlocks ~250G/job.
+# registry: tracks.A.gate_readiness.train_resource_tier: gpuL_2gpu_240G
 # Submit: sbatch --array=0-3 -D ~/scratch/comp30030-mirage-ablation ~/comp30030-mirage-ablation/scripts/csf/track_a_train.sbatch
 # Pilot only: sbatch --array=0-0 -D ~/scratch/comp30030-mirage-ablation …/track_a_train.sbatch
 
 #SBATCH -p gpuL
-#SBATCH --mem=120G
+#SBATCH --mem=240G
 #SBATCH --ntasks=1
-#SBATCH -G 1
+#SBATCH -G 2
 #SBATCH -t 2-0
 #SBATCH -o runs/slurm-logs/track-a-train-%A_%a.out
 #SBATCH -J track_a_train

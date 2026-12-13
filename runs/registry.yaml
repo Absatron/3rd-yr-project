@@ -696,26 +696,40 @@ tracks:
       smoke_at: "2026-12-13T17:16:21Z"
       smoke_git_commit: ba33483
       block_gpu_until_smoke: true
-      pilot_train_job_id: 26419888
+      train_resource_tier: gpuL_2gpu_240G
+      pilot_train_job_id: null
       pilot_train_array: "0-0"
       pilot_train_prior_oom_job_id: 26419488
-      pilot_train_outcome: OUT_OF_MEMORY
-      pilot_train_exit: "0:125"
-      pilot_train_elapsed: "00:05:34"
-      pilot_train_oom_cell: "Train.ipynb 9/17 (ridge; smoke stops at cell 4)"
-      pilot_train_max_rss: "~11G on 10730M Slurm cap"
+      pilot_train_outcome: null
+      pilot_train_oom_history:
+        - job_id: 26419488
+          mem: default_10730M
+          outcome: OUT_OF_MEMORY
+          elapsed: "00:05:34"
+          max_rss: "~11G"
+        - job_id: 26419888
+          mem: 120G
+          gpus: 1
+          outcome: OUT_OF_MEMORY
+          elapsed: "00:28:22"
+          max_rss: "110491916K (~105GiB)"
+          note: "past B16 smoke; verify-runtime PASS; ridge cell 9/17"
       train_slurm_policy:
         partition: gpuL
-        mem_request: 120G
+        gpus: 2
+        mem_request: 240G
+        tier: gpuL_2gpu_240G
         csf_max_host_ram_per_gpu_gb: 125
+        csf_slurm_cap_mib_1gpu: 128760
+        csf_slurm_cap_mib_2gpu: 257520
         min_mem_mib: 100000
         mirage_paper_ram_gb: 512
         csf_doc: docs/CSF/nvidia_gpu_jobs.md
         enforcement: "mirage_ablation.track_a.slurm_resources --require train in track_a_train.sbatch"
-        oom_job_id: 26419488
-        note: "480G rejected by Slurm on 1×gpuL; use CSF per-GPU host RAM cap (~125G)"
-      note: "block_gpu_until_smoke remains true until pilot train COMPLETED on approved mem request; no full --array=0-3 until then"
-      policy: "Never submit TA.2–TA.5 gpuL chain unless gate_readiness.smoke_pass is true and smoke Slurm job COMPLETED (execute-experiment). TA.2 train must use gpuL --mem>=100G (default sbatch 120G; slurm_resources FAIL on default ~10G)."
+        alternate_tiers: [gpuL_4gpu_500G, himem_512G_cpu_investigator_only]
+        b16_2_csf_evidence: "sbatch --test-only 2026-12-13: 1×gpuL 480G rejected; 2×gpuL 240G OK; 4×gpuL 500G OK; himem 512G OK (no GPU)"
+      note: "block_gpu_until_smoke remains true until pilot train COMPLETED on train_resource_tier; no full --array=0-3 until then"
+      policy: "Never submit TA.2–TA.5 gpuL chain unless gate_readiness.smoke_pass is true and smoke Slurm job COMPLETED. TA.2 uses registry train_resource_tier (gpuL_2gpu_240G); slurm_resources FAIL on 1×gpuL without ALLOW_TRACK_A_TRAIN_OVERCOMMIT=1."
     slurm_scripts:
       smoke: scripts/csf/track_a_smoke.sbatch
       materialise: scripts/csf/track_a_materialise.sbatch
