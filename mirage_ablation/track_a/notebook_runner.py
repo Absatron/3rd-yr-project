@@ -61,12 +61,12 @@ def build_jupyter_args(
 
     if stage == "train":
         sessions = sessions_for_subject(subj)
+        # Train.ipynb @ D7: argparse has no --batch_size / --multi_subject (legacy jupyter_args only).
         return (
             f"--data_path={data_path} "
             f"--cache_dir={cache_dir} "
             f"--model_name={model_name} "
-            f"--batch_size={train_cfg.get('batch_size', 64)} "
-            f"--no-multi_subject --subj={subj} --num_sessions={sessions} "
+            f"--subj={subj} --num_sessions={sessions} "
             f"--dual_guidance --prompt_recon "
             f"--caption_type {train_cfg.get('caption_type', 'medium')}"
         )

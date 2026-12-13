@@ -43,8 +43,8 @@ def test_build_jupyter_args_train_matches_gate_config() -> None:
     gate_run = load_gate_run(cfg_path)
     paths = load_track_a_paths(scratch_root="/tmp/scratch-ta", home_repo=Path(".").resolve())
     args = build_jupyter_args("train", subj=1, paths=paths, gate_run=gate_run)
-    assert "--no-multi_subject" in args
     assert "--subj=1" in args
+    assert "--batch_size" not in args
     assert "--num_sessions=40" in args
     assert "--dual_guidance" in args
     assert "medium" in args or "--caption_type" in args
