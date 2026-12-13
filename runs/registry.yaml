@@ -708,6 +708,13 @@ tracks:
       eval: scripts/csf/track_a_eval.sbatch
       gate: scripts/csf/track_a_gate.sbatch
     b16_execution_log: docs/implementation_plans/2026-12-13-b16-track-a-gate-readiness-execution-log.md
+    b16_iqg:
+      report: docs/quality_gates/2026-12-13-b16-track-a-gate-readiness-implementation-quality-gate.md
+      overall_verdict: "PASS 2026-12-13 (4a 7+16 pytest; CSF smoke 26419361; 4b PASS; pilot train deferred)"
+      slice_range: "47fe4bb..3e90441"
+      smoke_job_id: 26419361
+      iqg_at: "2026-12-13"
+      blockers: []
     evaluation_module: evaluation.reproduction_gate
     ta4_reconstruction_table_csv:
       producer: mirage_ablation.track_a.metrics_aggregate
