@@ -1,8 +1,12 @@
 #!/bin/bash --login
 # Track A TA.2 ridge training (one subject per array task)
+# MIRAGE paper ~512 GB host RAM; CSF gpuL caps at ~125 GB per GPU (nvidia_gpu_jobs.md).
+# Request --mem=120G (pilot 26419488 OOM @ default ~10.7G on Train cell 9/17).
 # Submit: sbatch --array=0-3 -D ~/scratch/comp30030-mirage-ablation ~/comp30030-mirage-ablation/scripts/csf/track_a_train.sbatch
+# Pilot only: sbatch --array=0-0 -D ~/scratch/comp30030-mirage-ablation …/track_a_train.sbatch
 
 #SBATCH -p gpuL
+#SBATCH --mem=120G
 #SBATCH --ntasks=1
 #SBATCH -G 1
 #SBATCH -t 2-0
@@ -28,6 +32,7 @@ source "${REPO}/scripts/track_a_gate_env.sh"
 source "$(conda info --base)/etc/profile.d/conda.sh"
 track_a_activate_env
 
+python3 -m mirage_ablation.track_a.slurm_resources --require train
 bash scripts/track_a_gate.sh --step verify-runtime
 bash scripts/track_a_gate.sh --step preflight
 bash scripts/track_a_gate.sh --step train --subject "${SUBJ}"

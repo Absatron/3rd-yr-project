@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -16,6 +17,7 @@ from mirage_ablation.track_a.notebook_runner import (
     prepare_stage_notebook,
 )
 from mirage_ablation.track_a.paths import load_track_a_paths
+from mirage_ablation.track_a.slurm_resources import check_slurm_train_resources
 
 _IMPORT_MODULES = [
     "mirage_ablation.track_a.gate_env",
@@ -112,7 +114,20 @@ def verify_runtime(
     *,
     subj: int = 1,
     skip_notebook_smoke: bool = False,
+    check_train_slurm_mem: bool = False,
 ) -> int:
+    if check_train_slurm_mem:
+        print("=== verify-runtime phase: slurm train resources ===")
+        slurm_errors, slurm_warnings = check_slurm_train_resources()
+        for msg in slurm_warnings:
+            print(f"WARN: {msg}", file=sys.stderr)
+        for msg in slurm_errors:
+            print(f"FAIL: {msg}", file=sys.stderr)
+        if slurm_errors:
+            return 1
+        if os.environ.get("SLURM_JOB_ID"):
+            print("OK: slurm train memory policy")
+
     print("=== verify-runtime phase: requirements / lock ===")
     errors = check_papermill_requirements_lock_parity()
     for err in errors:
@@ -175,9 +190,18 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Import/lock checks only (fast dev)",
     )
+    parser.add_argument(
+        "--check-train-slurm-mem",
+        action="store_true",
+        help="FAIL if inside Slurm with insufficient RAM for TA.2 train (gpuL --mem>=100G)",
+    )
     args = parser.parse_args(argv)
     load_track_a_paths()  # fail fast if paths.yaml missing
-    return verify_runtime(subj=args.subject, skip_notebook_smoke=args.skip_notebook_smoke)
+    return verify_runtime(
+        subj=args.subject,
+        skip_notebook_smoke=args.skip_notebook_smoke,
+        check_train_slurm_mem=args.check_train_slurm_mem,
+    )
 
 
 if __name__ == "__main__":

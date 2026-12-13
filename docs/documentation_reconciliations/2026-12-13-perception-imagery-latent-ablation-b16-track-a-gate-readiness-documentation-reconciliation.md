@@ -56,7 +56,7 @@
 
 ### Remaining Gaps (operational, not doc)
 
-1. **`execute-experiment`** — successor pilot train on **gpuL** `--mem=480G`; append **COMPLETED** outcome to B16 execution log.
+1. **`execute-experiment`** — monitor / complete successor pilot on **gpuL** `--mem=120G` (retry **26419888**); append **COMPLETED** outcome to B16 execution log.
 2. Investigator authorization before clearing full TA.2–TA.5 **`gpuL`** dependency chain per `gate_readiness.note`.
 3. **M2** / **HG-2** — full S12 gate remains downstream of B16 slice.
 
