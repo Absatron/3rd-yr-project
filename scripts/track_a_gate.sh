@@ -132,7 +132,7 @@ PY
 
   python3 - <<'PY'
 import sys
-mods = ["torch", "h5py", "nibabel", "pandas", "diffusers"]
+mods = ["torch", "h5py", "nibabel", "pandas", "diffusers", "papermill"]
 for m in mods:
     try:
         __import__(m)

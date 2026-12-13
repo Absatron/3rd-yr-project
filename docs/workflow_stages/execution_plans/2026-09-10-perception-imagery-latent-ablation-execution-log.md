@@ -4,8 +4,8 @@
 **Slug:** `perception-imagery-latent-ablation`  
 **Model design:** Option 3 (dual-track hybrid)  
 **Started:** 2026-09-10  
-**Overall status:** **IN PROGRESS** — HG-0 signed; **M1 complete**; B8 TA.1 **PASS**; **B15** implementation IQG **PASS** (re-run @ T-B15-7); [B15 PIR](../../../post_implementation_reviews/2026-12-11-perception-imagery-latent-ablation-b15-track-a-s12-gate-enablement-review.md) reconciled — laptop slice unpushed; commit/push → CSF materialise/preflight → **`execute-experiment`** TA.2–TA.5; Track B **S5+** after **HG-2**.
-**Verdict:** N/A (no training yet)
+**Overall status:** **IN PROGRESS** — **M2** Track A S12 gate on CSF @ git **`db16005`** — materialise/preflight **PASS** (**26417200**); TA.2 train failed **26417372** (PYTHONPATH) + **26418479** (papermill env); chain **resubmitted** **26418572** → **26418573** → **26418574** → **26418576** (**PENDING**); **HG-2** after `gate_report.json`. Track B **S5+** blocked on **M2** / **HG-2**.
+**Verdict:** N/A (gate incomplete)
 
 ---
 
@@ -46,7 +46,7 @@ Kickoff (2026-09-10) created docs and registry. **2026-10-03–05:** CSF home/sc
 | ~~**B12**~~ | ~~S1–S4 ingest CLIs not implemented~~ | — | **Resolved 2026-12-10** IP-5 — S4 splits + leakage checklist; CSF **26285151** @ **`fef1554`**; `tracks.B.package_status: s1_s4_implemented` |
 | ~~**B13**~~ | ~~T-011 imagery beta row mapper~~ | — | **Resolved 2026-12-09** — `e635c8a`; T-015 **26202382** PASS (8/8 behav after sync **26201734**) |
 | ~~**B14**~~ | ~~T-014 production S1 ingest~~ | — | **Resolved 2026-12-10** — 8/8 `s1_report` PASS; IQG + PIR + doc reconciliation on `origin/main` |
-| **B15** | Track A **mirage_dataset** + TA.2–TA.5 driver | **M2** / **HG-2** | **Partial 2026-12-11** — implementation IQG **PASS** ([rerun](../../../docs/quality_gates/2026-12-11-b15-track-a-s12-gate-enablement-implementation-quality-gate-rerun.md)); [PIR](../../../post_implementation_reviews/2026-12-11-perception-imagery-latent-ablation-b15-track-a-s12-gate-enablement-review.md) reconciled — CSF materialise/preflight + **`execute-experiment`** after commit/push |
+| ~~**B15**~~ | ~~Track A **mirage_dataset** + TA.2–TA.5 driver~~ | — | **Resolved 2026-12-13** (implementation) — IQG **PASS** + materialise/preflight **PASS** job **26417200**; execution **in progress** (GPU chain pending queue) |
 
 ---
 
@@ -56,7 +56,7 @@ Kickoff (2026-09-10) created docs and registry. **2026-10-03–05:** CSF home/sc
 | --------- | ------------- | ------ | ----- |
 | **M0** — Manifest frozen | S0 | **COMPLETE** | HG-0 signed 2026-10-22; SHA256 in registry |
 | **M1** — Data ready | S1–S4 | **COMPLETE** | HG-1 signed **2026-12-11**; packet `runs/20261210-s4-production/`; IP-5 **26285151** @ `fef1554`; Setting B deferred **B11** |
-| **M2** — Track A gate pass | TA.1–TA.5 | **BLOCKED** | TA.1 **PASS**; TA.2–TA.5 preflight **BLOCKED** — see `runs/20261211-s12-gate-setting_a-combined/run.json` |
+| **M2** — Track A gate pass | TA.1–TA.5 | **IN PROGRESS** | TA.1 **PASS**; materialise+preflight **PASS** **26417200**; TA.2 fails **26417372**/**26418479** fixed @ **db16005**; chain **26418572–26418576** — `runs/20261211-s12-gate-setting_a-combined/run.json` |
 | M3 — Track B ridges fit | S5–S6 | NOT STARTED | — |
 | M4 — Latent cache complete | S7 | NOT STARTED | — |
 | M5 — Decoder metrics | S8 | BLOCKED | Requires M2 for reporting |
@@ -217,27 +217,43 @@ ssh -o BatchMode=yes csf3 'du -sh ~/scratch/comp30030-mirage-ablation/data/raw/n
 3. Resolve B11 — CLIP checkpoint source; unblocks Setting B (D8) and leakage items L3/L7 at HG-1.
 4. ~~Vendor `track_a/` + MIRAGE env (B8)~~ — **done 2026-12-11** (@ D7 `7dbc13f`).
 5. ~~CSF `create_track_a_env.sbatch` → TA.1 `verify-env`~~ — **done 2026-12-11** (job **26336152**).
-6. **B15:** ~~Implement driver/eval/materialise CLI~~ **done 2026-12-11** (laptop, unpushed) → **CSF** `track_a_materialise.sbatch` + **`imagery_stimuli_18.pt`** → **`execute-experiment`** TA.2–TA.5 (**M2** / **HG-2**).
+6. **M2 / TA.2–TA.5:** GPU chain **26418572–26418576** on CSF — monitor `sacct`; on gate **COMPLETED** → Table 1 review → **`experiment-quality-gate`** → **HG-2** (investigator).
 
 ---
 
-## 2026-12-11 — Track A S12 gate slice (TA.2–TA.5)
+## 2026-12-13 — Track A S12 gate slice (TA.2–TA.5) — CSF execution
 
 | Field | Value |
 |-------|--------|
 | `run_id` | `20261211-s12-gate-setting_a-combined` |
-| `baseline_sha` (CSF home) | `1d3ccab` |
-| `manifest_sha256` | `4c6f3f8ea8db…` (registry) |
-| TA.1 | **PASS** (prior turn) |
-| TA.2–TA.5 | **BLOCKED** — no Slurm job IDs |
-| `gate_report.json` | Not produced |
-| Verdict | **INCOMPLETE** |
+| `baseline_sha` (CSF home) | `2f6f28f` |
+| `manifest_sha256` | `4c6f3f8ea8db94aaa636248117a7ca41545e9be46bb3bc5acd4e1c790a69cfa8` |
+| TA.1 | **PASS** (job **26336152**, 2026-12-11) |
+| Materialise + preflight | **PASS** — Slurm **26417200** `0:0`; `preflight-20261213T160733Z` |
+| TA.2 train | **PENDING** — array **26418572** `{0-3}` (retry after **26417372**/**26418479** fails) |
+| TA.3 inference | **PENDING** — **26418573** (afterok **26418572**) |
+| TA.4 eval | **PENDING** — **26418574** (afterok **26418573**) |
+| TA.5 gate | **PENDING** — **26418576** (afterok **26418574**) |
+| `gate_report.json` | Not produced yet |
+| Verdict | **IN_PROGRESS** |
 
-**Preflight findings (CSF @ execute-experiment):** `mirage_notebook_data_path` missing; driver/eval absent @ `1d3ccab`; stimulus `.pt` missing.
+**Monitor (investigator / next agent turn):**
 
-**B15 update (execute-implementation-plan):** Driver + `evaluation.reproduction_gate` + materialise CLI added; CSF still needs git push, `track_a_materialise.sbatch`, and **`imagery_stimuli_18.pt`** (not on scratch; do not synthesise).
+```bash
+ssh -o BatchMode=yes csf3 'squeue -u z29707aj; sacct -j 26418572,26418573,26418574,26418576 --format=JobID,State,ExitCode,Elapsed -P'
+```
 
-**Ad-hoc (pilot):** None — execution stopped before training.
+**On FAILED array task:** `tail ~/scratch/comp30030-mirage-ablation/runs/slurm-logs/track-a-<stage>-<jobid>_<task>.out`
+
+**Ad-hoc (pilot):** Eval job **26417375** cancelled — resubmitted as **26417377** with `afterok:26417373` only.
+
+## 2026-12-11 — Track A S12 gate slice (historical pre-B15)
+
+| Field | Value |
+|-------|--------|
+| `baseline_sha` | `1d3ccab` |
+| TA.2–TA.5 | **BLOCKED** @ pre-B15 probe |
+| Verdict | **BLOCKED** — superseded by 2026-12-13 kickoff above |
 
 ---
 

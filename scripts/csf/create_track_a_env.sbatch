@@ -53,6 +53,6 @@ pip freeze > "${SCRATCH}/runs/env/track_a.freeze.txt"
 } > "${REPO}/configs/environments/track_a.lock"
 
 python -c "import torch; print('torch', torch.__version__, 'cuda', torch.cuda.is_available())"
-python -c "import h5py, nibabel, pandas, diffusers, transformers; print('import_probe_ok')"
+python -c "import h5py, nibabel, pandas, diffusers, transformers, papermill; print('import_probe_ok')"
 
 echo "Track A env ready at ${ENV} $(date -Is)"

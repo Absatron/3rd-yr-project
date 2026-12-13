@@ -7,25 +7,48 @@
   "subject_ids": [1, 2, 5, 7],
   "manifest_sha256": "4c6f3f8ea8db94aaa636248117a7ca41545e9be46bb3bc5acd4e1c790a69cfa8",
   "audit_sha256": "890c94bfb3f7cdb4e7a603594365e8b65db459d54325ec6ee2c59a14223b1fc8",
-  "git_commit": "1d3ccab3dc0ae261d135f840a56a00884e34c72d",
+  "git_commit": "db16005edf2434f8d0721afbae8a5df5b38438b7",
   "mirage_fork_commit": "7dbc13fb888df0845ea40c4a8c7375cf0bce626f",
   "mirage_notebook_commit": "7dbc13fb888df0845ea40c4a8c7375cf0bce626f",
-  "csf_home_commit_at_preflight": "1d3ccab3dc0ae261d135f840a56a00884e34c72d",
-  "started_at": "2026-12-11T00:00:00Z",
-  "finished_at": "2026-12-11T19:00:00Z",
-  "exit_code": 2,
-  "verdict": "BLOCKED",
-  "slurm_job_ids": {},
-  "artifact_paths": [],
+  "csf_home_commit_at_preflight": "2f6f28f246bb4b411ac390d1c0ac01f9a19eb8f8",
+  "csf_home_commit_at_train_resubmit": "db16005edf2434f8d0721afbae8a5df5b38438b7",
+  "started_at": "2026-12-13T16:02:00Z",
+  "finished_at": null,
+  "exit_code": null,
+  "verdict": "IN_PROGRESS",
+  "preflight": {
+    "run_id": "preflight-20261213T160733Z",
+    "verdict": "PASS",
+    "slurm_job_id": 26417200,
+    "completed_at": "2026-12-13T16:07:44Z"
+  },
+  "slurm_job_ids": {
+    "materialise": 26417200,
+    "train_array": 26418572,
+    "inference_array": 26418573,
+    "eval_array": 26418574,
+    "gate": 26418576
+  },
+  "slurm_job_ids_failed": [26417372, 26418479],
+  "slurm_job_ids_cancelled": [26417373, 26417377, 26417378, 26418490, 26418491, 26418493, 26418494, 26418575],
+  "slurm_dependency_chain": "train(26418572)→inference(26418573)→eval(26418574)→gate(26418576)",
+  "train_failure_notes": [
+    "26417372: ModuleNotFoundError mirage_ablation — fixed export PYTHONPATH in track_a_gate.sh @ db16005",
+    "26418479: No module named papermill in scratch envs/track_a — CSF pip install papermill 2.7.0 2026-12-13"
+  ],
+  "artifact_paths": [
+    "~/scratch/comp30030-mirage-ablation/data/mirage_dataset",
+    "~/scratch/comp30030-mirage-ablation/artifacts/reproduction_gate/mirage_notebook/gate_report.json"
+  ],
   "blockers": [
-    "scratch data/mirage_dataset not materialised (operational — B15 materialise CLI ready post-commit/push)",
-    "materialised-tree preflight PASS not achieved (Slurm track_a_materialise.sbatch pending)"
+    "ta2_ta5_gpu_chain_pending — train array 26418572 queued; up to 2-day gpuL walltime per stage"
   ],
   "blockers_historical_at_git_commit_1d3ccab": [
+    "scratch data/mirage_dataset not materialised",
     "scripts/track_a_gate.sh TA.2-TA.5 not implemented",
     "evaluation.reproduction_gate module absent",
     "MIRAGE notebook stimulus assets missing on scratch (nsdimagery_stimuli.pkl3, imagery_stimuli_18.pt)"
   ],
-  "superseded_note": "Blockers about missing driver/evaluation.reproduction_gate were true @ pre-B15 probe (git 1d3ccab). B15 enablement + IQG PASS 2026-12-11 (tracks.A.b15_iqg, gate_driver_ready) supersede those items; this record is not M2 PASS — refresh after first post-B15 CSF materialise/preflight attempt.",
-  "notes": "execute-experiment preflight on CSF login2; no GPU sbatch submitted"
+  "gate_report_json": null,
+  "notes": "2026-12-13: train failed twice (PYTHONPATH, papermill); chain resubmitted @ db16005; monitor sacct -j 26418572,26418573,26418574,26418576"
 }

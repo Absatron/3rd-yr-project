@@ -648,7 +648,8 @@ data_access:
 tracks:
   A:
     scope: "S12 reproduction gate only — combined, Setting A, subjects {1,2,5,7}"
-    status: gate_driver_ready
+    status: s12_gate_running
+    b15_checkpoint_commit: 2f6f28f3dc0ae261d135f840a56a00884e34c72d7
     vendored_at: "2026-12-11"
     track_a_env:
       job_id: 26336152
@@ -673,7 +674,10 @@ tracks:
     authoritative_for: S12_reconstruction_metrics
     artifact_root: artifacts/reproduction_gate/mirage_notebook/
     mirage_dataset_scratch: "~/scratch/comp30030-mirage-ablation/data/mirage_dataset"
-    mirage_dataset_materialised: false
+    mirage_dataset_materialised: true
+    materialise_slurm_job_id: 26417200
+    preflight_pass_at: "2026-12-13"
+    preflight_run_id: preflight-20261213T160733Z
     stimulus_hf:
       repo_id: reesekneeland/umn-imagery
       umn_imagery_revision: d4db192bcb00bf0425f519a44046905f7abb133f
@@ -739,21 +743,40 @@ milestones:
     hg1_packet_repo: runs/20261210-s4-production/
     notes: "HG-1 signed 2026-12-11; S1–S4 Setting A on scratch @ fef1554; Setting B deferred B11"
   M2_track_a_gate_pass:
-    status: blocked
+    status: in_progress
     blocker:
-      - mirage_dataset_not_materialised
-      - mirage_stimulus_not_in_materialised_tree
+      - ta2_ta5_gpu_chain_pending
     b15_implementation_at: "2026-12-11"
+    b15_csf_kickoff_at: "2026-12-13"
     b8_vendoring_complete_at: "2026-12-11"
     ta1_verify_env_at: "2026-12-11"
     track_a_env_job_id: 26336152
-    ta2_ta5_preflight_at: "2026-12-11"
-    ta2_ta5_preflight_verdict: BLOCKED
-    ta2_ta5_preflight_semantics: "execute-experiment login-node probe @ git 1d3ccab (pre-B15); not Slurm materialise + materialised-tree preflight PASS"
+    ta2_ta5_preflight_at: "2026-12-13"
+    ta2_ta5_preflight_verdict: PASS
+    ta2_ta5_preflight_semantics: "Slurm track_a_materialise.sbatch job 26417200 — materialise + preflight OVERALL PASS @ git 2f6f28f (preflight-20261213T160733Z)"
     gate_run_id: 20261211-s12-gate-setting_a-combined
     gate_run_record: runs/20261211-s12-gate-setting_a-combined/run.json
-    slurm_job_ids: {}
-    notes: "TA.1 PASS @ 1d3ccab; B15-T-B15-6 HF acquire coded; imagery_stimuli_18.pt on scratch staging @ d4db192b (sha 1614439a…); materialise+preflight pending git push"
+    slurm_job_ids:
+      materialise: 26417200
+      train_array: 26418572
+      inference_array: 26418573
+      eval_array: 26418574
+      gate: 26418576
+    slurm_dependency_chain: "train(26418572)→inference(26418573)→eval(26418574)→gate(26418576) @ git db16005"
+    train_array_failed_job_ids:
+      - job_id: 26417372
+        exit_code: "1:0"
+        root_cause: "ModuleNotFoundError mirage_ablation (scripts/ on sys.path, repo not pip-installed)"
+        fix_commit: db16005
+      - job_id: 26418479
+        exit_code: "1:0"
+        root_cause: "papermill missing from scratch envs/track_a (absent from 2026-12-11 track_a.lock freeze)"
+        fix: "CSF pip install papermill 2.7.0 + verify-env probe; investigator re-freeze lock optional"
+    cancelled_stale_job_ids: [26417373, 26417377, 26417378, 26418490, 26418491, 26418493, 26418494, 26418575]
+    git_commit_at_resubmit: db16005
+    last_monitor_at: "2026-12-13T16:50:00Z"
+    slurm_queue_state_2026_12_13: "train 26418572 PENDING (QOSGrpGRES); downstream Dependency on afterok"
+    notes: "TA.2 retry after PYTHONPATH + papermill fixes; monitor sacct -j 26418572,26418573,26418574,26418576"
   M3_track_b_ridges_fit:
     status: blocked
     blocker: [M2_track_a_gate_pass, HG-2_track_a_s12_gate]
