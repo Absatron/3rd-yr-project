@@ -40,8 +40,18 @@
     "~/scratch/comp30030-mirage-ablation/data/mirage_dataset",
     "~/scratch/comp30030-mirage-ablation/artifacts/reproduction_gate/mirage_notebook/gate_report.json"
   ],
+  "pilot_train_b16_2": {
+    "job_id": 26421326,
+    "array": "0-0",
+    "tier": "gpuL_2gpu_240G",
+    "csf_git_commit": "6bd4973",
+    "state": "PENDING",
+    "reason": "QOSGrpGRES",
+    "polled_at": "2026-12-13T18:48:00Z",
+    "policy": "no_full_train_array_until_pilot_completed_exit_0"
+  },
   "blockers": [
-    "ta2_ta5_gpu_chain_pending — train array 26418572 queued; up to 2-day gpuL walltime per stage"
+    "b16_2_pilot_train_pending — job 26421326_[0] PENDING (QOSGrpGRES); full TA.2 --array=0-3 blocked until 26421326_0 COMPLETED 0:0"
   ],
   "blockers_historical_at_git_commit_1d3ccab": [
     "scratch data/mirage_dataset not materialised",
@@ -50,5 +60,5 @@
     "MIRAGE notebook stimulus assets missing on scratch (nsdimagery_stimuli.pkl3, imagery_stimuli_18.pt)"
   ],
   "gate_report_json": null,
-  "notes": "2026-12-13: train failed twice (PYTHONPATH, papermill); chain resubmitted @ db16005; monitor sacct -j 26418572,26418573,26418574,26418576"
+  "notes": "2026-12-13: superseded gpu chain cancelled for B16.2; pilot 26421326 @ 6bd4973 (2×gpuL 240G) sole TA.2 entry until pilot PASS; monitor sacct -j 26421326"
 }
