@@ -691,10 +691,14 @@ tracks:
     gate_steps: [verify-env, verify-runtime, smoke, materialise, preflight, train, inference, eval, aggregate-metrics, gate]
     gate_env_contract: scripts/track_a_gate_env.sh
     gate_readiness:
-      smoke_pass: false
-      smoke_job_id: null
-      smoke_at: null
+      smoke_pass: true
+      smoke_job_id: 26419361
+      smoke_at: "2026-12-13T17:16:21Z"
+      smoke_git_commit: ba33483
       block_gpu_until_smoke: true
+      pilot_train_job_id: 26419488
+      pilot_train_array: "0-0"
+      note: "block_gpu_until_smoke remains true until pilot train proves cell 3+; full chain needs investigator authorize"
       policy: "Never submit TA.2–TA.5 gpuL chain unless gate_readiness.smoke_pass is true and smoke Slurm job COMPLETED (execute-experiment)."
     slurm_scripts:
       smoke: scripts/csf/track_a_smoke.sbatch

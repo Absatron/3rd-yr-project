@@ -18,8 +18,8 @@
 - [x] `track_a_smoke.sbatch` (serial) + registry `gate_readiness`
 - [x] GPU sbatch runs `verify-runtime` before papermill
 - [x] Laptop unit tests (`tests/unit/test_track_a_gate_env.py`)
-- [ ] CSF smoke **PASS** + registry `smoke_pass: true`
-- [ ] CSF pilot train `--array=0-0` **PASS** (cell 3+)
+- [x] CSF smoke **PASS** + registry `smoke_pass: true` (job **26419361**)
+- [ ] CSF pilot train **26419488** `--array=0-0` **PASS** (cell 3+; in flight)
 
 ## Task outcomes
 
@@ -67,7 +67,17 @@
 |------|--------|--------|---------|
 | 2026-12-13 | smoke (pre-argfix) | 26419147 | **FAILED** 1:0 — train smoke `unrecognized arguments: --batch_size --no-multi_subject` |
 | 2026-12-13 | scancel chain deps | 26418573, 26418574, 26418576 | **CANCELLED** |
+| 2026-12-13 | smoke post-argfix @ `ba33483` | 26419361 | **COMPLETED** 0:0 (~2m40s) |
+| 2026-12-13 | pilot train subj1 | 26419488 | **SUBMITTED** `--array=0-0` |
 
 ## Verdict
 
-**INCOMPLETE** — awaiting CSF smoke PASS and pilot train.
+**PARTIAL COMPLETE** — smoke **PASS**; pilot train **26419488** pending GPU proof beyond argparse cells.
+
+## Files touched (slice)
+
+`scripts/track_a_gate_env.sh`, `scripts/track_a_gate.sh`, `mirage_ablation/track_a/{gate_env,notebook_runner,papermill_cli,verify_runtime}.py`, `scripts/csf/track_a_*.sbatch`, `configs/environments/track_a.lock`, `tests/unit/test_track_a_gate_env.py`, living docs.
+
+## Checkpoint commits
+
+`fdd6dc9` B16 gate hardening · `52872ea` train arg fix · `ba33483` execution log.
