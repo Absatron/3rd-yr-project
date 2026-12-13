@@ -696,10 +696,26 @@ tracks:
       smoke_at: "2026-12-13T17:16:21Z"
       smoke_git_commit: ba33483
       block_gpu_until_smoke: true
-      pilot_train_job_id: 26419488
+      pilot_train_job_id: 26419888
       pilot_train_array: "0-0"
-      note: "block_gpu_until_smoke remains true until pilot train proves cell 3+; full chain needs investigator authorize"
-      policy: "Never submit TA.2–TA.5 gpuL chain unless gate_readiness.smoke_pass is true and smoke Slurm job COMPLETED (execute-experiment)."
+      pilot_train_prior_oom_job_id: 26419488
+      pilot_train_outcome: OUT_OF_MEMORY
+      pilot_train_exit: "0:125"
+      pilot_train_elapsed: "00:05:34"
+      pilot_train_oom_cell: "Train.ipynb 9/17 (ridge; smoke stops at cell 4)"
+      pilot_train_max_rss: "~11G on 10730M Slurm cap"
+      train_slurm_policy:
+        partition: gpuL
+        mem_request: 120G
+        csf_max_host_ram_per_gpu_gb: 125
+        min_mem_mib: 100000
+        mirage_paper_ram_gb: 512
+        csf_doc: docs/CSF/nvidia_gpu_jobs.md
+        enforcement: "mirage_ablation.track_a.slurm_resources --require train in track_a_train.sbatch"
+        oom_job_id: 26419488
+        note: "480G rejected by Slurm on 1×gpuL; use CSF per-GPU host RAM cap (~125G)"
+      note: "block_gpu_until_smoke remains true until pilot train COMPLETED on approved mem request; no full --array=0-3 until then"
+      policy: "Never submit TA.2–TA.5 gpuL chain unless gate_readiness.smoke_pass is true and smoke Slurm job COMPLETED (execute-experiment). TA.2 train must use gpuL --mem>=100G (default sbatch 120G; slurm_resources FAIL on default ~10G)."
     slurm_scripts:
       smoke: scripts/csf/track_a_smoke.sbatch
       materialise: scripts/csf/track_a_materialise.sbatch
@@ -715,6 +731,7 @@ tracks:
       smoke_job_id: 26419361
       iqg_at: "2026-12-13"
       blockers: []
+    b16_post_implementation_review: post_implementation_reviews/2026-12-13-perception-imagery-latent-ablation-b16-track-a-gate-readiness-review.md
     evaluation_module: evaluation.reproduction_gate
     ta4_reconstruction_table_csv:
       producer: mirage_ablation.track_a.metrics_aggregate

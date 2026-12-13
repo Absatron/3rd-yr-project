@@ -247,6 +247,18 @@ ssh -o BatchMode=yes csf3 'squeue -u z29707aj; sacct -j 26418572,26418573,264185
 
 **Ad-hoc (pilot):** Eval job **26417375** cancelled — resubmitted as **26417377** with `afterok:26417373` only.
 
+## 2026-12-13 — B16 Track A preventative gate hardening
+
+| Field | Value |
+|-------|--------|
+| Slice | Fail-fast `verify-runtime` / serial smoke before **gpuL**; registry `gate_readiness` |
+| Implementation | **COMPLETE** @ IQG **PASS** (`aa60af4`); CSF smoke **26419361** **COMPLETED** `0:0` |
+| Operations | **Partial** — pilot **26419488** **OUT_OF_MEMORY** (ridge cell 9); `--mem=120G` policy; retry **26419888** pending |
+| Execution log | `docs/implementation_plans/2026-12-13-b16-track-a-gate-readiness-execution-log.md` (v1.1) |
+| PIR | [2026-12-13 B16 gate readiness](../../../post_implementation_reviews/2026-12-13-perception-imagery-latent-ablation-b16-track-a-gate-readiness-review.md) |
+| Doc reconciliation | [2026-12-13 B16 documentation reconciliation](../../documentation_reconciliations/2026-12-13-perception-imagery-latent-ablation-b16-track-a-gate-readiness-documentation-reconciliation.md) |
+| **Not in slice** | **M2** / **HG-2** full S12 gate — route **`execute-experiment`** after pilot **PASS** + investigator authorizes full chain per `gate_readiness.note` |
+
 ## 2026-12-11 — Track A S12 gate slice (historical pre-B15)
 
 | Field | Value |
