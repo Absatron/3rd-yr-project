@@ -202,6 +202,7 @@ Inspect repo file trees on Hugging Face before syncing; pin exact filenames in `
 | ------ | --------------------- | --------- |
 | NSD / NSD-Imagery | No new neuroimaging if M1 complete | — |
 | MIRAGE HF | Stable Cascade + retrieval module if not fetched at M1 | S9 inference path for Track A notebooks |
+| **umn-imagery HF** | **`reesekneeland/umn-imagery`** selective stimuli (not the root `reesekneeland/MIRAGE` listing) | `nsddata_stimuli/stimuli/imagery_stimuli_18.pt` (+ optional `nsdimagery_stimuli.pkl3`) under materialised `data/mirage_dataset/`; authority sha256 in `configs/track_a/paths.yaml` → `stimulus_assets`; CSF: `python scripts/csf/hf_selective_download.py --profiles track_a_stimuli` |
 | MIRAGE GitHub | Notebook source + `src/setup.sh` env | `track_a/` vendored notebooks |
 
 **Compute (not storage):** Ridge training on CPU with high RAM; GPU for Track A imagery inference and reconstruction eval.

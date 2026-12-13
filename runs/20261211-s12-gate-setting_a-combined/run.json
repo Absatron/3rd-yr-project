@@ -1,0 +1,31 @@
+{
+  "run_id": "20261211-s12-gate-setting_a-combined",
+  "stage_id": "S12",
+  "track": "A",
+  "setting": "A",
+  "condition": "combined",
+  "subject_ids": [1, 2, 5, 7],
+  "manifest_sha256": "4c6f3f8ea8db94aaa636248117a7ca41545e9be46bb3bc5acd4e1c790a69cfa8",
+  "audit_sha256": "890c94bfb3f7cdb4e7a603594365e8b65db459d54325ec6ee2c59a14223b1fc8",
+  "git_commit": "1d3ccab3dc0ae261d135f840a56a00884e34c72d",
+  "mirage_fork_commit": "7dbc13fb888df0845ea40c4a8c7375cf0bce626f",
+  "mirage_notebook_commit": "7dbc13fb888df0845ea40c4a8c7375cf0bce626f",
+  "csf_home_commit_at_preflight": "1d3ccab3dc0ae261d135f840a56a00884e34c72d",
+  "started_at": "2026-12-11T00:00:00Z",
+  "finished_at": "2026-12-11T19:00:00Z",
+  "exit_code": 2,
+  "verdict": "BLOCKED",
+  "slurm_job_ids": {},
+  "artifact_paths": [],
+  "blockers": [
+    "scratch data/mirage_dataset not materialised (operational — B15 materialise CLI ready post-commit/push)",
+    "materialised-tree preflight PASS not achieved (Slurm track_a_materialise.sbatch pending)"
+  ],
+  "blockers_historical_at_git_commit_1d3ccab": [
+    "scripts/track_a_gate.sh TA.2-TA.5 not implemented",
+    "evaluation.reproduction_gate module absent",
+    "MIRAGE notebook stimulus assets missing on scratch (nsdimagery_stimuli.pkl3, imagery_stimuli_18.pt)"
+  ],
+  "superseded_note": "Blockers about missing driver/evaluation.reproduction_gate were true @ pre-B15 probe (git 1d3ccab). B15 enablement + IQG PASS 2026-12-11 (tracks.A.b15_iqg, gate_driver_ready) supersede those items; this record is not M2 PASS — refresh after first post-B15 CSF materialise/preflight attempt.",
+  "notes": "execute-experiment preflight on CSF login2; no GPU sbatch submitted"
+}

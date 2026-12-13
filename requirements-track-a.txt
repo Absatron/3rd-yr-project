@@ -3,6 +3,7 @@
 
 matplotlib==3.8.2
 jupyter
+papermill>=2.4.0
 jupyterlab_nvdashboard
 jupyterlab
 tqdm

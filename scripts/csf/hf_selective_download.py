@@ -34,7 +34,13 @@ CLIP_ALLOW_PATTERNS = (
     "vocab.json",
 )
 
-PROFILE_NAMES = ("s3_mirage", "s3_mindeye", "s3_clip")
+PROFILE_NAMES = ("s3_mirage", "s3_mindeye", "s3_clip", "track_a_stimuli")
+
+UMN_IMAGERY_REPO_ID = "reesekneeland/umn-imagery"
+TRACK_A_STIMULUS_ALLOW_PATTERNS = (
+    "nsddata_stimuli/stimuli/imagery_stimuli_18.pt",
+    "nsddata_stimuli/stimuli/nsdimagery_stimuli.pkl3",
+)
 
 
 def _data_root() -> Path:
@@ -48,6 +54,10 @@ def _data_root() -> Path:
 
 def _frozen_root() -> Path:
     return _data_root() / "frozen_weights"
+
+
+def _raw_nsd_imagery_hf_root() -> Path:
+    return _data_root() / "raw" / "nsd_imagery_hf"
 
 
 def run_s3_mirage(dest: Path) -> str:
@@ -70,6 +80,21 @@ def run_s3_mindeye(dest: Path) -> str:
         local_dir=str(dest),
         local_dir_use_symlinks=False,
     )
+
+
+def run_track_a_stimuli(dest: Path, revision: str | None = None) -> str:
+    """Selective umn-imagery stimulus sync for Track A materialise (B15)."""
+    dest.mkdir(parents=True, exist_ok=True)
+    kwargs: dict[str, object] = {
+        "repo_id": UMN_IMAGERY_REPO_ID,
+        "repo_type": "dataset",
+        "allow_patterns": list(TRACK_A_STIMULUS_ALLOW_PATTERNS),
+        "local_dir": str(dest),
+        "local_dir_use_symlinks": False,
+    }
+    if revision:
+        kwargs["revision"] = revision
+    return snapshot_download(**kwargs)  # type: ignore[arg-type]
 
 
 def run_s3_clip(hub_cache: Path) -> list[str]:
@@ -133,6 +158,11 @@ def main() -> int:
         action="store_true",
         help="Skip Hub snapshot downloads; run selected profiles' post-steps only (e.g. retry probe/manifest after cache populated)",
     )
+    parser.add_argument(
+        "--umn-imagery-revision",
+        default=None,
+        help="HF revision for track_a_stimuli (default: dataset default branch)",
+    )
     args = parser.parse_args()
 
     root = args.frozen_root or _frozen_root()
@@ -151,6 +181,10 @@ def main() -> int:
 
     if not args.skip_download and "s3_clip" in args.profiles:
         run_s3_clip(hub_cache)
+
+    if not args.skip_download and "track_a_stimuli" in args.profiles:
+        path = run_track_a_stimuli(_raw_nsd_imagery_hf_root(), revision=args.umn_imagery_revision)
+        print(f"track_a_stimuli -> {path}")
 
     if args.verify_offline_clip:
         if "s3_clip" not in args.profiles:

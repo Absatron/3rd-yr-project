@@ -12,6 +12,13 @@ manifest_hashes:
   audit_sha256: "890c94bfb3f7cdb4e7a603594365e8b65db459d54325ec6ee2c59a14223b1fc8"
   manifest_short_id: "4c6f3f8ea8db"
 
+# MIRAGE eval stimulus assets (HF dataset reesekneeland/umn-imagery, not MIRAGE root listing)
+stimulus_assets:
+  repo_id: reesekneeland/umn-imagery
+  repo_type: dataset
+  umn_imagery_revision: d4db192bcb00bf0425f519a44046905f7abb133f
+  imagery_stimuli_18_sha256: "1614439af504a23d9349c888a46b4ac0e32133c954baf71dd01cbb1be13c0773"
+
 csf:
   scratch_root: "/net/scratch/z29707aj/comp30030-mirage-ablation"
   home_repo: "/mnt/iusers01/fse-ugpgt01/compsci01/z29707aj/comp30030-mirage-ablation"

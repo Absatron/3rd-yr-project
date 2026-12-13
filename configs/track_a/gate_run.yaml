@@ -1,0 +1,17 @@
+# Papermill parameters for Track A S12 gate (combined, Setting A)
+schema_version: "1"
+subjects: [1, 2, 5, 7]
+
+train:
+  batch_size: 64
+  caption_type: medium
+  dual_guidance: true
+  prompt_recon: true
+  model_name_template: "s12_subj{subj:02d}_40sess_combined"
+
+inference:
+  mode: imagery
+
+eval:
+  mode: imagery
+  criteria: all

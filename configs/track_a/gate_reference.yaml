@@ -1,0 +1,24 @@
+# MIRAGE Table 1 — combined condition, simple+complex imagery (Kneeland et al. 2026)
+# Track A S12 gate compares TA.4 outputs within absolute tolerance per subject.
+schema_version: "1"
+setting: A
+condition: combined
+tolerance_absolute: 0.05
+min_subjects_pass_per_metric: 3
+subjects: [1, 2, 5, 7]
+
+# Reference values (MIRAGE Table 1 imagery block — simple+complex aggregate shown as imagery row)
+metrics:
+  pixcorr:
+    label: PixCorr
+    reference: 0.104
+    column_candidates: [pixcorr, PixCorr, pixel_corr]
+  ssim:
+    label: SSIM
+    reference: 0.398
+    column_candidates: [ssim, SSIM]
+  clip_2wc:
+    label: CLIP 2WC (%)
+    reference: 57.46
+    column_candidates: [clip, CLIP, clip_2wc, "CLIP 2WC"]
+    scale: percent

@@ -4,7 +4,7 @@
 **Slug:** `perception-imagery-latent-ablation`  
 **Model design:** Option 3 (dual-track hybrid)  
 **Started:** 2026-09-10  
-**Overall status:** **IN PROGRESS** — HG-0 signed; **M1 complete**; B8 TA.1 **PASS** on CSF (env job **26336152**, lock **`b78bd4e`**); **`tracks.A.status=env_ready`**; **next:** **`execute-experiment`** TA.2–TA.5 (**M2** / **HG-2**); Track B **S5+** after HG-2.
+**Overall status:** **IN PROGRESS** — HG-0 signed; **M1 complete**; B8 TA.1 **PASS**; **B15** implementation IQG **PASS** (re-run @ T-B15-7); [B15 PIR](../../../post_implementation_reviews/2026-12-11-perception-imagery-latent-ablation-b15-track-a-s12-gate-enablement-review.md) reconciled — laptop slice unpushed; commit/push → CSF materialise/preflight → **`execute-experiment`** TA.2–TA.5; Track B **S5+** after **HG-2**.
 **Verdict:** N/A (no training yet)
 
 ---
@@ -46,6 +46,7 @@ Kickoff (2026-09-10) created docs and registry. **2026-10-03–05:** CSF home/sc
 | ~~**B12**~~ | ~~S1–S4 ingest CLIs not implemented~~ | — | **Resolved 2026-12-10** IP-5 — S4 splits + leakage checklist; CSF **26285151** @ **`fef1554`**; `tracks.B.package_status: s1_s4_implemented` |
 | ~~**B13**~~ | ~~T-011 imagery beta row mapper~~ | — | **Resolved 2026-12-09** — `e635c8a`; T-015 **26202382** PASS (8/8 behav after sync **26201734**) |
 | ~~**B14**~~ | ~~T-014 production S1 ingest~~ | — | **Resolved 2026-12-10** — 8/8 `s1_report` PASS; IQG + PIR + doc reconciliation on `origin/main` |
+| **B15** | Track A **mirage_dataset** + TA.2–TA.5 driver | **M2** / **HG-2** | **Partial 2026-12-11** — implementation IQG **PASS** ([rerun](../../../docs/quality_gates/2026-12-11-b15-track-a-s12-gate-enablement-implementation-quality-gate-rerun.md)); [PIR](../../../post_implementation_reviews/2026-12-11-perception-imagery-latent-ablation-b15-track-a-s12-gate-enablement-review.md) reconciled — CSF materialise/preflight + **`execute-experiment`** after commit/push |
 
 ---
 
@@ -55,7 +56,7 @@ Kickoff (2026-09-10) created docs and registry. **2026-10-03–05:** CSF home/sc
 | --------- | ------------- | ------ | ----- |
 | **M0** — Manifest frozen | S0 | **COMPLETE** | HG-0 signed 2026-10-22; SHA256 in registry |
 | **M1** — Data ready | S1–S4 | **COMPLETE** | HG-1 signed **2026-12-11**; packet `runs/20261210-s4-production/`; IP-5 **26285151** @ `fef1554`; Setting B deferred **B11** |
-| **M2** — Track A gate pass | TA.1–TA.5 | **BLOCKED** | B8 vendored; pending CSF track_a env + TA.2–TA.5 GPU runs |
+| **M2** — Track A gate pass | TA.1–TA.5 | **BLOCKED** | TA.1 **PASS**; TA.2–TA.5 preflight **BLOCKED** — see `runs/20261211-s12-gate-setting_a-combined/run.json` |
 | M3 — Track B ridges fit | S5–S6 | NOT STARTED | — |
 | M4 — Latent cache complete | S7 | NOT STARTED | — |
 | M5 — Decoder metrics | S8 | BLOCKED | Requires M2 for reporting |
@@ -215,7 +216,28 @@ ssh -o BatchMode=yes csf3 'du -sh ~/scratch/comp30030-mirage-ablation/data/raw/n
 2. Route **`execute-implementation-plan`** on that document (B12); production S1 runs blocked until **D1** is recorded.
 3. Resolve B11 — CLIP checkpoint source; unblocks Setting B (D8) and leakage items L3/L7 at HG-1.
 4. ~~Vendor `track_a/` + MIRAGE env (B8)~~ — **done 2026-12-11** (@ D7 `7dbc13f`).
-5. CSF `create_track_a_env.sbatch` → `bash scripts/track_a_gate.sh --step verify-env` → TA.2–TA.5 (**M2** / **HG-2**).
+5. ~~CSF `create_track_a_env.sbatch` → TA.1 `verify-env`~~ — **done 2026-12-11** (job **26336152**).
+6. **B15:** ~~Implement driver/eval/materialise CLI~~ **done 2026-12-11** (laptop, unpushed) → **CSF** `track_a_materialise.sbatch` + **`imagery_stimuli_18.pt`** → **`execute-experiment`** TA.2–TA.5 (**M2** / **HG-2**).
+
+---
+
+## 2026-12-11 — Track A S12 gate slice (TA.2–TA.5)
+
+| Field | Value |
+|-------|--------|
+| `run_id` | `20261211-s12-gate-setting_a-combined` |
+| `baseline_sha` (CSF home) | `1d3ccab` |
+| `manifest_sha256` | `4c6f3f8ea8db…` (registry) |
+| TA.1 | **PASS** (prior turn) |
+| TA.2–TA.5 | **BLOCKED** — no Slurm job IDs |
+| `gate_report.json` | Not produced |
+| Verdict | **INCOMPLETE** |
+
+**Preflight findings (CSF @ execute-experiment):** `mirage_notebook_data_path` missing; driver/eval absent @ `1d3ccab`; stimulus `.pt` missing.
+
+**B15 update (execute-implementation-plan):** Driver + `evaluation.reproduction_gate` + materialise CLI added; CSF still needs git push, `track_a_materialise.sbatch`, and **`imagery_stimuli_18.pt`** (not on scratch; do not synthesise).
+
+**Ad-hoc (pilot):** None — execution stopped before training.
 
 ---
 
