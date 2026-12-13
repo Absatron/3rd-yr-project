@@ -688,13 +688,22 @@ tracks:
       csf_staging_verified_at: "2026-12-11"
       note: "HF .pt on scratch staging; copy into mirage_dataset via materialise after git push"
     b15_execution_log: docs/implementation_plans/2026-12-11-b15-track-a-s12-gate-enablement-execution-log.md
-    gate_steps: [materialise, preflight, train, inference, eval, aggregate-metrics, gate]
+    gate_steps: [verify-env, verify-runtime, smoke, materialise, preflight, train, inference, eval, aggregate-metrics, gate]
+    gate_env_contract: scripts/track_a_gate_env.sh
+    gate_readiness:
+      smoke_pass: false
+      smoke_job_id: null
+      smoke_at: null
+      block_gpu_until_smoke: true
+      policy: "Never submit TA.2–TA.5 gpuL chain unless gate_readiness.smoke_pass is true and smoke Slurm job COMPLETED (execute-experiment)."
     slurm_scripts:
+      smoke: scripts/csf/track_a_smoke.sbatch
       materialise: scripts/csf/track_a_materialise.sbatch
       train: scripts/csf/track_a_train.sbatch
       inference: scripts/csf/track_a_inference.sbatch
       eval: scripts/csf/track_a_eval.sbatch
       gate: scripts/csf/track_a_gate.sbatch
+    b16_execution_log: docs/implementation_plans/2026-12-13-b16-track-a-gate-readiness-execution-log.md
     evaluation_module: evaluation.reproduction_gate
     ta4_reconstruction_table_csv:
       producer: mirage_ablation.track_a.metrics_aggregate

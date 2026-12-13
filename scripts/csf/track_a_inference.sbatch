@@ -16,22 +16,19 @@ source "${HOME}/comp30030-mirage-ablation/scripts/csf/csf_conda_bootstrap.sh"
 
 SCRATCH="${SCRATCH_ROOT:-${HOME}/scratch/comp30030-mirage-ablation}"
 REPO="${HOME}/comp30030-mirage-ablation"
-ENV="${SCRATCH}/envs/track_a"
 SUBJECTS=(1 2 5 7)
 SUBJ="${SUBJECTS[$SLURM_ARRAY_TASK_ID]}"
 
 cd "${REPO}"
 git pull --ff-only
 
-export MIRAGE_ABLATION_DATA_ROOT="${SCRATCH}/data"
-export MIRAGE_ABLATION_RUNS_ROOT="${SCRATCH}/runs"
-export MIRAGE_ABLATION_SCRATCH_ROOT="${SCRATCH}"
-export MIRAGE_ABLATION_HOME_REPO="${REPO}"
-
+# shellcheck disable=SC1091
+source "${REPO}/scripts/track_a_gate_env.sh"
 # shellcheck disable=SC1091
 source "$(conda info --base)/etc/profile.d/conda.sh"
-conda activate "${ENV}"
+track_a_activate_env
 
+bash scripts/track_a_gate.sh --step verify-runtime
 bash scripts/track_a_gate.sh --step inference --subject "${SUBJ}"
 
 echo "track_a_inference subj${SUBJ} complete $(date -Is)"

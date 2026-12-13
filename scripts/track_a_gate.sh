@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Track A S12 reproduction gate driver (exec plan TA.1–TA.5)
-# Usage: bash scripts/track_a_gate.sh --step {verify-env|materialise|preflight|train|inference|eval|aggregate-metrics|gate}
+# Usage: bash scripts/track_a_gate.sh --step {verify-env|verify-runtime|smoke|materialise|preflight|train|inference|eval|aggregate-metrics|gate}
 
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "${REPO_ROOT}"
-# scripts/track_a_papermill.py lives under scripts/; repo root must be on PYTHONPATH (not pip-installed in track_a env).
-export PYTHONPATH="${REPO_ROOT}${PYTHONPATH:+:${PYTHONPATH}}"
+# shellcheck source=scripts/track_a_gate_env.sh
+source "${REPO_ROOT}/scripts/track_a_gate_env.sh"
 
 STEP=""
 SUBJECT=""
@@ -27,7 +27,7 @@ while [[ $# -gt 0 ]]; do
       shift
       ;;
     -h|--help)
-      echo "Usage: bash scripts/track_a_gate.sh --step <verify-env|materialise|preflight|train|inference|eval|aggregate-metrics|gate> [--subject N] [--dry-run]"
+      echo "Usage: bash scripts/track_a_gate.sh --step <verify-env|verify-runtime|smoke|materialise|preflight|train|inference|eval|aggregate-metrics|gate> [--subject N] [--dry-run]"
       exit 0
       ;;
     *)
@@ -50,32 +50,16 @@ exec > >(tee -a "${LOG_FILE}") 2>&1
 
 echo "=== Track A gate ${STEP} ${RUN_ID} ==="
 echo "repo=${REPO_ROOT}"
-
-SCRATCH_DEFAULT="${HOME}/scratch/comp30030-mirage-ablation"
-TRACK_A_ENV="${TRACK_A_ENV:-${SCRATCH_DEFAULT}/envs/track_a}"
-export MIRAGE_ABLATION_DATA_ROOT="${MIRAGE_ABLATION_DATA_ROOT:-${SCRATCH_DEFAULT}/data}"
-export MIRAGE_ABLATION_SCRATCH_ROOT="${MIRAGE_ABLATION_SCRATCH_ROOT:-${SCRATCH_DEFAULT}}"
-export MIRAGE_ABLATION_HOME_REPO="${MIRAGE_ABLATION_HOME_REPO:-${REPO_ROOT}}"
+echo "PYTHONPATH=${PYTHONPATH}"
 
 _activate_track_a_env() {
-  if [[ ! -d "${TRACK_A_ENV}" ]]; then
-    echo "MISSING_ENV: Track A conda env not found at ${TRACK_A_ENV}"
-    exit 2
-  fi
-  if ! command -v conda >/dev/null 2>&1; then
-    for bootstrap in \
-      "${HOME}/miniforge3/etc/profile.d/conda.sh" \
-      "${HOME}/comp30030-mirage-ablation/scripts/csf/csf_conda_bootstrap.sh"; do
-      if [[ -f "${bootstrap}" ]]; then
-        # shellcheck disable=SC1090
-        source "${bootstrap}"
-        break
-      fi
-    done
-  fi
-  # shellcheck disable=SC1091
-  source "$(conda info --base)/etc/profile.d/conda.sh"
-  conda activate "${TRACK_A_ENV}"
+  track_a_activate_env
+}
+
+_verify_runtime() {
+  local subj="${1:-1}"
+  _activate_track_a_env
+  python3 -m mirage_ablation.track_a.verify_runtime --subject "${subj}"
 }
 
 if [[ "${STEP}" == "verify-env" ]]; then
@@ -139,7 +123,7 @@ for m in mods:
     except ImportError as e:
         print(f"FAIL: import {m}: {e}", file=sys.stderr)
         sys.exit(1)
-print("OK: core import probe (torch, h5py, nibabel, pandas, diffusers)")
+print("OK: core import probe (torch, h5py, nibabel, pandas, diffusers, papermill)")
 PY
 
   if command -v nvidia-smi >/dev/null 2>&1; then
@@ -173,6 +157,24 @@ PY
   exit 0
 fi
 
+if [[ "${STEP}" == "verify-runtime" ]]; then
+  SMOKE_SUBJ="${SUBJECT:-1}"
+  _verify_runtime "${SMOKE_SUBJ}"
+  exit $?
+fi
+
+if [[ "${STEP}" == "smoke" ]]; then
+  SMOKE_SUBJ="${SUBJECT:-1}"
+  _activate_track_a_env
+  python3 -m mirage_ablation.track_a preflight || {
+    rc=$?
+    echo "FAIL: preflight before smoke (exit ${rc})"
+    exit "${rc}"
+  }
+  _verify_runtime "${SMOKE_SUBJ}"
+  exit $?
+fi
+
 if [[ "${STEP}" == "materialise" ]]; then
   _activate_track_a_env
   python3 -m mirage_ablation.track_a materialise
@@ -180,6 +182,7 @@ if [[ "${STEP}" == "materialise" ]]; then
 fi
 
 if [[ "${STEP}" == "preflight" ]]; then
+  _activate_track_a_env
   python3 -m mirage_ablation.track_a preflight
   exit $?
 fi
@@ -195,6 +198,7 @@ if [[ "${STEP}" == "aggregate-metrics" ]]; then
 fi
 
 if [[ "${STEP}" == "gate" ]]; then
+  _activate_track_a_env
   METRICS_DIR="$(python3 - <<'PY'
 from mirage_ablation.track_a.paths import load_track_a_paths
 p = load_track_a_paths()
@@ -211,11 +215,12 @@ if [[ "${STEP}" =~ ^(train|inference|eval)$ ]]; then
     exit 2
   fi
   _activate_track_a_env
+  _verify_runtime "1"
   EXTRA=()
   if [[ -n "${DRY_RUN}" ]]; then
     EXTRA+=(--dry-run)
   fi
-  python3 "${REPO_ROOT}/scripts/track_a_papermill.py" "${STEP}" --subject "${SUBJECT}" "${EXTRA[@]}"
+  python3 -m mirage_ablation.track_a.papermill_cli "${STEP}" --subject "${SUBJECT}" "${EXTRA[@]}"
   exit $?
 fi
 
