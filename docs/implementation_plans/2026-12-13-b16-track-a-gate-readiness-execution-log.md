@@ -57,13 +57,16 @@
 
 ## Deviations
 
-_None._
+| ID | Change | Rationale |
+|----|--------|-----------|
+| D-B16-1 | `build_jupyter_args(train)` drops `--batch_size` / `--no-multi_subject` | Smoke job **26419147** proved Train.ipynb @ D7 argparse lacks those flags; legacy MIRAGE interactive template only. Not a notebook edit. |
 
 ## CSF evidence (append-only)
 
 | When | Action | Job ID | Outcome |
 |------|--------|--------|---------|
-| | | | |
+| 2026-12-13 | smoke (pre-argfix) | 26419147 | **FAILED** 1:0 — train smoke `unrecognized arguments: --batch_size --no-multi_subject` |
+| 2026-12-13 | scancel chain deps | 26418573, 26418574, 26418576 | **CANCELLED** |
 
 ## Verdict
 
