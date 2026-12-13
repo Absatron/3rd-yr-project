@@ -6,6 +6,8 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "${REPO_ROOT}"
+# scripts/track_a_papermill.py lives under scripts/; repo root must be on PYTHONPATH (not pip-installed in track_a env).
+export PYTHONPATH="${REPO_ROOT}${PYTHONPATH:+:${PYTHONPATH}}"
 
 STEP=""
 SUBJECT=""
