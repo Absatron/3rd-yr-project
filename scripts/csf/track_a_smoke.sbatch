@@ -2,9 +2,9 @@
 # Track A verify-runtime smoke (serial, <15 min) — required before TA.2+ gpuL submit (B16)
 # Submit: sbatch -D ~/scratch/comp30030-mirage-ablation ~/comp30030-mirage-ablation/scripts/csf/track_a_smoke.sbatch
 
-#SBATCH -p serial
+# R1 cells 5-8 load_nsd exceed serial 1-core ~5.3G RAM cap (CSF); himem allows consumable mem.
+#SBATCH -p himem
 #SBATCH --ntasks=1
-#SBATCH -n 4
 #SBATCH --mem=16G
 #SBATCH -t 0:30:00
 #SBATCH -o runs/slurm-logs/track-a-smoke-%j.out
