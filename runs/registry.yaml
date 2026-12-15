@@ -694,7 +694,7 @@ tracks:
       smoke_pass: true
       smoke_job_id: 26478422
       smoke_at: "2026-12-15T00:27:28Z"
-      smoke_git_commit: f37f56e
+      smoke_git_commit: c65771e
       smoke_prior_failed_job_ids: [26477988]
       smoke_prior_failed_note: "26477988 OUT_OF_MEMORY serial default 4G; fixed track_a_smoke.sbatch himem 16G @ 4421368"
       block_gpu_until_smoke: true
