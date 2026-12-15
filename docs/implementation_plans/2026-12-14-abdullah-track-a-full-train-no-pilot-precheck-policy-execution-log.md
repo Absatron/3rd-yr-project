@@ -12,8 +12,9 @@
 | Field | Value |
 |-------|-------|
 | `baseline_sha` | `7aa1c789e14d56d96c1eceb5b30f4ae62cbcd7f0` |
-| `end_sha` | (pending commit) |
-| `checkpoint_commit` | pending user commit+push |
+| `end_sha` | `920e7c3` |
+| `checkpoint_sha` | `920e7c3` |
+| `checkpoint_commit` | approved (user-requested commit+push) |
 | `files_touched` | See Summary |
 
 ---

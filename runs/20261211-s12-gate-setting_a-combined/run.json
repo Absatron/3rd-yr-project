@@ -7,7 +7,7 @@
   "subject_ids": [1, 2, 5, 7],
   "manifest_sha256": "4c6f3f8ea8db94aaa636248117a7ca41545e9be46bb3bc5acd4e1c790a69cfa8",
   "audit_sha256": "890c94bfb3f7cdb4e7a603594365e8b65db459d54325ec6ee2c59a14223b1fc8",
-  "git_commit": "4421368",
+  "git_commit": "6d68316",
   "mirage_fork_commit": "7dbc13fb888df0845ea40c4a8c7375cf0bce626f",
   "mirage_notebook_commit": "7dbc13fb888df0845ea40c4a8c7375cf0bce626f",
   "csf_home_commit_at_precheck": "4421368",
@@ -34,12 +34,12 @@
     "L2_verify_env": "PASS verify-env-20261215T000341Z",
     "L4_materialise_preflight": "PASS job 26477855",
     "L3_L5_smoke": "PASS job 26478422",
-    "L7_papermill_dry_run": "PENDING"
+    "L7_papermill_dry_run": "PASS subj1"
   },
   "slurm_job_ids": {
     "materialise": 26477855,
     "smoke": 26478422,
-    "train_array": null,
+    "train_array": 26478952,
     "inference_array": null,
     "eval_array": null,
     "gate": null

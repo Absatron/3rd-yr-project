@@ -834,11 +834,11 @@ milestones:
     slurm_job_ids:
       materialise: 26477855
       smoke: 26478422
-      train_array: null
+      train_array: 26478952
       inference_array: null
       eval_array: null
       gate: null
-    slurm_dependency_chain: "train(26418572)→inference(26418573)→eval(26418574)→gate(26418576) @ git db16005"
+    slurm_dependency_chain: "train(26478952) standalone submit @ git 6d68316; downstream inference/eval/gate TBD after TA.2 COMPLETED"
     train_array_failed_job_ids:
       - job_id: 26417372
         exit_code: "1:0"
