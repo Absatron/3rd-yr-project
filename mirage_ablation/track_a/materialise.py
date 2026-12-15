@@ -28,6 +28,14 @@ from mirage_ablation.track_a.stimulus_pkl3 import (
     write_nsdimagery_stimuli_pkl3,
 )
 
+# MIRAGE Train.ipynb cache_dir weights (sc_reconstructor / VDVAE — match notebook paths).
+TRACK_A_CACHE_WEIGHT_FILES = (
+    "effnet_encoder.safetensors",
+    "previewer.safetensors",
+    "stage_c_bf16.safetensors",
+    "imagenet64-iter-1600000-model-ema.th",
+)
+
 
 @dataclass
 class MaterialiseReport:
@@ -226,6 +234,12 @@ def materialise_mirage_dataset(
         preproc_subj = preproc / f"subject{subj}"
         preproc_subj.mkdir(parents=True, exist_ok=True)
         _export_imagery_pt(subj, preproc_subj / "nsd_imagery.pt", report)
+
+    cache_dir = paths.scratch_root / "cache" / "track_a"
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    hf_weights = frozen_weights_dir() / "mirage_hf"
+    for name in TRACK_A_CACHE_WEIGHT_FILES:
+        _symlink_or_copy(hf_weights / name, cache_dir / name, report)
 
     return report
 

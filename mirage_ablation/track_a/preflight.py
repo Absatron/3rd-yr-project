@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from mirage_ablation.track_a.materialise import TRACK_A_CACHE_WEIGHT_FILES
 from mirage_ablation.track_a.paths import TrackAPaths
 
 
@@ -79,6 +80,18 @@ def run_preflight(paths: TrackAPaths) -> PreflightResult:
         result.checks.append(check)
         if check.required and not check.present:
             result.blockers.append(f"missing: {path} ({note})")
+
+    cache_dir = paths.scratch_root / "cache" / "track_a"
+    for name in TRACK_A_CACHE_WEIGHT_FILES:
+        weight_path = cache_dir / name
+        note = f"MIRAGE Train cache_dir embedder/VDVAE ({name})"
+        check = _check(weight_path, note=note)
+        result.checks.append(check)
+        if not check.present:
+            result.blockers.append(
+                f"missing: {weight_path} ({note}) — run materialise or symlink from "
+                "frozen_weights/mirage_hf/"
+            )
 
     gate_metrics = (
         paths.reproduction_gate_root

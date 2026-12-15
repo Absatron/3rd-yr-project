@@ -12,10 +12,10 @@ import yaml
 
 from mirage_ablation.track_a.paths import TrackAPaths, load_track_a_paths
 
-# Last code cell index (inclusive) to execute for runtime smoke — stops before data/GPU load.
-# Train.ipynb @ D7: cells 0–4 through argparse (execution In [3] historically failed on bad argv).
+# Last cell index (inclusive) for runtime smoke on serial (no CUDA init before cell 12).
+# Train: cells 5–8 load_nsd + optional git features (device=cuda set at cell 4 but unused until SC_Reconstructor).
 NOTEBOOK_SMOKE_STOP_CELL: dict[str, int] = {
-    "train": 4,
+    "train": 8,
     "inference": 2,
     "eval": 2,
 }

@@ -45,13 +45,16 @@
     "array": "0-0",
     "tier": "gpuL_2gpu_240G",
     "csf_git_commit": "6bd4973",
-    "state": "PENDING",
-    "reason": "QOSGrpGRES",
-    "polled_at": "2026-12-13T18:48:00Z",
-    "policy": "no_full_train_array_until_pilot_completed_exit_0"
+    "state": "FAILED",
+    "exit_code": "1:0",
+    "outcome": "missing cache_dir effnet_encoder.safetensors (Train embedder init)",
+    "policy_superseded": "2026-12-14-abdullah-track-a-full-train-no-pilot-precheck-policy",
+    "gating": false,
+    "note": "informational only; do not scancel retrospectively"
   },
   "blockers": [
-    "b16_2_pilot_train_pending — job 26421326_[0] PENDING (QOSGrpGRES); full TA.2 --array=0-3 blocked until 26421326_0 COMPLETED 0:0"
+    "R2 cache/track_a weight symlinks — re-run track_a_materialise.sbatch after git pull",
+    "Fresh track_a_smoke.sbatch COMPLETED after materialise (smoke cells 0-8 + cache preflight)"
   ],
   "blockers_historical_at_git_commit_1d3ccab": [
     "scratch data/mirage_dataset not materialised",
@@ -60,5 +63,5 @@
     "MIRAGE notebook stimulus assets missing on scratch (nsdimagery_stimuli.pkl3, imagery_stimuli_18.pt)"
   ],
   "gate_report_json": null,
-  "notes": "2026-12-13: superseded gpu chain cancelled for B16.2; pilot 26421326 @ 6bd4973 (2×gpuL 240G) sole TA.2 entry until pilot PASS; monitor sacct -j 26421326"
+  "notes": "2026-12-14: pilot 26421326 FAILED (cache_dir weights). Next: materialise → smoke → full train --array=0-3 @ gpuL_4gpu_500G (policy doc 2026-12-14-abdullah-track-a-full-train-no-pilot-precheck-policy)"
 }

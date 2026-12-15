@@ -81,8 +81,14 @@ def probe_imports() -> list[str]:
     return errors
 
 
-def run_notebook_smoke(stage: str, *, subj: int, timeout_s: int = 600) -> str | None:
-    """Execute vendored notebook through argparse cells only; return error message or None."""
+def run_notebook_smoke(
+    stage: str,
+    *,
+    subj: int,
+    timeout_s: int = 600,
+    train_stop_cell: int | None = None,
+) -> str | None:
+    """Execute vendored notebook through smoke stop cell; return error message or None."""
     import nbformat
     from nbclient import NotebookClient
     from nbclient.exceptions import CellExecutionError
@@ -90,7 +96,7 @@ def run_notebook_smoke(stage: str, *, subj: int, timeout_s: int = 600) -> str | 
     tmp_nb = None
     try:
         tmp_nb, _model_name, jupyter_args, paths = prepare_stage_notebook(stage, subj=subj)
-        stop = NOTEBOOK_SMOKE_STOP_CELL[stage]
+        stop = train_stop_cell if stage == "train" and train_stop_cell is not None else NOTEBOOK_SMOKE_STOP_CELL[stage]
         nb = nbformat.read(tmp_nb, as_version=4)
         nb.cells = nb.cells[: stop + 1]
         env = apply_gate_pythonpath()
@@ -118,6 +124,7 @@ def verify_runtime(
     subj: int = 1,
     skip_notebook_smoke: bool = False,
     check_train_slurm_mem: bool = False,
+    notebook_smoke_train_through: int | None = None,
 ) -> int:
     if check_train_slurm_mem:
         print("=== verify-runtime phase: slurm train resources ===")
@@ -171,8 +178,21 @@ def verify_runtime(
         print("SKIP: notebook smoke (--skip-notebook-smoke)")
     else:
         print("=== verify-runtime phase: notebook argv smoke ===")
+        train_stop = notebook_smoke_train_through
+        if train_stop is not None:
+            part = (os.environ.get("SLURM_JOB_PARTITION") or "").strip()
+            if part and part not in ("serial", "multicore", "multicore_small"):
+                print(
+                    f"WARN: --notebook-smoke-train-through {train_stop} on partition {part!r}; "
+                    "train cells >8 need GPU for embedder init",
+                    file=sys.stderr,
+                )
         for stage in ("train", "inference", "eval"):
-            err = run_notebook_smoke(stage, subj=subj)
+            err = run_notebook_smoke(
+                stage,
+                subj=subj,
+                train_stop_cell=train_stop if stage == "train" else None,
+            )
             if err:
                 print(f"FAIL: {err}", file=sys.stderr)
                 return 1
@@ -206,12 +226,20 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="FAIL if inside Slurm with insufficient RAM for TA.2 train (gpuL --mem>=100G)",
     )
+    parser.add_argument(
+        "--notebook-smoke-train-through",
+        type=int,
+        default=None,
+        metavar="N",
+        help="Override Train.ipynb smoke stop cell (default NOTEBOOK_SMOKE_STOP_CELL); >8 needs GPU",
+    )
     args = parser.parse_args(argv)
     load_track_a_paths()  # fail fast if paths.yaml missing
     return verify_runtime(
         subj=args.subject,
         skip_notebook_smoke=args.skip_notebook_smoke,
         check_train_slurm_mem=args.check_train_slurm_mem,
+        notebook_smoke_train_through=args.notebook_smoke_train_through,
     )
 
 

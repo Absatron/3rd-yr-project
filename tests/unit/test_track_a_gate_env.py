@@ -84,7 +84,8 @@ def test_prepare_notebook_copy_on_vendored_train() -> None:
 
 
 def test_smoke_stop_cells_documented() -> None:
-    assert NOTEBOOK_SMOKE_STOP_CELL["train"] == 4
+    # Abdullah 2026-12-14: serial smoke through load_nsd + git cell (before coco/GPU embedder).
+    assert NOTEBOOK_SMOKE_STOP_CELL["train"] == 8
     assert NOTEBOOK_SMOKE_STOP_CELL["inference"] == 2
     assert NOTEBOOK_SMOKE_STOP_CELL["eval"] == 2
 

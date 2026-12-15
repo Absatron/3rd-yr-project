@@ -4,7 +4,7 @@
 
 #SBATCH -p serial
 #SBATCH --ntasks=1
-#SBATCH -t 0:15:00
+#SBATCH -t 0:30:00
 #SBATCH -o runs/slurm-logs/track-a-smoke-%j.out
 #SBATCH -J track_a_smoke
 

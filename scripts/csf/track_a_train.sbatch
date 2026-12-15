@@ -1,15 +1,15 @@
 #!/bin/bash --login
 # Track A TA.2 ridge training (one subject per array task)
-# MIRAGE paper ~512 GB host RAM; CSF Slurm caps host RAM at ~125 GB/GPU (nvidia_gpu_jobs.md).
-# Pilot 26419888 OOM @ 1×gpuL --mem=120G (MaxRSS ~110GB). B16.2: 2×GPU + --mem=240G unlocks ~250G/job.
-# registry: tracks.A.gate_readiness.train_resource_tier: gpuL_2gpu_240G
+# MIRAGE paper ~512 GB host RAM; CSF gpuL: request -G 4 --mem=500G (sbatch --test-only OK 2026-12-13).
+# registry: tracks.A.gate_readiness.train_resource_tier: gpuL_4gpu_500G
+# Policy: 2026-12-14-abdullah-track-a-full-train-no-pilot-precheck-policy — full --array=0-3 only (no 2×240G pilot).
+# Pre-submit: L0 registry/sbatch parity, L1 sbatch --test-only, L2 verify-env, L4 preflight, L5 smoke COMPLETED.
 # Submit: sbatch --array=0-3 -D ~/scratch/comp30030-mirage-ablation ~/comp30030-mirage-ablation/scripts/csf/track_a_train.sbatch
-# Pilot only: sbatch --array=0-0 -D ~/scratch/comp30030-mirage-ablation …/track_a_train.sbatch
 
 #SBATCH -p gpuL
-#SBATCH --mem=240G
+#SBATCH --mem=500G
 #SBATCH --ntasks=1
-#SBATCH -G 2
+#SBATCH -G 4
 #SBATCH -t 2-0
 #SBATCH -o runs/slurm-logs/track-a-train-%A_%a.out
 #SBATCH -J track_a_train
@@ -33,6 +33,7 @@ source "${REPO}/scripts/track_a_gate_env.sh"
 source "$(conda info --base)/etc/profile.d/conda.sh"
 track_a_activate_env
 
+python3 -m mirage_ablation.track_a.gate_readiness --require-smoke
 python3 -m mirage_ablation.track_a.slurm_resources --require train
 bash scripts/track_a_gate.sh --step verify-runtime
 bash scripts/track_a_gate.sh --step preflight
