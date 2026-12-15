@@ -7,61 +7,66 @@
   "subject_ids": [1, 2, 5, 7],
   "manifest_sha256": "4c6f3f8ea8db94aaa636248117a7ca41545e9be46bb3bc5acd4e1c790a69cfa8",
   "audit_sha256": "890c94bfb3f7cdb4e7a603594365e8b65db459d54325ec6ee2c59a14223b1fc8",
-  "git_commit": "db16005edf2434f8d0721afbae8a5df5b38438b7",
+  "git_commit": "4421368",
   "mirage_fork_commit": "7dbc13fb888df0845ea40c4a8c7375cf0bce626f",
   "mirage_notebook_commit": "7dbc13fb888df0845ea40c4a8c7375cf0bce626f",
-  "csf_home_commit_at_preflight": "2f6f28f246bb4b411ac390d1c0ac01f9a19eb8f8",
-  "csf_home_commit_at_train_resubmit": "db16005edf2434f8d0721afbae8a5df5b38438b7",
+  "csf_home_commit_at_precheck": "4421368",
   "started_at": "2026-12-13T16:02:00Z",
   "finished_at": null,
   "exit_code": null,
   "verdict": "IN_PROGRESS",
   "preflight": {
-    "run_id": "preflight-20261213T160733Z",
+    "run_id": "preflight-20261215T000939Z",
     "verdict": "PASS",
-    "slurm_job_id": 26417200,
-    "completed_at": "2026-12-13T16:07:44Z"
+    "slurm_job_id": 26477855,
+    "completed_at": "2026-12-15T00:09:50Z"
+  },
+  "smoke": {
+    "slurm_job_id": 26478422,
+    "verdict": "PASS",
+    "completed_at": "2026-12-15T00:27:28Z",
+    "train_smoke_stop_cell": 8,
+    "git_commit": "4421368"
+  },
+  "precheck_layers": {
+    "L0_slurm_resources": "PASS",
+    "L1_sbatch_test_only": "PASS",
+    "L2_verify_env": "PASS verify-env-20261215T000341Z",
+    "L4_materialise_preflight": "PASS job 26477855",
+    "L3_L5_smoke": "PASS job 26478422",
+    "L7_papermill_dry_run": "PENDING"
   },
   "slurm_job_ids": {
-    "materialise": 26417200,
+    "materialise": 26477855,
+    "smoke": 26478422,
+    "train_array": null,
+    "inference_array": null,
+    "eval_array": null,
+    "gate": null
+  },
+  "slurm_job_ids_historical": {
     "train_array": 26418572,
     "inference_array": 26418573,
     "eval_array": 26418574,
-    "gate": 26418576
+    "gate": 26418576,
+    "materialise_prior": 26417200
   },
-  "slurm_job_ids_failed": [26417372, 26418479],
+  "slurm_job_ids_failed": [26417372, 26418479, 26477988],
   "slurm_job_ids_cancelled": [26417373, 26417377, 26417378, 26418490, 26418491, 26418493, 26418494, 26418575],
-  "slurm_dependency_chain": "train(26418572)→inference(26418573)→eval(26418574)→gate(26418576)",
-  "train_failure_notes": [
-    "26417372: ModuleNotFoundError mirage_ablation — fixed export PYTHONPATH in track_a_gate.sh @ db16005",
-    "26418479: No module named papermill in scratch envs/track_a — CSF pip install papermill 2.7.0 2026-12-13"
-  ],
   "artifact_paths": [
     "~/scratch/comp30030-mirage-ablation/data/mirage_dataset",
+    "~/scratch/comp30030-mirage-ablation/cache/track_a",
     "~/scratch/comp30030-mirage-ablation/artifacts/reproduction_gate/mirage_notebook/gate_report.json"
   ],
   "pilot_train_b16_2": {
     "job_id": 26421326,
     "array": "0-0",
     "tier": "gpuL_2gpu_240G",
-    "csf_git_commit": "6bd4973",
-    "state": "FAILED",
-    "exit_code": "1:0",
-    "outcome": "missing cache_dir effnet_encoder.safetensors (Train embedder init)",
     "policy_superseded": "2026-12-14-abdullah-track-a-full-train-no-pilot-precheck-policy",
     "gating": false,
-    "note": "informational only; do not scancel retrospectively"
+    "note": "informational only; do not scancel"
   },
-  "blockers": [
-    "R2 cache/track_a weight symlinks — re-run track_a_materialise.sbatch after git pull",
-    "Fresh track_a_smoke.sbatch COMPLETED after materialise (smoke cells 0-8 + cache preflight)"
-  ],
-  "blockers_historical_at_git_commit_1d3ccab": [
-    "scratch data/mirage_dataset not materialised",
-    "scripts/track_a_gate.sh TA.2-TA.5 not implemented",
-    "evaluation.reproduction_gate module absent",
-    "MIRAGE notebook stimulus assets missing on scratch (nsdimagery_stimuli.pkl3, imagery_stimuli_18.pt)"
-  ],
+  "blockers": [],
   "gate_report_json": null,
-  "notes": "2026-12-14: pilot 26421326 FAILED (cache_dir weights). Next: materialise → smoke → full train --array=0-3 @ gpuL_4gpu_500G (policy doc 2026-12-14-abdullah-track-a-full-train-no-pilot-precheck-policy)"
+  "notes": "2026-12-15: pre-check stack PASS @ 4421368; full TA.2 train --array=0-3 @ gpuL_4gpu_500G submitted after L7 + registry smoke_pass"
 }

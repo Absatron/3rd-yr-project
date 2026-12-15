@@ -675,9 +675,9 @@ tracks:
     artifact_root: artifacts/reproduction_gate/mirage_notebook/
     mirage_dataset_scratch: "~/scratch/comp30030-mirage-ablation/data/mirage_dataset"
     mirage_dataset_materialised: true
-    materialise_slurm_job_id: 26417200
-    preflight_pass_at: "2026-12-13"
-    preflight_run_id: preflight-20261213T160733Z
+    materialise_slurm_job_id: 26477855
+    preflight_pass_at: "2026-12-15"
+    preflight_run_id: preflight-20261215T000939Z
     stimulus_hf:
       repo_id: reesekneeland/umn-imagery
       umn_imagery_revision: d4db192bcb00bf0425f519a44046905f7abb133f
@@ -691,11 +691,12 @@ tracks:
     gate_steps: [verify-env, verify-runtime, smoke, materialise, preflight, train, inference, eval, aggregate-metrics, gate]
     gate_env_contract: scripts/track_a_gate_env.sh
     gate_readiness:
-      smoke_pass: false
-      smoke_job_id: 26419361
-      smoke_at: "2026-12-13T17:16:21Z"
-      smoke_git_commit: ba33483
-      smoke_stale_reason: "R1-R3 policy slice — re-run track_a_smoke after materialise (cache_dir + train cells 0-8)"
+      smoke_pass: true
+      smoke_job_id: 26478422
+      smoke_at: "2026-12-15T00:27:28Z"
+      smoke_git_commit: 4421368
+      smoke_prior_failed_job_ids: [26477988]
+      smoke_prior_failed_note: "26477988 OUT_OF_MEMORY serial default 4G; fixed track_a_smoke.sbatch himem 16G @ 4421368"
       block_gpu_until_smoke: true
       train_resource_tier: gpuL_4gpu_500G
       train_submit_array: "0-3"
@@ -830,11 +831,12 @@ milestones:
     gate_run_id: 20261211-s12-gate-setting_a-combined
     gate_run_record: runs/20261211-s12-gate-setting_a-combined/run.json
     slurm_job_ids:
-      materialise: 26417200
-      train_array: 26418572
-      inference_array: 26418573
-      eval_array: 26418574
-      gate: 26418576
+      materialise: 26477855
+      smoke: 26478422
+      train_array: null
+      inference_array: null
+      eval_array: null
+      gate: null
     slurm_dependency_chain: "train(26418572)→inference(26418573)→eval(26418574)→gate(26418576) @ git db16005"
     train_array_failed_job_ids:
       - job_id: 26417372
